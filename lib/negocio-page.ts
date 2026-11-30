@@ -90,7 +90,7 @@ export function gratisPauses(lower: 'gratis' | 'tienda' = 'gratis'): string[] {
 }
 
 /** What a Plan Gratis, Plan Tienda or unpaid shop gains with the Plan Negocio, from the allowances (never typed). */
-export function negocioGains(from: 'gratis' | 'tienda' | 'unpaid' = 'gratis'): string[] {
+export function negocioGains(from: 'gratis' | 'tienda' | 'puesto' | 'unpaid' = 'gratis'): string[] {
   const g = PLAN_ALLOWANCES[from]
   const n = PLAN_ALLOWANCES.negocio
   return [
@@ -367,6 +367,15 @@ function negocioPlanView(plan: PlanState, now: Date, opts: NegocioPageOptions): 
         manage: true,
         managePlan: 'tienda',
         pauses: { title: 'Lo que sumas con el Plan Negocio:', items: negocioGains('tienda') },
+      })
+    case 'puesto':
+      // The free Puesto (epic puesto-tier): a plan of its own, never paused. Both paid plans are offered, Tienda first
+      // in the sense that it is the next step up; the Puesto's limits are what the Tienda prompt at listing 16 lifts.
+      return view({
+        headline: 'Tienes tu Puesto gratis: hasta 15 cosas publicadas a la vez.',
+        tone: 'ok',
+        offers: bothPlans(plan, now),
+        pauses: { title: 'Lo que suma el Plan Negocio:', items: negocioGains('puesto') },
       })
     case 'unpaid':
       return view({

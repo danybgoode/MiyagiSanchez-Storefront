@@ -55,6 +55,7 @@ const PLANS: Record<PlanReason, PlanState> = {
   tienda_subscription: { plan: 'tienda', reason: 'tienda_subscription', endsAt: null },
   trial_ended: { plan: 'gratis', reason: 'trial_ended', endsAt: null },
   legacy: { plan: 'gratis', reason: 'legacy', endsAt: null },
+  puesto: { plan: 'puesto', reason: 'puesto', endsAt: null },
   unpaid: { plan: 'unpaid', reason: 'unpaid', endsAt: null },
   unavailable: { plan: 'gratis', reason: 'unavailable', endsAt: null },
 }
