@@ -47,6 +47,10 @@ export const NEGOCIO_GRANT_KEY = 'negocio_grant'
 export const TIENDA_GRANT_KEY = 'tienda_grant'
 export const NEGOCIO_TRIAL_KEY = 'negocio_trial'
 export const PLAN_LEGACY_KEY = 'plan_legacy'
+/** The Puesto marker (epic puesto-tier, 2026-11-30): a free, limited plan for people and small vendors who open from
+ *  the «Se vende» campaign. Written once, when the Puesto opens; never removed by a payment (a paid plan simply
+ *  outranks it in `derivePlan`). */
+export const PLAN_PUESTO_KEY = 'plan_puesto'
 
 /** The two metadata keys that hold a dated plan grant. The grant readers and builders below take one of them. */
 export type PlanGrantKey = typeof NEGOCIO_GRANT_KEY | typeof TIENDA_GRANT_KEY
@@ -58,7 +62,7 @@ export type PlanGrantKey = typeof NEGOCIO_GRANT_KEY | typeof TIENDA_GRANT_KEY
 // guess leaves the shops opened in between unmarked — and unmarked is what gets a shop paused.
 
 /** `gratis` is LEGACY Plan Gratis only. `unpaid` is a shop with no live plan and no legacy marker (README D1). */
-export type PlanName = 'gratis' | 'trial' | 'tienda' | 'negocio' | 'unpaid'
+export type PlanName = 'gratis' | 'trial' | 'tienda' | 'negocio' | 'puesto' | 'unpaid'
 
 export type NegocioGrantType = 'comp' | 'one_time'
 
@@ -101,8 +105,12 @@ export type PlanReason =
   | 'tienda_subscription' // a live monthly Tienda subscription
   | 'trial_ended' // legacy Gratis, after a trial that has ended
   | 'legacy' // legacy Gratis, never trialed (this replaced `none`: Gratis with no marker no longer exists)
+  | 'puesto' // the free Puesto (15 live listings), opened from the «Se vende» campaign: never paused
   | 'unpaid' // no live plan and no legacy marker, with every fact read
   | 'unavailable' // Gratis for gating, but a subscription could not be read: "could not look" ≠ "none", and never `unpaid`
+
+/** The Puesto marker's value. */
+export type PlanPuesto = { opened_at: string }
 
 /** The legacy marker's value (README D2). */
 export type PlanLegacy = { marked_at: string }
@@ -196,6 +204,23 @@ export function readPlanLegacyState(metadata: unknown): PlanLegacyState {
   const meta = metadata as Record<string, unknown>
   if (!(PLAN_LEGACY_KEY in meta) || meta[PLAN_LEGACY_KEY] === null) return 'absent'
   return readPlanLegacy(metadata) ? 'marked' : 'unreadable'
+}
+
+/**
+ * True when the shop carries the Puesto marker. ANY non-null value counts, malformed included, for the same reason
+ * `readPlanLegacyState` keeps "unreadable" apart from "absent": the marker is what keeps a free Puesto from being read
+ * as `unpaid` and PAUSED, and only our own server writes it. Mistaking a damaged marker for a Puesto costs, at worst,
+ * one free plan with 15 listings; mistaking it for "absent" pauses a stranger's stall.
+ */
+export function hasPuestoMarker(metadata: unknown): boolean {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return false
+  const raw = (metadata as Record<string, unknown>)[PLAN_PUESTO_KEY]
+  return raw !== undefined && raw !== null
+}
+
+/** The marker the Puesto opening writes. */
+export function buildPlanPuesto(now: Date = new Date()): PlanPuesto {
+  return { opened_at: now.toISOString() }
 }
 
 /** The trial on a shop's metadata, or null when missing or malformed. */
@@ -512,6 +537,8 @@ export type DerivePlanInput = {
   hasActiveTiendaSubscription: boolean | undefined
   /** True when the Tienda subscription lookup was attempted and failed. */
   tiendaSubscriptionUnavailable?: boolean
+  /** The Puesto marker (`hasPuestoMarker`). Omitted reads as no marker; `derivePlanFromMetadata` always passes it. */
+  puesto?: boolean
   now?: Date
 }
 
@@ -534,6 +561,8 @@ export function derivePlan(input: DerivePlanInput): PlanState {
   if (input.subscriptionUnavailable || input.tiendaSubscriptionUnavailable) return { plan: 'gratis', reason: 'unavailable', endsAt: null }
   // Legacy Plan Gratis. `unreadable` counts as legacy on purpose — see `readPlanLegacyState`.
   if (input.legacy !== 'absent') return { plan: 'gratis', reason: trial ? 'trial_ended' : 'legacy', endsAt: null }
+  // The free Puesto: below every paid plan and legacy Gratis, and ALWAYS above `unpaid` — a Puesto is never paused.
+  if (input.puesto) return { plan: 'puesto', reason: 'puesto', endsAt: null }
   return { plan: 'unpaid', reason: 'unpaid', endsAt: null }
 }
 
@@ -568,6 +597,7 @@ export function derivePlanFromMetadata(metadata: unknown, sub: PlanSubscriptionF
     trial: readNegocioTrial(metadata),
     tiendaGrant: readTiendaGrant(metadata),
     legacy: readPlanLegacyState(metadata),
+    puesto: hasPuestoMarker(metadata),
     ...sub,
     now,
   })
@@ -582,6 +612,9 @@ export function canStartTrial(metadata: unknown): boolean {
   // Any value under the key — even a malformed one — means a trial was attempted; never stamp twice.
   if (meta[NEGOCIO_TRIAL_KEY] != null) return false
   if (meta[NEGOCIO_GRANT_KEY] != null) return false
+  // A Puesto is free and limited on purpose; the panel must not hand it the 90-day trial (which, unpaid at the end,
+  // would PAUSE it). Its way up is the Tienda prompt at the 16th listing.
+  if (meta[PLAN_PUESTO_KEY] != null) return false
   return true
 }
 
@@ -610,6 +643,7 @@ const PLAN_OPENS: Readonly<Record<PlanName, { customDomain: boolean; mlSync: boo
   trial: { customDomain: false, mlSync: true, checkin: true, badge: false },
   tienda: { customDomain: false, mlSync: false, checkin: false, badge: true },
   gratis: { customDomain: false, mlSync: false, checkin: false, badge: true },
+  puesto: { customDomain: false, mlSync: false, checkin: false, badge: true },
   unpaid: { customDomain: false, mlSync: false, checkin: false, badge: true },
 })
 

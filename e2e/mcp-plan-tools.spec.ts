@@ -98,10 +98,10 @@ test('the get_plan description names the five plans and every reason the tool ca
   const description = src.slice(at, src.indexOf('inputSchema', at))
   // Each PlanName and PlanReason is listed here by hand ON PURPOSE, typed against the unions: adding a plan or a
   // reason in lib/plan.ts is a type error on these two lines until the description is looked at again.
-  const plans: Record<PlanState['plan'], true> = { negocio: true, trial: true, tienda: true, gratis: true, unpaid: true }
+  const plans: Record<PlanState['plan'], true> = { negocio: true, trial: true, tienda: true, gratis: true, puesto: true, unpaid: true }
   const reasons: Record<PlanState['reason'], true> = {
     comp: true, one_time: true, subscription: true, trial: true, tienda_one_time: true, tienda_subscription: true,
-    trial_ended: true, legacy: true, unpaid: true, unavailable: true,
+    trial_ended: true, legacy: true, puesto: true, unpaid: true, unavailable: true,
   }
   for (const plan of Object.keys(plans)) expect(description).toContain('`' + plan + '`')
   const listed = description.slice(description.indexOf('`reason` says why:'), description.indexOf('Requires'))

@@ -40,6 +40,11 @@ const PIXEL_EVENTS: Readonly<Record<string, MetaPixelCall>> = {
   p2s_kept: ['track', 'CompleteRegistration'], // they kept the shop (signed in and claimed it)
   p2s_payments_connected: ['trackCustom', 'PaymentsConnected'],
   p2s_published: ['trackCustom', 'ShopPublished'], // the shop is live — the activation we judge the campaign by
+  // The free Puesto («Se vende» campaign, epic puesto-tier). Its activation is the FIRST live listing — the number the
+  // campaign is paid on (cost per live listing) — so that is the standard event an ad set optimises for.
+  puesto_photo_read: ['track', 'Lead'], // a visitor's photo became a listing draft on /puesto
+  puesto_first_listing: ['track', 'CompleteRegistration'], // their Puesto opened with its first live listing
+  puesto_listing_published: ['trackCustom', 'PuestoListing'], // every listing after that
 }
 
 export function metaPixelCallFor(eventName: string): MetaPixelCall | null {

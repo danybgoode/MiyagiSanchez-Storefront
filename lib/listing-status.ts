@@ -14,6 +14,7 @@
  * server-only (calls Medusa with the caller's Clerk JWT).
  */
 import 'server-only'
+import { puestoGate } from '@/lib/puesto-server'
 import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { closeMlProduct } from '@/lib/ml-publish-bridge'
@@ -119,6 +120,13 @@ export async function setListingStatus(
     const readiness = await readListingReadiness(id, ctx.clerkJwt)
     const refusal = readiness ? listingNotReadyRefusal(readiness, opts.publishAsCatalog === true) : null
     if (refusal) return { ok: false, status: 422, error: refusal.error, code: refusal.code, missing: refusal.missing }
+    // The free Puesto's cap (epic puesto-tier) holds on ACTIVATION too, not only on create: otherwise pausing 15,
+    // creating 15 and re-activating 15 makes 30 live (fresh review, PR #513). Bulk activation calls this once per item,
+    // so it stops at the cap. Re-activating a listing that is already live while full is refused too — a rare,
+    // harmless refusal, cheaper than reading each listing's own status first.
+    const gate = await puestoGate(ctx.userId, ctx.clerkJwt, 1)
+    if (gate.kind === 'full') return { ok: false, status: 409, error: gate.message }
+    if (gate.kind === 'unavailable') return { ok: false, status: 503, error: 'No pudimos contar tus cosas publicadas. Inténtalo en un momento.' }
   }
 
   const medusaStatus = target === 'active' ? 'published' : 'draft'

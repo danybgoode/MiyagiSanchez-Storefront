@@ -481,6 +481,9 @@ export async function sendShopClaimedWelcome(ctx: { to: string; shopName: string
 /** First-party shop creation, distinct from taking ownership of a public listing. */
 export async function sendShopCreatedWelcome(ctx: {
   to: string; shopName: string; shopSlug: string; market: 'mx' | 'us'; sellerId: string
+  /** What the shop opened as, read from its row at send time: a free Puesto (epic puesto-tier) never gets the trial,
+   *  so its welcome must not promise one; `unknown` (the row could not be read) promises neither. */
+  plan?: 'puesto' | 'shop' | 'unknown'
 }): Promise<EmailSendResult> {
   const shopUrl = `${SITE}/${ctx.market}/s/${encodeURIComponent(ctx.shopSlug)}`
   if (ctx.market === 'us') {
@@ -500,7 +503,11 @@ export async function sendShopCreatedWelcome(ctx: {
     cta('Preparar mi tienda', `${SITE}/shop/manage`),
     p(`Tu tienda: <a href="${shopUrl}">${esc(shopUrl)}</a>`),
     // A shop opened now starts with the free months, then needs a plan (plan-tienda S3.2): «es gratis» is no longer true.
-    p(`Tu tienda empieza con ${trialLengthLabel(NEGOCIO_TRIAL_DAYS, 'es')} gratis del Plan Negocio, sin tarjeta. Si necesitas ayuda, responde a este correo.`),
+    p(ctx.plan === 'puesto'
+      ? 'Tu Puesto es gratis: hasta 15 cosas publicadas a la vez, y Miyagi Sánchez no te cobra comisión. Si necesitas ayuda, responde a este correo.'
+      : ctx.plan === 'unknown'
+        ? 'Si necesitas ayuda, responde a este correo.'
+        : `Tu tienda empieza con ${trialLengthLabel(NEGOCIO_TRIAL_DAYS, 'es')} gratis del Plan Negocio, sin tarjeta. Si necesitas ayuda, responde a este correo.`),
   ].join(''), undefined, undefined, 'es', `shop-created/${ctx.sellerId}`)
 }
 

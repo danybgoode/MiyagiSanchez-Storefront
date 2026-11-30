@@ -57,6 +57,7 @@ export function planAgentView(plan: PlanState, now: Date = new Date()): PlanAgen
     : plan.plan === 'negocio' ? 'La tienda tiene el Plan Negocio activo.'
     : plan.plan === 'tienda' && plan.reason === 'tienda_one_time' ? `La tienda tiene el Plan Tienda pagado hasta ${plan.endsAt?.slice(0, 10)}. Puede pasar al Plan Negocio cuando quiera.`
     : plan.plan === 'tienda' ? 'La tienda tiene el Plan Tienda activo. Puede pasar al Plan Negocio cuando quiera.'
+    : plan.plan === 'puesto' ? 'La tienda es un Puesto gratis: hasta 15 cosas publicadas a la vez, 30 respuestas de chat y 10 fotos con IA al mes. Puede pasar al Plan Tienda (sin límite de cosas) o al Plan Negocio cuando quiera.'
     : plan.plan === 'unpaid' ? 'La tienda no tiene un plan activo y necesita uno: el Plan Tienda o el Plan Negocio, que agrega dominio propio, Mercado Libre, mucho más chat y la revisión del mes.'
     : 'La tienda está en el Plan Gratis. Puede contratar el Plan Tienda o el Plan Negocio, que agrega dominio propio, Mercado Libre, mucho más chat y la revisión del mes.'
   return {

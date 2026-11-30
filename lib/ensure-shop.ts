@@ -60,7 +60,16 @@ export type EnsureShopResult =
   | { ok: true; status: 200 | 201; shopSlug: string; sellerId: string }
   | { ok: false; status: number; error: string; field?: string }
 
-export async function ensureShop(userId: string, clerkJwt: string, body: ShopCreateInput = {}): Promise<EnsureShopResult> {
+export interface EnsureShopHooks {
+  /**
+   * Runs once, only for a NEW shop, after the Supabase mirror and BEFORE the welcome email — so whatever it writes on
+   * the shop row (the Puesto marker, epic puesto-tier) is what the welcome reads. A throw is logged, never fatal: the
+   * shop already exists and the caller's own flow decides what a failed write means.
+   */
+  afterCreate?: (seller: MedusaSellerForMirror) => Promise<void>
+}
+
+export async function ensureShop(userId: string, clerkJwt: string, body: ShopCreateInput = {}, hooks: EnsureShopHooks = {}): Promise<EnsureShopResult> {
   // Idempotent: if a Medusa seller already exists, return it unchanged.
   const existingRes = await medusaFetch('/store/sellers/me', clerkJwt)
   if (existingRes.ok) {
@@ -135,6 +144,11 @@ export async function ensureShop(userId: string, clerkJwt: string, body: ShopCre
   // already-exists branch above returns before reaching here, so a re-call
   // never double-pings.
   tg.newShop(shopName, location, seller.slug)
+  if (hooks.afterCreate) {
+    await hooks.afterCreate(seller).catch((error) => {
+      console.error('[ensure-shop] afterCreate failed (non-fatal):', seller.id, error)
+    })
+  }
   // Await before returning: a serverless response can end the process before a
   // detached email task runs. The helper records failures without undoing a shop.
   await notifyShopCreated(userId, seller).catch((error) => {

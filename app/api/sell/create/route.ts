@@ -1,5 +1,6 @@
 import { listingNotReadyRefusal, listingReadiness, ownerShopFacts } from '@/lib/listing-readiness'
 import { NextRequest, NextResponse } from 'next/server'
+import { puestoGate } from '@/lib/puesto-server'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { tg } from '@/lib/telegram'
 import { createSubscriptionPrice } from '@/lib/stripe-subscriptions'
@@ -143,6 +144,14 @@ export async function POST(req: NextRequest) {
   // ── Auth — pass Clerk JWT directly (backend uses extractClerkUserId) ──────
   const clerkJwt = await getToken()
   if (!clerkJwt) return NextResponse.json({ error: 'Error de autenticación.' }, { status: 401 })
+
+  // ── The free Puesto's cap (epic puesto-tier): 15 live listings. Only a shop whose plan IS `puesto` is counted; every
+  // other shop pays no lookup beyond reading its own row. A count we could not read refuses rather than overfill.
+  {
+    const gate = await puestoGate(userId, clerkJwt, 1)
+    if (gate.kind === 'full') return NextResponse.json({ error: gate.message, code: 'puesto_full' }, { status: 409 })
+    if (gate.kind === 'unavailable') return NextResponse.json({ error: 'No pudimos contar tus cosas publicadas. Inténtalo en un momento.' }, { status: 503 })
+  }
 
   // ── Ensure seller exists (create on first publish) ──────────────────────
   let shopSlug: string

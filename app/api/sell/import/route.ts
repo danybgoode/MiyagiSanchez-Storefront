@@ -9,6 +9,7 @@ import { auth } from '@clerk/nextjs/server'
 import { validateRows, type CatalogImportRow } from '@/lib/catalog-import'
 import { ingestImageUrls } from '@/lib/image-ingest'
 import { buildCreateBody, createSellerProduct } from '@/lib/seller-product-create'
+import { puestoGate } from '@/lib/puesto-server'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -121,6 +122,15 @@ export async function POST(req: NextRequest) {
       const ext = l.metadata?.external_id
       if (typeof ext === 'string' && ext.trim()) map.set(ext, l.id)
     }
+  }
+
+  // The free Puesto's cap (epic puesto-tier): only the rows that would CREATE a listing count (an update fills no new
+  // place). A Puesto that would pass 15 live listings is refused whole, before any image is pulled in.
+  const creating = staged.filter((s) => s.valid && !(s.row.external_id && map.has(s.row.external_id))).length
+  if (creating > 0) {
+    const gate = await puestoGate(userId, clerkJwt, creating)
+    if (gate.kind === 'full') return NextResponse.json({ error: gate.message, code: 'puesto_full' }, { status: 409 })
+    if (gate.kind === 'unavailable') return NextResponse.json({ error: 'No pudimos contar tus cosas publicadas. Inténtalo en un momento.' }, { status: 503 })
   }
 
   const results: RowResult[] = []
