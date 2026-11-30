@@ -193,7 +193,7 @@ export default function PuestoFlow({
   const reviewValid = draft.title.trim().length >= 5 && Number(draft.price) >= 2 && (draft.ship || draft.meetPoint.trim().length > 0)
 
   return (
-    <main className="container" style={{ maxWidth: 560, margin: '0 auto', padding: 'var(--s-6, 24px) var(--s-4, 16px) var(--s-8, 48px)', display: 'grid', gap: 'var(--s-5, 20px)' }}>
+    <main style={{ width: '100%', maxWidth: 560, margin: '0 auto', boxSizing: 'border-box', padding: 'var(--s-6, 24px) var(--s-4, 16px) var(--s-8, 48px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--s-5, 20px)' }}>
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
 
       {step === 'landing' && (
