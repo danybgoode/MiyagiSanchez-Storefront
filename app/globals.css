@@ -64,6 +64,19 @@
 /* ── DESIGN SYSTEM TOKENS ───────────────────────────────────────────────── */
 
 :root {
+  /* The «Se vende» cartulina (epic puesto-tier): the market sign's own fluorescent card and marker colours. Fixed in
+     both themes on purpose — a real piece of card is the same colour at night. Used only by /puesto's Cartulina. */
+  --sign-amarillo: #EEF22E;
+  --sign-verde: #86F04D;
+  --sign-rosa: #FF4FA3;
+  --sign-naranja: #FF7A1F;
+  --sign-rojo: #F23A2B;
+  --sign-blanco: #F6F3EA;
+  --sign-ink: #141312;
+  --sign-red: #D3202A;
+  --sign-red-deep: #C3141E;
+  --sign-outline-red: #E0262B;
+  --sign-outline-yellow: #FFE94A;
   /* Root-context overlays portalled to <body>; above the header (50) and PWA tab bar (100). */
   --z-overlay: 200;
 
