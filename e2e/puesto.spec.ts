@@ -17,6 +17,7 @@ import {
   CARD_PRESETS,
   PUESTO_LISTING_CAP,
   decidePuestoCap,
+  liveFromStatusCounts,
   marketplaceText,
   presetFor,
   puestoDescription,
@@ -95,6 +96,13 @@ test.describe('the cap — 15 live listings', () => {
     expect(decidePuestoCap(15)).toEqual({ allowed: false, live: 15, code: 'puesto_full' })
     expect(decidePuestoCap(0, 16).allowed).toBe(false)
     expect(decidePuestoCap(-3)).toEqual({ allowed: true, live: 0 })
+  })
+
+  test('live = active in stock + made to order; sold out, paused and drafts free a place; bad counts are unknown, not zero', () => {
+    expect(liveFromStatusCounts({ activo: 12, agotado: 4, borrador: 2, pausado: 1, sobre_pedido: 3 })).toBe(15)
+    expect(liveFromStatusCounts({ activo: 2 })).toBe(2)
+    expect(liveFromStatusCounts(null)).toBeNull()
+    expect(liveFromStatusCounts({ activo: 'x' })).toBeNull()
   })
 })
 

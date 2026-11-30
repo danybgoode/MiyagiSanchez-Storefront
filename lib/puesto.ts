@@ -187,9 +187,17 @@ export function decidePuestoCap(liveListings: number, adding = 1): CapDecision {
 
 export const PUESTO_FULL_MESSAGE = `Tu Puesto ya tiene ${PUESTO_LISTING_CAP} cosas publicadas. Quita una o pásate al Plan Tienda para publicar sin límite.`
 
-/** Medusa statuses that count as live. A draft, a paused or a sold-out listing does not take a place. */
-export function isLiveListingStatus(status: unknown): boolean {
-  return status === 'published'
+/**
+ * Live listings from the seller catalog's `status_counts` (backend `seller-catalog-query.ts`): an active listing in
+ * stock (`activo`) or made to order (`sobre_pedido`). A sold-out (`agotado`), paused or draft one frees its place.
+ * Missing or malformed counts read as null — "could not count" — never as zero, which would let a full Puesto add more.
+ */
+export function liveFromStatusCounts(counts: unknown): number | null {
+  if (!counts || typeof counts !== 'object') return null
+  const c = counts as Record<string, unknown>
+  const a = c.activo, b = c.sobre_pedido
+  if (typeof a !== 'number' || !Number.isFinite(a)) return null
+  return a + (typeof b === 'number' && Number.isFinite(b) ? b : 0)
 }
 
 // ── The Puesto's name and its sharing ─────────────────────────────────────────────────────────────────────────────
