@@ -24,6 +24,8 @@ import { publicUrl } from '@/lib/request-origin'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
+const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 const NO_STORE = { 'Cache-Control': 'private, no-store' }
 const PROHIBITED = 'Esto no se puede publicar en Miyagi Sánchez (por ejemplo medicamentos controlados, armas o réplicas).'
 
@@ -61,6 +63,18 @@ export async function POST(req: NextRequest) {
   if (!created.ok) {
     console.error('[puesto] create failed', puesto.slug, created.status, created.message)
     return NextResponse.json({ error: created.message ?? 'No pudimos publicarlo. Inténtalo de nuevo.', code: 'create' }, { status: created.status >= 400 && created.status < 500 ? created.status : 502, headers: NO_STORE })
+  }
+
+  // Made to order = Medusa's own «sobre pedido» (manage_inventory + allow_backorder), so one order does not sell the
+  // listing out (fresh review, PR #513). Best effort: the backend gates `backorder` behind
+  // `catalog.inventory_channels_enabled` (423 while off) — the listing then stays an ordinary product, said in the log.
+  if (v.listing.mode === 'pedido') {
+    const r = await fetch(`${MEDUSA_BASE}/store/sellers/me/products/${encodeURIComponent(created.productId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+      body: JSON.stringify({ inventory_mode: 'backorder', dispatch_estimate: v.listing.leadDays ? `${v.listing.leadDays}d` : null }),
+    }).catch(() => null)
+    if (!r?.ok) console.error('[puesto] sobre pedido not set', created.productId, r?.status ?? 'network')
   }
 
   // First listing: either the Puesto opened just now, or it had nothing live before this one.

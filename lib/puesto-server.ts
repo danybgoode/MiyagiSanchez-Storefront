@@ -41,15 +41,18 @@ export async function openPuesto(userId: string, clerkJwt: string): Promise<Open
   }
 
   const user = await currentUser().catch(() => null)
-  const created = await ensureShop(userId, clerkJwt, { name: puestoName(user?.firstName), operatingMarket: 'mx' })
-  if (!created.ok) return { ok: false, status: created.status, error: created.error }
-
-  const marked = await stampPuestoMarker(userId).catch((e) => {
-    console.error('[puesto] marker write failed', created.sellerId, e)
-    return false
+  let marked = false
+  const created = await ensureShop(userId, clerkJwt, { name: puestoName(user?.firstName), operatingMarket: 'mx' }, {
+    // Only a shop created HERE becomes a Puesto (a 200 found an existing seller in a race: it keeps its own plan), and
+    // the marker lands before the welcome email, which reads it to describe the free Puesto instead of the trial.
+    afterCreate: async () => { marked = await stampPuestoMarker(userId) },
   })
-  if (!marked) await Promise.resolve(tg.alert(`Puesto ${created.shopSlug}: no se pudo escribir plan_puesto; la tienda quedó como tienda nueva.`)).catch(() => {})
-  return { ok: true, slug: created.shopSlug, sellerId: created.sellerId, opened: created.status === 201, isPuesto: marked }
+  if (!created.ok) return { ok: false, status: created.status, error: created.error }
+  if (created.status === 201 && !marked) {
+    console.error('[puesto] marker write failed', created.sellerId)
+    await Promise.resolve(tg.alert(`Puesto ${created.shopSlug}: no se pudo escribir plan_puesto; la tienda quedó como tienda nueva.`)).catch(() => {})
+  }
+  return { ok: true, slug: created.shopSlug, sellerId: created.sellerId, opened: created.status === 201, isPuesto: created.status === 201 && marked }
 }
 
 /** Write `plan_puesto` once, on the owner's shop row. True when the shop carries it afterwards. */
@@ -99,10 +102,14 @@ export type PuestoGate =
  * A count we could not read refuses (`unavailable`) rather than letting a possibly-full Puesto add more.
  */
 export async function puestoGate(userId: string, clerkJwt: string, adding = 1): Promise<PuestoGate> {
-  const shop = await readOwnedShop(userId).catch(() => null)
+  let shop: Awaited<ReturnType<typeof readOwnedShop>>
+  try { shop = await readOwnedShop(userId) } catch { return { kind: 'unavailable' } }
   if (!shop || !hasPuestoMarker(shop.metadata)) return { kind: 'not_puesto' }
+  // The marker is there: a plan we could not read (a throw, or a subscription lookup that failed → `unavailable`)
+  // refuses rather than lets a possibly-full Puesto overfill. Only a plan READ as something else lifts the cap.
   const plan = await resolvePlan(shop.metadata, { sellerClerkId: userId, shopId: shop.id }).catch(() => null)
-  if (!plan || plan.plan !== 'puesto') return { kind: 'not_puesto' }
+  if (!plan || plan.reason === 'unavailable') return { kind: 'unavailable' }
+  if (plan.plan !== 'puesto') return { kind: 'not_puesto' }
   const live = await countLiveListings(clerkJwt)
   if (live === null) return { kind: 'unavailable' }
   const decision: CapDecision = decidePuestoCap(live, adding)
