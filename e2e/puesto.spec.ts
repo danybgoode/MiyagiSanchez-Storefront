@@ -135,6 +135,18 @@ test.describe('v2 — the builder front door', () => {
     for (const p of Object.values(CARD_PRESETS)) expect(examplesFor(p).length).toBeGreaterThanOrEqual(3)
   })
 
+  test('six one-tap examples per card; the offers cards show haggled things WITH a real price; labels never repeat on a card', () => {
+    for (const [id, p] of Object.entries(CARD_PRESETS)) {
+      const ex = examplesFor(p)
+      expect(ex.length, id).toBe(6)
+      expect(new Set(ex.map((e) => e.label)).size, id).toBe(6)
+      for (const e of ex) expect(e.text.length, `${id} ${e.label}`).toBeLessThanOrEqual(500)
+    }
+    for (const id of ['f-dolar', 'f-menos', 'f-fia']) for (const e of examplesFor(CARD_PRESETS[id])) expect(e.text, `${id} ${e.label}`).toMatch(/\$\d[\d,]* .*ofertas/)
+    for (const e of examplesFor(CARD_PRESETS['f-urge'])) expect(e.text).toMatch(/^Rento /)
+    for (const e of examplesFor(CARD_PRESETS['f-inbox'])) expect(e.text).toMatch(/pedido/)
+  })
+
   test('the plan hint is only ever «puesto» — anything else is no hint', () => {
     expect(readPlanHintValue('puesto')).toBe('puesto')
     for (const bad of ['tienda', 'negocio', 'PUESTO', '', null, undefined, 1, {}]) expect(readPlanHintValue(bad)).toBeNull()

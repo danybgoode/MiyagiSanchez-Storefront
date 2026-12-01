@@ -60,40 +60,68 @@ const EXAMPLES_RENT: readonly PuestoExample[] = [
   { label: 'Sillas y mesas', text: 'Rento 40 sillas y 10 mesas para posadas y fiestas en Iztapalapa, por día' },
   { label: 'Brincolín', text: 'Rento un brincolín y un inflable para fiestas infantiles, con entrega en la colonia' },
   { label: 'Traje de Santa', text: 'Rento mi traje de Santa Claus completo por día, para posadas y fiestas' },
+  { label: 'Lona y manteles', text: 'Rento lona de 6 por 8 metros y manteles para posadas, con instalación, por día' },
+  { label: 'Bocina y micrófono', text: 'Rento bocina grande con micrófono inalámbrico para posadas y cumpleaños, por día' },
+  { label: 'Vestidos de fiesta', text: 'Rento vestidos de fiesta tallas chica y mediana para cenas y graduaciones, por día' },
 ]
 const EXAMPLES_ORDER: readonly PuestoExample[] = [
   { label: 'Piñatas', text: 'Hago piñatas sobre pedido, desde $180, de estrella, torito o del personaje que quieras' },
   { label: 'Pasteles', text: 'Hago pasteles y postres por pedido para fiestas, con entrega en la colonia' },
+  { label: 'Tamales', text: 'Hago tamales sobre pedido por docena, verdes, rojos y de rajas, para tu posada' },
+  { label: 'Aguinaldos', text: 'Armo bolsitas de aguinaldo con dulces para posadas, desde $25 la pieza, sobre pedido' },
+  { label: 'Coronas navideñas', text: 'Hago coronas y arreglos navideños sobre pedido, desde $250, con entrega en la colonia' },
   { label: 'Tejido', text: 'Tejo amigurumis, gorros y cobijas a mano, sobre pedido' },
 ]
 const EXAMPLES_SELL: readonly PuestoExample[] = [
   { label: 'Mudanza', text: 'Me mudo y vendo sala, comedor, refri, bici y lo que no cabe en el camión' },
   { label: 'Ropa', text: 'Vendo ropa que ya no me pongo, tallas M y L, algunas con etiqueta' },
+  { label: 'Celular', text: 'Vendo mi celular Samsung A54 de 128 GB, con caja y cargador, sin detalles' },
+  { label: 'Consola', text: 'Vendo mi PlayStation 4 con dos controles y tres juegos, todo funciona' },
+  { label: 'Carriola', text: 'Vendo carriola y portabebé en buen estado, mi bebé ya creció' },
   { label: 'Ejercicio', text: 'Vendo mi caminadora, unas pesas y una bici fija, casi nuevas' },
+]
+/** The «¿Cuánto es lo menos?» cards: the things people haggle over, said with a real price on them. */
+const EXAMPLES_OFFERS: readonly PuestoExample[] = [
+  { label: 'Celular', text: 'Vendo mi iPhone 12 de 128 GB en $5,500, batería al 86%, escucho ofertas' },
+  { label: 'Pantalla', text: 'Vendo pantalla de 50 pulgadas con control en $4,000, acepto ofertas razonables' },
+  { label: 'Refri', text: 'Vendo refri de dos puertas en $3,500, funciona perfecto, se aceptan ofertas' },
+  { label: 'Consola', text: 'Vendo Nintendo Switch con dos juegos en $3,800, recibo ofertas' },
+  { label: 'Sala', text: 'Vendo sala de tres piezas en buen estado en $4,500, escucho ofertas' },
+  { label: 'Bici', text: 'Vendo mi bici de montaña rodada 29 en $3,200, la usé dos veces, acepto ofertas' },
 ]
 const EXAMPLES_SPORTS: readonly PuestoExample[] = [
   { label: 'Caminadora', text: 'Vendo mi caminadora plegable, casi nueva, y unas pesas' },
   { label: 'Bici', text: 'Vendo mi bici de montaña rodada 29, la usé dos veces' },
   { label: 'Gimnasio en casa', text: 'Vendo banco, barra, discos y mancuernas del gimnasio de la casa' },
+  { label: 'Mancuernas', text: 'Vendo un par de mancuernas de 10 kilos y unas ligas, casi nuevas' },
+  { label: 'Elíptica', text: 'Vendo elíptica casi sin uso, se dobla para guardarla' },
+  { label: 'Pádel', text: 'Vendo raqueta de pádel con funda y pelotas, la usé un mes' },
 ]
 const EXAMPLES_HOME: readonly PuestoExample[] = [
   { label: 'Tiliches', text: 'Vendo lo del cuarto de los tiliches: lámparas, sillas, un horno y juguetes' },
   { label: 'Mudanza', text: 'Me mudo y vendo sala, comedor, refri, bici y lo que no cabe en el camión' },
   { label: 'Cocina', text: 'Vendo trastes, una batidora y un horno de microondas casi sin uso' },
+  { label: 'Árbol de Navidad', text: 'Vendo árbol de Navidad de 2 metros con luces y esferas, completo' },
+  { label: 'Juguetes', text: 'Vendo juguetes en buen estado: carritos, muñecas y un triciclo' },
+  { label: 'Herramienta', text: 'Vendo taladro, caja de herramientas y una escalera de aluminio' },
 ]
 const EXAMPLES_CLOSET: readonly PuestoExample[] = [
   { label: 'Ropa', text: 'Vendo ropa que ya no me pongo, tallas M y L, algunas con etiqueta' },
   { label: 'Vestido de XV', text: 'Vendo mi vestido de XV color rosa, talla 7, usado una noche' },
   { label: 'Tenis', text: 'Vendo tenis de marca casi nuevos, del 26 y 27' },
+  { label: 'Chamarras', text: 'Vendo chamarras de invierno talla M, una de piel, poco uso' },
+  { label: 'Ropa de bebé', text: 'Vendo ropa de bebé de 0 a 12 meses por paquete, como nueva' },
+  { label: 'Bolsas', text: 'Vendo bolsas y carteras originales con poco uso' },
 ]
 
-/** The chips for a card: by its category first, then by what the card does. */
+/** The chips for a card: by its category first, then by what the card does (rent, to order, offers, general). Six each. */
 export function examplesFor(preset: CardPreset): readonly PuestoExample[] {
   if (preset.mode === 'rentar') return EXAMPLES_RENT
   if (preset.mode === 'pedido') return EXAMPLES_ORDER
   if (preset.category === 'deportes') return EXAMPLES_SPORTS
   if (preset.category === 'moda') return EXAMPLES_CLOSET
   if (preset.category === 'hogar') return EXAMPLES_HOME
+  if (preset.ticks === TICKS_OFFERS) return EXAMPLES_OFFERS
   return EXAMPLES_SELL
 }
 

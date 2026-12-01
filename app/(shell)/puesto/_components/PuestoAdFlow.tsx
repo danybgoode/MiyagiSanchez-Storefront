@@ -89,12 +89,30 @@ export default function PuestoAdFlow({ cardId, siteKey, signedIn, resume, exampl
   const [readingPhoto, setReadingPhoto] = useState(false)
   const { toast, showToast, dismissToast } = useToast(2400)
   const photoRef = useRef<HTMLInputElement | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const lastStep = useRef<Step>(step)
   const autoPublished = useRef(false)
   const clerkHash = useSyncExternalStore(subscribeHash, readClerkHash, noHashOnServer)
   const sheetOpen = !signedIn && (sheet || clerkHash)
   const resumeHref = `/puesto?card=${encodeURIComponent(cardId)}&resume=1`
   const needsToken = !signedIn && !!siteKey
   const verified = !needsToken || !!token
+
+  // Each screen starts at ITS top (Daniel 2026-11-30: «it kind of jumps down on click»). Leaving «describe» unmounts
+  // the cartulina and the promises above and below the box, so the page gets much shorter while the window keeps its
+  // scroll offset — the next screen opened half-way down. Bring the flow's top into view on every step change
+  // (publishing excepted: the button the visitor just pressed stays under their thumb), after closing the keyboard,
+  // whose dismissal is itself a viewport resize. Instant under reduced motion.
+  useEffect(() => {
+    if (lastStep.current === step) return
+    lastStep.current = step
+    if (step === 'publishing') return
+    const el = rootRef.current
+    if (!el) return
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+  }, [step])
 
   const edit = (patch: Partial<Ad>) => setAd((a) => {
     if (!a) return a
@@ -194,7 +212,7 @@ export default function PuestoAdFlow({ cardId, siteKey, signedIn, resume, exampl
   const canPublish = !!ad && titleReady(ad) && priceReady(ad)
 
   return (
-    <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
+    <div ref={rootRef} className="grid gap-4" style={{ gridTemplateColumns: 'minmax(0, 1fr)', scrollMarginTop: 88 }}>
       <input ref={photoRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void read('photo', f) }} />
 
       {step === 'describe' ? intro : null}
@@ -206,7 +224,9 @@ export default function PuestoAdFlow({ cardId, siteKey, signedIn, resume, exampl
           <div>
             <p className="t-small" style={{ margin: '0 0 var(--s-2)', color: 'var(--fg-muted)' }}>O toca un ejemplo</p>
             <div className="flex flex-wrap gap-2">
-              {examples.map((ex) => <button key={ex.label} type="button" className="chip" onClick={() => setText(ex.text)}>{ex.label}</button>)}
+              {examples.map((ex) => (
+                <button key={ex.label} type="button" className={`chip${text === ex.text ? ' is-selected' : ''}`} aria-pressed={text === ex.text} onClick={() => setText(ex.text)}>{ex.label}</button>
+              ))}
             </div>
             {needsToken && siteKey ? <TurnstileWidget siteKey={siteKey} onToken={setToken} resetKey={resetKey} /> : null}
           </div>
