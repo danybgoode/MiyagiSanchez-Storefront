@@ -378,6 +378,14 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
         return NextResponse.rewrite(url, { request: { headers } })
       }
 
+      // `/en` is the platform's English landing, not a page of this shop: never show it under a tenant's address.
+      // (The shop renders in English in place, from the language cookie the switch sets.)
+      if (path === '/en' || path === '/en/') {
+        const home = req.nextUrl.clone()
+        home.pathname = '/'
+        return NextResponse.redirect(home)
+      }
+
       // Every other path serves natively under the tenant domain, white-label.
       return NextResponse.next({ request: { headers } })
     }

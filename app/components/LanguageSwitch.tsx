@@ -69,10 +69,18 @@ function hopTarget(pathname: string): string | null {
  */
 export default function LanguageSwitch({
   current,
+  inPlace = false,
   variant = 'default',
 }: {
   /** The language this page actually rendered in. */
   current: SiteLanguage
+  /**
+   * A shop's own branded chrome. On a tenant's custom domain (or subdomain) the shop home is a transparent rewrite
+   * of `/`, so `usePathname()` reads `/` — the platform's front door — and the twin table would send an English
+   * browser, or an EN click, to `/en`: the PLATFORM's English landing under the shop's address. A shop page is a
+   * market page whatever its address says: never hop, always re-render in place.
+   */
+  inPlace?: boolean
   /** `inverse` sits on the brand-accent seller bar; `default` on the buyer header's glass. */
   variant?: 'default' | 'inverse'
 }) {
@@ -82,15 +90,16 @@ export default function LanguageSwitch({
   const copy = useBuyerCopy()
 
   useEffect(() => {
+    if (inPlace) return
     const target = hopTarget(pathname)
     // `replace`: the back button should leave the site, not bounce off the document the visitor was moved out of.
     if (target) router.replace(`${target}${window.location.search}`)
-  }, [pathname, router])
+  }, [inPlace, pathname, router])
 
   function choose(next: SiteLanguage) {
     persistLanguage(next)
     if (next === current) return
-    const target = languageSwitchTarget(pathname, next)
+    const target = inPlace ? null : languageSwitchTarget(pathname, next)
     if (target) {
       router.push(`${target}${window.location.search}`)
       return
