@@ -5,6 +5,7 @@ import { CATEGORIES } from '@/lib/types'
 import PuestoAdFlow from './_components/PuestoAdFlow'
 import { examplesFor, presetFor, PUESTO_LISTING_CAP } from '@/lib/puesto'
 import Cartulina from './_components/Cartulina'
+import { PUESTO_SHARE_IMAGE, shareMetadata } from '@/lib/share-metadata'
 
 /**
  * `/puesto` — where the «Se vende» ads land (epic puesto-tier v2, 2026-11-30).
@@ -23,14 +24,13 @@ export const metadata: Metadata = {
   title: { absolute: 'Abre tu Puesto gratis · Miyagi Sánchez' },
   description: 'Cuéntanos qué vendes, rentas o haces sobre pedido y tu Puesto se arma solo. Cobra con tarjeta, transferencia o efectivo. Gratis, hasta 15 cosas.',
   alternates: { canonical: 'https://miyagisanchez.com/puesto' },
-  openGraph: {
-    type: 'website',
-    locale: 'es_MX',
-    url: 'https://miyagisanchez.com/puesto',
-    siteName: 'Miyagi Sánchez',
+  // The page the whole «Se vende» campaign links to: its share card must carry the cartulinas, not a bare text card.
+  ...shareMetadata({
     title: 'Abre tu Puesto gratis',
     description: 'Una frase o una foto, y tu Puesto se arma solo.',
-  },
+    url: 'https://miyagisanchez.com/puesto',
+    fallback: PUESTO_SHARE_IMAGE,
+  }),
 }
 
 export default async function PuestoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

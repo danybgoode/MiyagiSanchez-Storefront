@@ -38,6 +38,7 @@ import { sectionPath } from '@/lib/shop-presentation/sections'
 import { resolveTheme } from '@/lib/shop-presentation/theme'
 import ShopChat from '@/components/shop-chat/ShopChat'
 import { isShopClaimed } from '@/lib/claim'
+import { PUESTO_SHARE_IMAGE, shareMetadata, shopDescription } from '@/lib/share-metadata'
 
 interface Social { instagram?: string; facebook?: string; whatsapp?: string; tiktok?: string; twitter?: string }
 
@@ -77,28 +78,24 @@ export async function generateShopMetadata({
   const t = (theme?.theme ?? {}) as Record<string, unknown>
   if (marketBasePath) {
     const pathname = `${marketBasePath}/s/${slug}`
+    const description = shopDescription(shop.name, t.tagline as string | undefined, shop.description)
     return {
       title: shop.name,
-      description: (t.tagline as string | undefined) ?? shop.description ?? undefined,
+      description,
       ...marketCatalogCanonical(pathname),
-      openGraph: {
-        url: `https://miyagisanchez.com${pathname}`,
-        images: (t.banner_url as string | undefined) ? [{ url: t.banner_url as string }] : undefined,
-      },
+      ...shareMetadata({ title: shop.name, description, url: `https://miyagisanchez.com${pathname}`, images: [{ url: t.banner_url as string }], fallback: PUESTO_SHARE_IMAGE }),
     }
   }
   // Canonical points at the shop's own domain when live, so search engines
   // consolidate ranking on the brand domain instead of the marketplace mirror.
   const domain = requestContext.domain ?? await getActiveCustomDomain(slug)
   const canonical = domain ? `https://${domain}/` : `https://miyagisanchez.com/mx/s/${slug}`
+  const description = shopDescription(shop.name, t.tagline as string | undefined, shop.description)
   return {
     title: shop.name,
-    description: (t.tagline as string | undefined) ?? shop.description ?? undefined,
+    description,
     alternates: { canonical },
-    openGraph: {
-      url: canonical,
-      images: (t.banner_url as string | undefined) ? [{ url: t.banner_url as string }] : undefined,
-    },
+    ...shareMetadata({ title: shop.name, description, url: canonical, images: [{ url: t.banner_url as string }], fallback: PUESTO_SHARE_IMAGE }),
   }
 }
 

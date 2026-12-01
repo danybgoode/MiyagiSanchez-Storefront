@@ -28,6 +28,8 @@ import {
   type AboutSection,
   type AboutSectionId,
 } from './about-content'
+import { PUESTO_LISTING_CAP } from './puesto'
+import { PLAN_ALLOWANCES } from './plan-allowances'
 
 /** Same lookup as `about-content.ts`'s `getAboutSection`, but over a passed-in list. */
 function findSection(sections: readonly AboutSection[], id: AboutSectionId): AboutSection {
@@ -134,6 +136,17 @@ export function aboutMcpResource(base: string, sections: readonly AboutSection[]
  * summary, curated links, and section blocks. English-primary with an es summary
  * block (we don't localize past es/en — the directive covers the rest).
  */
+/**
+ * The free Puesto for answer engines (organic audit, 2026-12-01: llms.txt never named it while every ad sold it).
+ * Numbers come from the constants that enforce them, never retyped: PUESTO_LISTING_CAP and PLAN_ALLOWANCES.puesto.
+ */
+export function puestoLlmsSection(base: string): string {
+  const a = PLAN_ALLOWANCES.puesto
+  return `## The free Puesto (people and small vendors)
+A Puesto is the free way to start: describe what you sell in one sentence or take one photo, and the ad writes itself. Up to ${PUESTO_LISTING_CAP} live listings, ${a.photosPerMonth} AI photos and ${a.chatAnswersPerMonth} chat answers a month. Sell, rent by date, or take made-to-order requests with a «desde» price. Buyers pay by card, transfer or cash; the card processor charges its own fee. It is never paused. When it fills up, Plan Tienda removes the limit.
+Open one: ${base}/puesto`
+}
+
 export function aboutLlmsTxt(base: string, sections: readonly AboutSection[] = ABOUT_SECTIONS): string {
   const links = aboutAgentLinks(base)
   const whatIsEn = findSection(sections, 'what_is').en
@@ -168,6 +181,8 @@ ${whyPoints}
 
 ## ${featuresEn.heading}
 ${featurePoints}
+
+${puestoLlmsSection(base)}
 
 ## How to start
 ${startPoints}
