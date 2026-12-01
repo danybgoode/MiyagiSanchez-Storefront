@@ -17,6 +17,7 @@
  * screen. The listing helpers below are the v1 ones, restored, with delivery made optional.
  */
 
+import { isLikelyListingId } from './route-shape'
 import { CATALOG_CATEGORY_KEYS, type CatalogImportRow } from './catalog-import'
 import type { CategoryKey } from './types'
 
@@ -273,6 +274,16 @@ export function marketplaceText(l: { title: string; price: number; mode: PuestoM
 /** «Compartir en WhatsApp»: the official share link, the text URL-encoded (never a raw interpolation). */
 export function whatsappShareUrl(text: string): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`
+}
+
+/**
+ * The public URL of ONE published listing — what the done screen shares (WhatsApp, «Copiar», the link field, the QR).
+ * Daniel 2026-11-30: the ad is about one thing, so the buyer lands on that thing with its «Comprar», not on the shop.
+ * `null` for an id that is not a product id, so a bad response never becomes a shared link.
+ */
+export function puestoListingUrl(origin: string, productId: unknown): string | null {
+  if (typeof productId !== 'string' || !isLikelyListingId(productId)) return null
+  return `${origin.replace(/\/+$/, '')}/mx/l/${productId}`
 }
 
 /** The public URL of a Puesto (its shop page) on the marketplace. */

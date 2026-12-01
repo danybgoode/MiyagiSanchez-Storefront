@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server'
 import QRCode from 'qrcode'
 import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
-import { parseShopQrTarget, shopQrPlan } from '@/lib/share-link'
+import { listingQrPlan, parseShopQrTarget, shopQrPlan } from '@/lib/share-link'
+import { publicUrl } from '@/lib/request-origin'
 
 /**
  * GET /api/sell/shop/qr — a PNG QR code for the current seller's own shop (prompt-to-shop S5.2, the shares after
@@ -27,7 +28,12 @@ export async function GET(req: Request) {
     .limit(1)
     .maybeSingle()
   // Validated before it reaches the QR or a header: a slug outside the shop-slug charset is not encoded at all.
-  const plan = shopQrPlan(shop?.slug, parseShopQrTarget(new URL(req.url).searchParams.get('target')))
+  // `?listing=<productId>`: the QR of ONE listing (the /puesto done screen), else the shop's own short link.
+  const params = new URL(req.url).searchParams
+  const listing = params.get('listing')
+  const plan = listing
+    ? listingQrPlan(publicUrl('/').origin, shop?.slug, listing)
+    : shopQrPlan(shop?.slug, parseShopQrTarget(params.get('target')))
   if (!plan) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 
   const png = await QRCode.toBuffer(plan.url, {

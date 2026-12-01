@@ -6,7 +6,7 @@ import { screenDeps } from '@/lib/prompt-to-shop/screen-server'
 import { screenChunksFor } from '@/lib/prompt-to-shop/intake'
 import { ingestImageUrls } from '@/lib/image-ingest'
 import { buildCreateBody, createSellerProduct } from '@/lib/seller-product-create'
-import { validatePuestoListing, puestoRow, puestoUrl } from '@/lib/puesto'
+import { validatePuestoListing, puestoRow, puestoUrl, puestoListingUrl } from '@/lib/puesto'
 import { openPuesto, puestoGate } from '@/lib/puesto-server'
 import { publicUrl } from '@/lib/request-origin'
 
@@ -18,7 +18,7 @@ import { publicUrl } from '@/lib/request-origin'
  *   screen → bring the photo into the asset pipeline → create the listing through the importer's own create path.
  * The cap is checked BEFORE the screen and the image work, so a full Puesto spends nothing.
  *
- * Returns the Puesto's public link and whether this was its FIRST live listing — the event the campaign is paid on.
+ * Returns the Puesto's public link, the new listing's own link (what the done screen shares) and whether this was its FIRST live listing — the event the campaign is paid on.
  */
 
 export const runtime = 'nodejs'
@@ -85,6 +85,7 @@ export async function POST(req: NextRequest) {
     productId: created.productId,
     slug: puesto.slug,
     url: puestoUrl(publicUrl('/').origin, puesto.slug),
+    listingUrl: puestoListingUrl(publicUrl('/').origin, created.productId),
     opened: puesto.opened,
     firstListing,
     isPuesto: puesto.isPuesto,
