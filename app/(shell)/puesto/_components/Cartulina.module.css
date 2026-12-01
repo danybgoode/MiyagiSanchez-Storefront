@@ -1,0 +1,166 @@
+/*
+ * The «Se vende» cartulina, ported from the campaign's own drawing (campaign/se-vende/source, the ads' renderer) so
+ * the landing shows the sign that was tapped, not a lookalike. The fluorescent card and marker colours are the sign's
+ * own (`--sign-*` tokens in globals.css), fixed in both themes like a real piece of card. Everything else is rgb(), so
+ * the design-token guard has nothing raw to flag.
+ *
+ * Sized with container query units: the scene is a 4:5 box and every measure is a share of its width.
+ */
+.scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.2;
+  overflow: hidden;
+  container-type: inline-size;
+  background: rgb(42 38 34);
+  isolation: isolate;
+  border-radius: var(--r-lg, 16px);
+}
+.photo {
+  position: absolute;
+  inset: -4%;
+  background: url('/puesto/mercado.jpg') center 70% / cover no-repeat;
+  filter: blur(5px) saturate(1.1) brightness(0.72);
+  transform: scale(1.04);
+}
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(110% 85% at 50% 38%, transparent 45%, rgb(0 0 0 / 0.5));
+  pointer-events: none;
+  z-index: 1;
+}
+.string {
+  position: absolute;
+  left: 0;
+  top: 5.5%;
+  width: 100%;
+  height: 9%;
+  z-index: 2;
+  overflow: visible;
+}
+.string path { fill: none; stroke: rgb(29 27 25); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.mount {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 80cqw;
+  transform: translateX(-50%) rotate(var(--rot, -2deg));
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 1.4cqw 1.2cqw rgb(0 0 0 / 0.5)) drop-shadow(0 0.2cqw 0.3cqw rgb(0 0 0 / 0.35));
+  z-index: 3;
+}
+.mountPinza { top: 12%; }
+.cart {
+  position: relative;
+  padding: 5.5cqw 5.5cqw 3.6cqw;
+  background: var(--c);
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  color: var(--sign-ink);
+  z-index: 1;
+}
+.cart::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(85% 60% at 18% 8%, rgb(255 255 255 / 0.42), transparent 62%),
+    linear-gradient(164deg, transparent 58%, rgb(0 0 0 / 0.1) 58.4%, rgb(255 255 255 / 0.18) 59.2%, transparent 61%);
+  mix-blend-mode: soft-light;
+}
+.cart::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow: inset 0 0 4cqw rgb(0 0 0 / 0.14), inset 0 -1.2cqw 1.5cqw rgb(0 0 0 / 0.1);
+}
+.amarillo { --c: var(--sign-amarillo); --t2: var(--sign-red); --ol: var(--sign-outline-red); }
+.verde { --c: var(--sign-verde); --t2: var(--sign-red-deep); --ol: var(--sign-outline-red); }
+.rosa { --c: var(--sign-rosa); --t2: var(--sign-ink); --ol: var(--sign-outline-yellow); }
+.naranja { --c: var(--sign-naranja); --t2: var(--sign-ink); --ol: var(--sign-outline-yellow); }
+.rojo { --c: var(--sign-rojo); --t2: var(--sign-ink); --ol: var(--sign-ink); }
+.blanco { --c: var(--sign-blanco); --t2: var(--sign-red); --ol: var(--sign-outline-red); }
+
+/* Marker ink: a streaked dark gradient clipped to the letters, like a felt tip that runs out a little. */
+.mk {
+  text-transform: uppercase;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  background: repeating-linear-gradient(97deg, rgb(19 18 17) 0 0.9cqw, rgb(33 31 28) 0.9cqw 1.3cqw, rgb(22 21 20) 1.3cqw 2.4cqw);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  position: relative;
+  z-index: 1;
+}
+.t1 { text-wrap: balance; }
+.t2 { font-size: 7cqw; line-height: 1.02; color: var(--t2); position: relative; z-index: 1; text-wrap: balance; }
+.row { display: flex; align-items: flex-end; gap: 2.5cqw; margin-top: 0.6cqw; position: relative; z-index: 1; }
+.big { position: relative; display: inline-block; line-height: 0.92; letter-spacing: -0.01em; }
+.bigOutline { position: absolute; left: 0; top: 0; color: var(--ol); -webkit-text-stroke: 0.11em var(--ol); transform: translate(0.03em, 0.025em); opacity: 0.95; }
+.bigFill {
+  position: relative;
+  background: repeating-linear-gradient(101deg, rgb(18 17 16) 0 1.6cqw, rgb(34 32 29) 1.6cqw 2.1cqw, rgb(20 19 18) 2.1cqw 3.8cqw);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.unit { font-size: 5.4cqw; padding-bottom: 2.6cqw; min-width: 0; flex: 1; }
+.rule { height: 1.1cqw; border-radius: 1cqw; background: var(--t2); opacity: 0.85; width: 62%; margin: 0.3cqw 0 0.6cqw; transform: rotate(-1.2deg); }
+.foot { font-size: 4.6cqw; line-height: 1; opacity: 0.92; position: relative; z-index: 1; text-transform: uppercase; }
+
+/* How it hangs: a stapled stick, a clothespin on the string, or packing tape. */
+.stick {
+  position: absolute;
+  left: var(--sx, 44%);
+  top: 62%;
+  width: 4.2cqw;
+  height: 110cqw;
+  z-index: 0;
+  transform: rotate(var(--sr, 9deg));
+  transform-origin: 50% 0;
+  border-radius: 0.8cqw;
+  background: linear-gradient(90deg, rgb(140 98 54) 0, rgb(201 153 95) 30%, rgb(221 180 122) 52%, rgb(185 132 71) 78%, rgb(125 85 48) 100%);
+}
+.staple {
+  position: absolute;
+  left: calc(var(--sx, 44%) + 3cqw);
+  bottom: 13cqw;
+  width: 6cqw;
+  height: 1cqw;
+  background: linear-gradient(rgb(232 232 232), rgb(141 141 141));
+  border-radius: 0.3cqw;
+  transform: rotate(-8deg);
+  z-index: 4;
+}
+.pin {
+  position: absolute;
+  left: 50%;
+  top: -5cqw;
+  width: 4.4cqw;
+  height: 12cqw;
+  transform: translateX(-50%) rotate(3deg);
+  border-radius: 0.6cqw;
+  z-index: 5;
+  background: linear-gradient(90deg, rgb(185 138 85), rgb(226 191 140) 45%, rgb(197 154 99) 70%, rgb(156 113 64));
+  box-shadow: 0 0.4cqw 0.6cqw rgb(0 0 0 / 0.45);
+}
+.pin::after { content: ''; position: absolute; left: -0.4cqw; right: -0.4cqw; top: 44%; height: 2cqw; border-radius: 0.5cqw; background: linear-gradient(rgb(220 220 220), rgb(124 124 124)); }
+.tape {
+  position: absolute;
+  top: -2.2cqw;
+  width: 17cqw;
+  height: 6cqw;
+  background: rgb(236 229 205 / 0.62);
+  z-index: 5;
+  clip-path: polygon(2% 8%, 10% 0, 22% 10%, 35% 2%, 50% 9%, 65% 1%, 80% 8%, 92% 0, 100% 6%, 98% 92%, 88% 100%, 72% 92%, 58% 100%, 42% 91%, 28% 100%, 14% 92%, 0 100%);
+}
+.tapeL { left: -4cqw; transform: rotate(-24deg); }
+.tapeR { right: -4cqw; transform: rotate(22deg); }

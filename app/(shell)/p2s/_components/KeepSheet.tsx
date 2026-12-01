@@ -8,6 +8,15 @@ import BodyPortal from '@/components/ui/BodyPortal'
 import LazySignUp from '@/app/components/clerk-lazy/LazySignUp'
 import { mailDraftLink } from '@/lib/prompt-to-shop/client'
 import { useBuilderCopy } from './P2sLocale'
+import { readPlanHint } from '@/lib/prompt-to-shop/plan-hint'
+
+const noopSubscribe = () => () => {}
+/** The keep's words for a Puesto draft (es-MX: /puesto is the Mexican campaign's page). */
+const PUESTO_KEEP = {
+  keep: 'Abrir mi Puesto',
+  sheetTitle: () => 'Para abrir tu Puesto, entra',
+  sheetLead: 'Es gratis: hasta 15 cosas publicadas a la vez, y Miyagi Sánchez no te cobra comisión.',
+}
 
 /**
  * «Quedármela» (epic prompt-to-shop S3.1) — screen 4: the keep action, and the sign-up sheet over the canvas.
@@ -45,7 +54,11 @@ export default function KeepSheet({
   /** False while a block is still landing: a draft without a name and colours cannot become a shop yet. */
   ready: boolean
 }) {
-  const { KEEP: KEEP_COPY } = useBuilderCopy()
+  const { KEEP: BASE_KEEP_COPY } = useBuilderCopy()
+  // puesto-tier v2 — a draft started on /puesto keeps as a free Puesto, and the keep says so. Read as an external store
+  // (false on the server), so there is no hydration mismatch and no setState in an effect.
+  const puesto = useSyncExternalStore(noopSubscribe, () => readPlanHint(draftId) === 'puesto', () => false)
+  const KEEP_COPY = puesto ? { ...BASE_KEEP_COPY, ...PUESTO_KEEP } : BASE_KEEP_COPY
   const keepHref = `/sell/armar?draft=${draftId}`
   const [opened, setOpened] = useState(false)
   const [dismissed, setDismissed] = useState(false)

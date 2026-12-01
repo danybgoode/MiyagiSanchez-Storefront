@@ -346,10 +346,13 @@ test('the claim route reads the device cookie and the Clerk session, and nothing
   // Read only after the session check, and capped while it streams (Codex security, PR #499).
   expect(src).toContain('readCappedBody(req.body')
   expect(src.indexOf('readCappedBody(')).toBeGreaterThan(src.indexOf("kind: 'signed_out'"))
+  // puesto-tier v2 adds `plan`: a hint that can only pick the SMALLER free plan (a Puesto) for a shop this keep
+  // creates — never who they are, which draft, or anything that grants more. It is read through `readPlanHintValue`.
   const fromBody = [...src.matchAll(/body\?\.(\w+)/g)].map((m) => m[1])
-  expect(fromBody).toEqual(['market', 'locale'])
+  expect(fromBody).toEqual(['market', 'locale', 'plan'])
+  expect(src).toContain('readPlanHintValue(body?.plan)')
   // …and nothing else is ever read from it, by any spelling (fresh review, PR #499: destructuring would pass a regex on `body?.`).
-  expect(src).not.toMatch(/body\??\.(?!market\b|locale\b)\w+|\{[^}]*\}\s*=\s*body/)
+  expect(src).not.toMatch(/body\??\.(?!market\b|locale\b|plan\b)\w+|\{[^}]*\}\s*=\s*body/)
 })
 
 // ── D13 — the market is asked, never defaulted ──────────────────────────────────────────────────────────────────

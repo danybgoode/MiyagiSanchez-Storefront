@@ -10,6 +10,7 @@ import { validateRows, type CatalogImportRow } from '@/lib/catalog-import'
 import { ingestImageUrls } from '@/lib/image-ingest'
 import { buildCreateBody, createSellerProduct } from '@/lib/seller-product-create'
 import { puestoGate } from '@/lib/puesto-server'
+import { PUESTO_LISTING_CAP } from '@/lib/puesto'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -125,12 +126,15 @@ export async function POST(req: NextRequest) {
   }
 
   // The free Puesto's cap (epic puesto-tier): only the rows that would CREATE a listing count (an update fills no new
-  // place). A Puesto that would pass 15 live listings is refused whole, before any image is pulled in.
+  // place). A Puesto creates up to its free places and reports the rest as not created, row by row (v2: the builder's
+  // «Subir mis N productos» sends a whole photo/file batch, and refusing it whole would leave the Puesto empty).
   const creating = staged.filter((s) => s.valid && !(s.row.external_id && map.has(s.row.external_id))).length
+  let createsLeft = Infinity
+  let capMessage: string | null = null
   if (creating > 0) {
     const gate = await puestoGate(userId, clerkJwt, creating)
-    if (gate.kind === 'full') return NextResponse.json({ error: gate.message, code: 'puesto_full' }, { status: 409 })
     if (gate.kind === 'unavailable') return NextResponse.json({ error: 'No pudimos contar tus cosas publicadas. Inténtalo en un momento.' }, { status: 503 })
+    if (gate.kind === 'full') { createsLeft = Math.max(0, PUESTO_LISTING_CAP - gate.live); capMessage = gate.message }
   }
 
   const results: RowResult[] = []
@@ -158,6 +162,10 @@ export async function POST(req: NextRequest) {
         }
         results.push({ line: s.line, title, status: 'updated', product_id: existingId })
       } else {
+        if (createsLeft <= 0) {
+          results.push({ line: s.line, title, status: 'failed', reason: capMessage ?? 'Tu Puesto ya está lleno.' })
+          continue
+        }
         // Pull remote images into our R2 asset pipeline (graceful per-image).
         const ingest = await ingestImageUrls(userId, s.row.images ?? [], s.row.title)
         // The shared create path (lib/seller-product-create.ts) — the photo → product confirm calls it too.
@@ -168,6 +176,7 @@ export async function POST(req: NextRequest) {
         }
         // Track within this batch so a repeated external_id updates instead of duplicating.
         if (extId) map.set(extId, created.productId)
+        createsLeft -= 1
         results.push({
           line: s.line, title, status: 'created', product_id: created.productId,
           ...(ingest.failed > 0 ? { images_failed: ingest.failed } : {}),

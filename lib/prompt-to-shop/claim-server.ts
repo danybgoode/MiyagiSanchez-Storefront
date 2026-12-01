@@ -9,6 +9,7 @@ import 'server-only'
 import { revalidateTag } from 'next/cache'
 import { applyStoreConfig } from '@/lib/apply-config-manifest'
 import { ensureShop } from '@/lib/ensure-shop'
+import { stampPuestoMarker } from '@/lib/puesto-server'
 import { db } from '@/lib/supabase'
 import type { ClaimDeps, ClaimRow, SellerLookup } from './claim'
 import type { DraftBlocks } from './view'
@@ -38,7 +39,7 @@ export async function lookupSeller(clerkJwt: string): Promise<SellerLookup> {
   }
 }
 
-export function claimDeps(userId: string, clerkJwt: string): ClaimDeps {
+export function claimDeps(userId: string, clerkJwt: string, opts: { puesto?: boolean } = {}): ClaimDeps {
   return {
     findSeller: () => lookupSeller(clerkJwt),
     claim: async (draftId, deviceId, user) => {
@@ -61,7 +62,8 @@ export function claimDeps(userId: string, clerkJwt: string): ClaimDeps {
       if (error) throw new Error(error.message)
       return (data as ClaimRow | null) ?? null
     },
-    ensureShop: (input) => ensureShop(userId, clerkJwt, input),
+    // puesto-tier v2 — the marker lands only on a shop this keep CREATES, before the welcome email (which reads it).
+    ensureShop: (input) => ensureShop(userId, clerkJwt, input, opts.puesto ? { afterCreate: async () => { await stampPuestoMarker(userId) } } : {}),
     applyConfig: (manifest) => applyStoreConfig(userId, clerkJwt, manifest),
     recordMarket: async (draftId, user, market) => {
       const { data, error } = await db.from('shop_drafts').update({ market }).eq('id', draftId).eq('claimed_by', user).select('id')

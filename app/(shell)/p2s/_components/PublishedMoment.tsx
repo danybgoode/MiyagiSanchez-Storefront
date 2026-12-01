@@ -43,7 +43,7 @@ export default function PublishedMoment({
   const { PUBLISH: PUBLISH_COPY } = useBuilderCopy()
   // A slug that is not a shop slug gets no short link; the shop page link is always there.
   const shortLink = shopShortLink(shopSlug) ?? publicPath
-  const [copied, setCopied] = useState<'idle' | 'copied' | 'manual'>('idle')
+  const [copied, setCopied] = useState<'idle' | 'copied' | 'marketplace' | 'manual'>('idle')
 
   function shared() {
     void patchShop({ settings: { guide: { share_done: true } } }).then((r) => {
@@ -55,6 +55,17 @@ export default function PublishedMoment({
     try {
       await navigator.clipboard.writeText(shortLink)
       setCopied('copied')
+    } catch {
+      setCopied('manual')
+    }
+    shared()
+  }
+
+  // puesto-tier v2 — «Copiar para Marketplace»: the shop name and its short link, ready to paste in a listing or group.
+  async function copyMarketplace() {
+    try {
+      await navigator.clipboard.writeText(PUBLISH_COPY.marketplaceText(shopName, shortLink))
+      setCopied('marketplace')
     } catch {
       setCopied('manual')
     }
@@ -108,8 +119,11 @@ export default function PublishedMoment({
         <button type="button" onClick={copyShort} className="btn btn-secondary" data-testid="p2s-share-short">
           <i className="iconoir-link" aria-hidden="true" /> {PUBLISH_COPY.shortLink}
         </button>
+        <button type="button" onClick={copyMarketplace} className="btn btn-secondary" data-testid="p2s-share-marketplace">
+          <i className="iconoir-copy" aria-hidden="true" /> {PUBLISH_COPY.marketplace}
+        </button>
       </div>
-      <p className="t-small" style={{ margin: 0, textAlign: 'center' }} role="status" aria-live="polite">{copied === 'copied' ? PUBLISH_COPY.copied : null}</p>
+      <p className="t-small" style={{ margin: 0, textAlign: 'center' }} role="status" aria-live="polite">{copied === 'copied' ? PUBLISH_COPY.copied : copied === 'marketplace' ? PUBLISH_COPY.marketplaceCopied : null}</p>
       {market === 'mx' && isShopSlug(shopSlug) ? (
         <>
           <CatalogLinkTile shopName={shopName} catalogUrl={catalogUrl(shopSlug)} onShared={() => shared()} />

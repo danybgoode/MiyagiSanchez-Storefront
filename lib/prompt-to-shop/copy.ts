@@ -386,6 +386,10 @@ export const PUBLISH_COPY = {
   qr: 'Código QR',
   shortLink: 'Enlace corto',
   copied: 'Enlace copiado',
+  // puesto-tier v2 — what a seller pastes in a Marketplace listing or a buy-sell group.
+  marketplace: 'Copiar para Marketplace',
+  marketplaceCopied: 'Copiado: pégalo en Marketplace o en tus grupos',
+  marketplaceText: (name: string, url: string) => `${name}\nVe mis cosas, pregunta y paga con tarjeta, transferencia o efectivo aquí:\n${url}`,
   copyManual: 'Copia el enlace:',
   shareText: (name: string) => `${name} en Miyagi Sánchez`,
   noPrice: 'Precio por definir',

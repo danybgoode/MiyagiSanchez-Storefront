@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Banner } from '@/components/feedback/Banner'
 import type { ClaimOutcome } from '@/lib/prompt-to-shop/claim'
 import { claimDraft } from '@/lib/prompt-to-shop/client'
+import { readPlanHint } from '@/lib/prompt-to-shop/plan-hint'
 import { trackFunnel } from '@/lib/prompt-to-shop/funnel'
 import { useBuilderCopy, useP2sLocale } from './P2sLocale'
 
@@ -63,7 +64,7 @@ export default function ClaimRunner({ draftId, initial, marketHint = null }: {
     started.current = attempt
     // A choice made earlier in this tab (before a reload) is sent; otherwise none — the server asks only if needed.
     const market = chosen ?? readStoredMarket(draftId)
-    claimDraft(draftId, undefined, market, locale).then((result) => {
+    claimDraft(draftId, undefined, market, locale, readPlanHint(draftId)).then((result) => {
       // A refused choice is forgotten, so the question starts clean instead of re-sending what the backend refused.
       if (result.kind === 'market_required' && market) {
         try { window.sessionStorage.removeItem(marketKey(draftId)) } catch { /* nothing stored */ }
