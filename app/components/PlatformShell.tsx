@@ -359,6 +359,15 @@ export default async function PlatformShell({
           >
             {copy.footer.contact}
           </a>
+          {/* The studio that builds Miyagi Sánchez; the UTM lets its analytics count visits from here. */}
+          <a
+            href="https://despachobonsai.com/work/miyagi-sanchez?utm_source=miyagisanchez&utm_medium=referral&utm_campaign=built-by"
+            data-testid="footer-built-by"
+            style={{ fontSize: 12, color: 'var(--fg-muted)', textDecoration: 'none' }}
+            className="hover:text-[var(--fg)]"
+          >
+            {copy.footer.builtBy}
+          </a>
         </div>
       </footer>
 
