@@ -21,6 +21,8 @@ import {
   liveFromStatusCounts,
   marketplaceText,
   presetFor,
+  puestoListingUrl,
+  puestoUrl,
   puestoRow,
   validatePuestoListing,
 } from '../lib/puesto'
@@ -171,5 +173,23 @@ test.describe('what Meta hears from the Puesto', () => {
     expect(metaPixelCallFor('puesto_photo_read')).toEqual(['track', 'Lead'])
     expect(metaPixelCallFor('puesto_first_listing')).toEqual(['track', 'CompleteRegistration'])
     expect(metaPixelCallFor('puesto_listing_published')).toEqual(['trackCustom', 'PuestoListing'])
+  })
+})
+
+test.describe('v4 — the done screen shares the LISTING, not the shop (Daniel 2026-11-30)', () => {
+  const ID = 'prod_01M04EAD36YAZFD3EJMXC456QQ'
+
+  test('the listing link is the marketplace product page; the Puesto link stays the shop', () => {
+    expect(puestoListingUrl('https://miyagisanchez.com/', ID)).toBe(`https://miyagisanchez.com/mx/l/${ID}`)
+    expect(puestoUrl('https://miyagisanchez.com', 'bicis-coyoacan')).toBe('https://miyagisanchez.com/s/bicis-coyoacan')
+  })
+
+  test('an id that is not a product id is no link at all — never a shared URL built from junk', () => {
+    for (const bad of [undefined, null, '', 'prod_', 'prod_short', '../admin', `${ID}?x=1`, 42]) expect(puestoListingUrl('https://miyagisanchez.com', bad)).toBeNull()
+  })
+
+  test('the WhatsApp/Marketplace text carries the listing link', () => {
+    const url = puestoListingUrl('https://miyagisanchez.com', ID)!
+    expect(marketplaceText({ title: 'Bici R26', price: 2800, mode: 'vender' }, url).endsWith(`\n${url}`)).toBe(true)
   })
 })

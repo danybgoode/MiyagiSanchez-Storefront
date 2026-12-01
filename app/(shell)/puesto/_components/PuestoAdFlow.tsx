@@ -1,44 +1,41 @@
 'use client'
 
+import barStyles from './PuestoPreview.module.css'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { Banner } from '@/components/feedback/Banner'
+import { Toast, useToast } from '@/components/feedback/Toast'
 import BodyPortal from '@/components/ui/BodyPortal'
 import LazySignUp from '@/app/components/clerk-lazy/LazySignUp'
 import TurnstileWidget from '@/app/(shell)/p2s/_components/TurnstileWidget'
 import { runIntake } from '@/lib/prompt-to-shop/client'
 import { pushAnalyticsEvent } from '@/lib/analytics-events'
-import { marketplaceText, whatsappShareUrl, PUESTO_LISTING_CAP, type PuestoExample, type PuestoMode, type RatePeriod } from '@/lib/puesto'
+import { PUESTO_LISTING_CAP, type PuestoExample, type PuestoMode } from '@/lib/puesto'
+import { priceReady, titleReady, type PuestoAd } from './ad'
+import PuestoReading from './PuestoReading'
+import PuestoListingPreview from './PuestoListingPreview'
+import PuestoDone, { type PublishedListing } from './PuestoDone'
 
 /**
  * `/puesto` v3 (epic puesto-tier, after Daniel's phone walkthrough): the ads promise ONE thing, published. So:
  *   1. describe it in one sentence (or one photo) — the shared intake routes, Turnstile, limits and screen;
- *   2. see the AD as a buyer will — every field editable in place, nothing required;
+ *   2. see the AD as a buyer will — v4 (Daniel 2026-11-30): the listing page itself (`PuestoListingPreview`), every
+ *      field editable in place; while the intake writes it, that page's skeleton (`PuestoReading`);
  *   3. «Publicar mi anuncio» — signed out, that button IS the sign-up (Clerk's own sheet, hash-routed over this page);
  *      coming back from it publishes by itself, no second tap;
- *   4. land on the share screen — the moment of value, and the campaign's conversion (the first live listing).
+ *   4. land on the share screen (`PuestoDone`) — the ad first, then sharing its OWN link (v4: the listing, not the shop).
  *
  * The draft lives in localStorage so it survives the sign-up (a Google sign-up leaves and returns to
  * `/puesto?card=…&resume=1`). A `#/…` hash means a Clerk flow is mid-way and its sheet must stay mounted.
  */
 
-type Ad = {
-  title: string
-  description: string
-  category: string
-  mode: PuestoMode
-  price: string
-  ratePeriod: RatePeriod
-  imageUrl: string | null
-}
-type Published = { url: string; slug: string; opened: boolean; firstListing: boolean; productId: string }
+type Ad = PuestoAd
+type Published = PublishedListing & { firstListing: boolean }
 type Step = 'describe' | 'reading' | 'preview' | 'publishing' | 'done'
 
 const STORE_KEY = 'puesto-ad-v3'
 const STORE_TTL_MS = 24 * 60 * 60 * 1000
-const MODE_LABEL: Record<PuestoMode, string> = { vender: 'Vendo', rentar: 'Rento', pedido: 'Sobre pedido' }
-const PERIOD_LABEL: Record<RatePeriod, string> = { dia: 'día', semana: 'semana', mes: 'mes' }
 
 /** What signing up gets them, said next to the one button (Daniel: "encourage them here"). */
 const BENEFITS = [
@@ -69,13 +66,6 @@ function subscribeHash(onChange: () => void) {
 const readClerkHash = () => window.location.hash.startsWith('#/')
 const noHashOnServer = () => false
 
-function priceLine(ad: Ad): string {
-  const n = Number(ad.price)
-  if (!Number.isFinite(n) || n <= 0) return 'Pon tu precio'
-  const p = `$${n.toLocaleString('es-MX')}`
-  return ad.mode === 'rentar' ? `${p} por ${PERIOD_LABEL[ad.ratePeriod]}` : ad.mode === 'pedido' ? `Desde ${p}` : p
-}
-
 export default function PuestoAdFlow({ cardId, siteKey, signedIn, resume, examples, categories, intro, outro }: {
   cardId: string
   siteKey: string | null
@@ -96,7 +86,8 @@ export default function PuestoAdFlow({ cardId, siteKey, signedIn, resume, exampl
   const [error, setError] = useState<{ message: string; full?: boolean } | null>(null)
   const [published, setPublished] = useState<{ result: Published; ad: Ad } | null>(null)
   const [sheet, setSheet] = useState(false)
-  const [copied, setCopied] = useState<string | null>(null)
+  const [readingPhoto, setReadingPhoto] = useState(false)
+  const { toast, showToast, dismissToast } = useToast(2400)
   const photoRef = useRef<HTMLInputElement | null>(null)
   const autoPublished = useRef(false)
   const clerkHash = useSyncExternalStore(subscribeHash, readClerkHash, noHashOnServer)
@@ -158,6 +149,7 @@ export default function PuestoAdFlow({ cardId, siteKey, signedIn, resume, exampl
 
   async function read(kind: 'text' | 'photo', file?: File) {
     setError(null)
+    setReadingPhoto(kind === 'photo')
     setStep('reading')
     const answer = await runIntake(kind, { text: kind === 'text' ? text.trim() : undefined, file, turnstileToken: token ?? '', locale: 'es', marketHint: 'mx' }, 'No pudimos leerlo. Inténtalo de nuevo.')
     setToken(null)
@@ -188,9 +180,8 @@ export default function PuestoAdFlow({ cardId, siteKey, signedIn, resume, exampl
     void publish(ad)
   }
 
-  async function copy(value: string, what: string) {
-    try { await navigator.clipboard.writeText(value); setCopied(what) } catch { setCopied(null) }
-    setTimeout(() => setCopied(null), 1800)
+  async function copy(value: string, message: string) {
+    try { await navigator.clipboard.writeText(value); showToast(message, 'success') } catch { showToast('No se pudo copiar. Mantén presionado el link para copiarlo.', 'error') }
   }
 
   function another() {
@@ -200,7 +191,7 @@ export default function PuestoAdFlow({ cardId, siteKey, signedIn, resume, exampl
     setStep('describe')
   }
 
-  const canPublish = !!ad && ad.title.trim().length >= 5 && Number(ad.price) >= 2 && step !== 'publishing'
+  const canPublish = !!ad && titleReady(ad) && priceReady(ad)
 
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
@@ -221,103 +212,50 @@ export default function PuestoAdFlow({ cardId, siteKey, signedIn, resume, exampl
           </div>
           {error && <Banner variant="warning">{error.message}</Banner>}
           <Button type="submit" variant="primary" size="lg" disabled={text.trim().length < 3 || !verified}>Ver mi anuncio <i className="iconoir-arrow-right" aria-hidden="true" /></Button>
-          <button type="button" className="btn btn-secondary" disabled={!verified} onClick={() => photoRef.current?.click()}><i className="iconoir-camera" aria-hidden="true" /> O tómale foto</button>
+          <Button type="button" disabled={!verified} onClick={() => photoRef.current?.click()}><i className="iconoir-camera" aria-hidden="true" /> O tómale foto</Button>
           {needsToken && !token ? <p className="t-small" style={{ margin: 0, color: 'var(--fg-muted)' }}>Un momento: estamos verificando que eres tú.</p> : null}
         </form>
       )}
 
       {step === 'describe' ? outro : null}
 
-      {step === 'reading' && (
-        <div className="card" style={{ padding: 'var(--s-6, 24px)', textAlign: 'center', display: 'grid', gap: 8 }} role="status">
-          <i className="iconoir-sparks" aria-hidden="true" style={{ fontSize: 28 }} />
-          <p className="t-h3" style={{ margin: 0 }}>Escribiendo tu anuncio…</p>
-          <p className="t-small" style={{ margin: 0 }}>Título, descripción, categoría y un precio sugerido.</p>
-        </div>
-      )}
+      {step === 'reading' && <PuestoReading photo={readingPhoto} />}
 
       {(step === 'preview' || step === 'publishing') && ad && (
-        <section className="grid gap-4" aria-labelledby="puesto-preview-title">
-          <h2 id="puesto-preview-title" className="t-h2" style={{ margin: 0 }}>Así se verá tu anuncio</h2>
-          <article className="card-tile" style={{ overflow: 'hidden' }}>
-            {ad.imageUrl
-              // eslint-disable-next-line @next/next/no-img-element -- the visitor's own photo, already on our bucket
-              ? <img src={ad.imageUrl} alt="" className="w-full object-cover" style={{ height: 240 }} />
-              : <div className="w-full flex flex-col items-center justify-center gap-1" style={{ height: 180, background: 'var(--bg-sunk)', color: 'var(--fg-muted)' }}>
-                  <i className="iconoir-camera" aria-hidden="true" style={{ fontSize: 30 }} />
-                  <span className="t-small">Agrega una foto después de publicar</span>
-                </div>}
-            <div className="p-3 grid gap-2">
-              <div className="flex flex-wrap gap-2">
-                {(['vender', 'rentar', 'pedido'] as const).map((m) => (
-                  <button key={m} type="button" className="chip" aria-pressed={ad.mode === m} style={ad.mode === m ? { background: 'var(--fg)', color: 'var(--bg)', borderColor: 'var(--fg)' } : undefined} onClick={() => edit({ mode: m })}>{MODE_LABEL[m]}</button>
-                ))}
-              </div>
-              <input className="input" aria-label="Título" value={ad.title} maxLength={100} onChange={(e) => edit({ title: e.target.value })} style={{ fontWeight: 600 }} />
-              <div className="flex gap-2 items-center flex-wrap">
-                <label className="t-price flex items-center gap-1" style={{ fontSize: 'var(--t-lg, 20px)' }}>
-                  {ad.mode === 'pedido' ? 'Desde $' : '$'}
-                  <input className="input" aria-label="Precio" inputMode="decimal" value={ad.price} onChange={(e) => edit({ price: e.target.value.replace(/[^\d.]/g, '') })} style={{ width: 120 }} />
-                </label>
-                {ad.mode === 'rentar' && (
-                  <select className="input" aria-label="Por" value={ad.ratePeriod} onChange={(e) => edit({ ratePeriod: e.target.value as RatePeriod })} style={{ width: 'auto' }}>
-                    <option value="dia">por día</option><option value="semana">por semana</option><option value="mes">por mes</option>
-                  </select>
-                )}
-                <select className="input" aria-label="Categoría" value={ad.category} onChange={(e) => edit({ category: e.target.value })} style={{ width: 'auto' }}>
-                  {categories.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-                </select>
-              </div>
-              <textarea className="input" aria-label="Descripción" rows={3} maxLength={2000} value={ad.description} onChange={(e) => edit({ description: e.target.value })} />
-              <p className="t-small" style={{ margin: 0, color: 'var(--fg-muted)' }}>{priceLine(ad)} · Tu Puesto en Miyagi Sánchez</p>
+        <PuestoListingPreview
+          ad={ad}
+          edit={edit}
+          categories={categories}
+          busy={step === 'publishing'}
+          signedIn={signedIn}
+          publishBar={
+            <div className={barStyles.bar}>
+              {error && <Banner variant={error.full ? 'info' : 'warning'}>{error.message}{error.full ? <> <Link href="/shop/manage/negocio">Ver Plan Tienda</Link></> : null}</Banner>}
+              <Button variant="primary" size="lg" className="w-full" loading={step === 'publishing'} disabled={!canPublish} onClick={onPublish}>
+                {step === 'publishing' ? 'Publicando' : 'Publicar mi anuncio'}
+              </Button>
+              {!signedIn ? <p className="t-caption" style={{ margin: 0, textAlign: 'center' }}>Gratis · Solo creas tu cuenta</p> : null}
             </div>
-          </article>
-
-          {error && <Banner variant={error.full ? 'info' : 'warning'}>{error.message}{error.full ? <> <Link href="/shop/manage/negocio">Ver Plan Tienda</Link></> : null}</Banner>}
-
+          }
+        >
           <div className="card-panel grid gap-3" style={{ padding: 'var(--s-5, 20px)' }}>
-            <p className="t-h3" style={{ margin: 0, letterSpacing: 0 }}>Publícalo gratis y recibe:</p>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
-              {BENEFITS.map((b) => <li key={b} className="flex gap-2 items-start"><i className="iconoir-check" aria-hidden="true" style={{ color: 'var(--color-success)' }} />{b}</li>)}
+            <p className="t-h4" style={{ margin: 0 }}>Publícalo gratis y recibe:</p>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
+              {BENEFITS.map((b) => <li key={b} className="flex gap-2 items-start t-small"><i className="iconoir-check" aria-hidden="true" style={{ color: 'var(--success)' }} />{b}</li>)}
             </ul>
-            <Button variant="primary" size="lg" disabled={!canPublish} onClick={onPublish}>
-              {step === 'publishing' ? 'Publicando…' : 'Publicar mi anuncio'}
-            </Button>
-            {!signedIn ? <p className="t-small" style={{ margin: 0, textAlign: 'center', color: 'var(--fg-muted)' }}>Solo te pedimos crear tu cuenta. Es gratis.</p> : null}
           </div>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setStep('describe'); setError(null) }}>Empezar de nuevo</button>
-        </section>
+        </PuestoListingPreview>
       )}
+
+      {step === 'preview' ? (
+        <Button variant="ghost" size="sm" onClick={() => { setStep('describe'); setError(null) }}>Empezar de nuevo</Button>
+      ) : null}
 
       {step === 'done' && published && (
-        <section className="grid gap-4" aria-live="polite">
-          <h2 className="t-h1" style={{ margin: 0, textAlign: 'center' }}>¡Tu anuncio ya está publicado!</h2>
-          <p className="t-small" style={{ margin: 0, textAlign: 'center' }}>{published.result.opened ? 'Y tu Puesto ya está abierto. ' : ''}Compártelo donde ya vendes:</p>
-          <a className="btn btn-primary btn-lg" href={whatsappShareUrl(marketplaceText({ title: published.ad.title, price: Number(published.ad.price), mode: published.ad.mode, ratePeriod: published.ad.ratePeriod }, published.result.url))} target="_blank" rel="noopener noreferrer">
-            <i className="iconoir-chat-bubble" aria-hidden="true" /> Compartir en WhatsApp
-          </a>
-          <Button onClick={() => void copy(marketplaceText({ title: published.ad.title, price: Number(published.ad.price), mode: published.ad.mode, ratePeriod: published.ad.ratePeriod }, published.result.url), 'mp')}>
-            <i className="iconoir-copy" aria-hidden="true" /> {copied === 'mp' ? 'Copiado: pégalo en Marketplace o en tus grupos' : 'Copiar para Marketplace'}
-          </Button>
-          <div className="card" style={{ padding: 12, display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
-            <a href={published.result.url} className="t-small" style={{ overflowWrap: 'anywhere' }}>{published.result.url.replace(/^https?:\/\//, '')}</a>
-            <Button size="sm" onClick={() => void copy(published.result.url, 'link')}>{copied === 'link' ? 'Copiado' : 'Copiar'}</Button>
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- the seller's own QR, generated per request */}
-          <img src="/api/sell/shop/qr" alt="Código QR de tu Puesto" width={160} height={160} style={{ margin: '0 auto', border: '1px solid var(--border)', borderRadius: 8 }} />
-          <Button variant="secondary" onClick={another}><i className="iconoir-plus" aria-hidden="true" /> Sube la siguiente</Button>
-          <div className="grid gap-2">
-            {!published.ad.imageUrl ? (
-              <Link className="btn btn-ghost" href={`/sell/edit/${encodeURIComponent(published.result.productId)}`}><i className="iconoir-camera" aria-hidden="true" /> Agrega una foto</Link>
-            ) : null}
-            <Banner variant="neutral">
-              <b>Acepta tarjeta.</b> Conéctate en un par de minutos. El cobro con tarjeta tiene su propia tarifa; Miyagi Sánchez no te cobra comisión.{' '}
-              <Link href="/shop/manage/settings/pagos/wizard">Conectar</Link>
-            </Banner>
-          </div>
-          <p className="t-small" style={{ margin: 0, textAlign: 'center' }}><Link href="/shop/manage">Ir a mi Puesto</Link></p>
-        </section>
+        <PuestoDone ad={published.ad} result={published.result} onCopy={(v, m) => void copy(v, m)} onAnother={another} />
       )}
+
+      <Toast toast={toast} onDismiss={dismissToast} />
 
       {sheetOpen ? (
         <BodyPortal>

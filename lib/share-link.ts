@@ -9,6 +9,7 @@
  * generic "share to anyone" link with no phone target.
  */
 import { SHORTLINK_ORIGIN } from './shortlink'
+import { isLikelyListingId } from './route-shape'
 
 export function buildWhatsAppShareLink(shareTitle: string, shareUrl: string): string {
   const message = `${shareTitle}: ${shareUrl}`
@@ -47,4 +48,13 @@ export function shopQrPlan(slug: unknown, target: ShopQrTarget = 'shop'): { url:
   if (!isShopSlug(slug)) return null
   if (target === 'catalogo') return { url: `${SHORTLINK_ORIGIN}/s/${slug}/catalogo`, filename: `${slug}-catalogo-qr.png` }
   return { url: `${SHORTLINK_ORIGIN}/${slug}`, filename: `${slug}-qr.png` }
+}
+
+/**
+ * The QR for ONE listing (puesto v4, Daniel 2026-11-30): printed next to the thing on the stall, so it opens that
+ * thing's page, not the shop. The seller's slug only names the download. `null` unless both values have their shape.
+ */
+export function listingQrPlan(origin: string, slug: unknown, productId: unknown): { url: string; filename: string } | null {
+  if (!isShopSlug(slug) || typeof productId !== 'string' || !isLikelyListingId(productId)) return null
+  return { url: `${origin.replace(/\/+$/, '')}/mx/l/${productId}`, filename: `${slug}-anuncio-qr.png` }
 }
