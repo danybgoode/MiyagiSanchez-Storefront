@@ -16,6 +16,7 @@
 
 import { shouldLoadAnalytics } from './analytics-gating'
 import { forwardToMetaPixel } from './meta-pixel'
+import { forwardToTally, type Tally } from './tally-events'
 
 const DEDUPE_PREFIX = 'miyagi_evt_'
 
@@ -43,4 +44,6 @@ export function pushAnalyticsEvent(
   // The few funnel steps paid campaigns optimise on also reach the Meta Pixel (an allow-list, name only — see
   // lib/meta-pixel.ts). A no-op wherever the Pixel is not loaded.
   forwardToMetaPixel(name, window.fbq)
+  // The same steps reach tally, which judges each campaign on them (lib/tally-events.ts).
+  forwardToTally(name, params, (window as unknown as { tally?: Tally }).tally)
 }
