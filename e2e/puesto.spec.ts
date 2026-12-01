@@ -17,15 +17,11 @@ import {
   CARD_PRESETS,
   PUESTO_LISTING_CAP,
   decidePuestoCap,
+  examplesFor,
   liveFromStatusCounts,
-  marketplaceText,
   presetFor,
-  puestoDescription,
-  puestoName,
-  puestoRow,
-  validatePuestoListing,
-  whatsappShareUrl,
 } from '../lib/puesto'
+import { readPlanHintValue } from '../lib/prompt-to-shop/plan-hint'
 import { metaPixelCallFor } from '../lib/meta-pixel'
 
 /**
@@ -125,76 +121,18 @@ test.describe('the cards the ads link to', () => {
   })
 })
 
-test.describe('the listing the photo became', () => {
-  const OWN = 'https://images.miyagisanchez.com'
-  const base = { title: '40 sillas plegables blancas', description: 'Sillas en buen estado.', category: 'hogar', mode: 'rentar', price: 15, delivery: { meetPoint: 'Metro Insurgentes' }, imageUrl: `${OWN}/p2s/dev/abc.jpg` }
-
-  test('a valid rental passes, with the period defaulting to the day', () => {
-    const v = validatePuestoListing(base, OWN)
-    expect(v.ok).toBe(true)
-    if (v.ok) expect(v.listing.ratePeriod).toBe('dia')
+test.describe('v2 — the builder front door', () => {
+  test('rental cards show rental sentences, made-to-order cards show orders, sports cards show sports', () => {
+    expect(examplesFor(CARD_PRESETS['f-cuarenta'])[0].text).toMatch(/^Rento /)
+    expect(examplesFor(CARD_PRESETS['f-inbox'])[0].text).toMatch(/sobre pedido/)
+    expect(examplesFor(CARD_PRESETS['f-caminadora'])[0].text).toMatch(/caminadora/)
+    expect(examplesFor(CARD_PRESETS['f-nolopones'])[0].label).toBe('Ropa')
+    for (const p of Object.values(CARD_PRESETS)) expect(examplesFor(p).length).toBeGreaterThanOrEqual(3)
   })
 
-  test('the $1 the ads make fun of is refused, and so is a missing delivery', () => {
-    expect(validatePuestoListing({ ...base, price: 1 }, OWN)).toMatchObject({ ok: false, field: 'price' })
-    expect(validatePuestoListing({ ...base, delivery: {} }, OWN)).toMatchObject({ ok: false, field: 'delivery' })
-  })
-
-  test('a photo must be ours — a stranger’s link, or a look-alike host, is refused', () => {
-    expect(validatePuestoListing({ ...base, imageUrl: 'https://evil.example/x.jpg' }, OWN)).toMatchObject({ ok: false, field: 'imageUrl' })
-    expect(validatePuestoListing({ ...base, imageUrl: `${OWN}.evil.example/x.jpg` }, OWN)).toMatchObject({ ok: false, field: 'imageUrl' })
-    expect(validatePuestoListing({ ...base, imageUrl: `${OWN}/x.jpg` }, null)).toMatchObject({ ok: false, field: 'imageUrl' })
-  })
-
-  test('a bad category or mode is refused, not guessed', () => {
-    expect(validatePuestoListing({ ...base, category: 'nope' }, OWN)).toMatchObject({ ok: false, field: 'category' })
-    expect(validatePuestoListing({ ...base, mode: 'swap' }, OWN)).toMatchObject({ ok: false, field: 'mode' })
-  })
-
-  test('a rental becomes a `rental` listing with its rate period', () => {
-    const v = validatePuestoListing(base, OWN)
-    if (!v.ok) throw new Error('expected valid')
-    const { row, metadata } = puestoRow(v.listing)
-    expect(row.listing_type).toBe('rental')
-    expect(row.attrs).toEqual({ rate_period: 'dia' })
-    expect(metadata).toMatchObject({ source: 'puesto', puesto_mode: 'rentar', meet_point: 'Metro Insurgentes' })
-    expect(row.description).toContain('$15 por día')
-  })
-
-  test('made-to-order is a product marked «desde», with its making time', () => {
-    const v = validatePuestoListing({ ...base, mode: 'pedido', price: 180, leadDays: 3, category: 'creatividad' }, OWN)
-    if (!v.ok) throw new Error('expected valid')
-    const { row, metadata } = puestoRow(v.listing)
-    expect(row.listing_type).toBe('product')
-    expect(metadata).toMatchObject({ price_mode: 'desde', lead_days: 3 })
-    expect(puestoDescription(v.listing)).toContain('Precio desde $180 · listo en 3 días')
-  })
-
-  test('a sale is a used item, quantity one', () => {
-    const v = validatePuestoListing({ ...base, mode: 'vender', price: 1200, delivery: { ship: true } }, OWN)
-    if (!v.ok) throw new Error('expected valid')
-    const { row } = puestoRow(v.listing)
-    expect(row).toMatchObject({ listing_type: 'product', condition: 'good', quantity: 1 })
-    expect(row.description).toContain('Entrega: envío.')
-  })
-})
-
-test.describe('the name and the share screen', () => {
-  test('«El Puesto de Lupita», and a plain name when there is nothing usable', () => {
-    expect(puestoName('Lupita María')).toBe('El Puesto de Lupita')
-    expect(puestoName('')).toBe('Mi Puesto')
-    expect(puestoName('<script>')).toBe('El Puesto de script')
-    expect(puestoName('x')).toBe('Mi Puesto')
-  })
-
-  test('the Marketplace text carries the price the way the listing says it, and the link', () => {
-    const t = marketplaceText({ title: 'Piñatas', price: 180, mode: 'pedido' }, 'https://miyagisanchez.com/s/lupita')
-    expect(t).toContain('Desde $180')
-    expect(t.endsWith('https://miyagisanchez.com/s/lupita')).toBe(true)
-  })
-
-  test('the WhatsApp link encodes the text', () => {
-    expect(whatsappShareUrl('a b&c')).toBe('https://wa.me/?text=a%20b%26c')
+  test('the plan hint is only ever «puesto» — anything else is no hint', () => {
+    expect(readPlanHintValue('puesto')).toBe('puesto')
+    for (const bad of ['tienda', 'negocio', 'PUESTO', '', null, undefined, 1, {}]) expect(readPlanHintValue(bad)).toBeNull()
   })
 })
 

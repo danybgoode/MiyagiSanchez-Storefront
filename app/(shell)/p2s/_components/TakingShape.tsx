@@ -1,6 +1,7 @@
 'use client'
 
 import BodyPortal from '@/components/ui/BodyPortal'
+import { rememberPlanHint, type PlanHint } from '@/lib/prompt-to-shop/plan-hint'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
@@ -32,6 +33,7 @@ export default function TakingShape({
   shape,
   onBack,
   onDone,
+  planHint = null,
   locale = 'es',
   marketHint = null,
   input = 'text',
@@ -47,6 +49,8 @@ export default function TakingShape({
   onBack: () => void
   /** Overrides the default navigation to the owner canvas (used when «Otra versión» runs in place). */
   onDone?: (result: { draftId: string; versionsLeft: number }) => void
+  /** puesto-tier v2 — a draft started on /puesto keeps as a Puesto; remembered on this phone once the draft exists. */
+  planHint?: PlanHint | null
   /** one-front-door-both-markets D11/D12/D19/D9 — sent with a FIRST generation only; a re-run keeps the draft's own. */
   locale?: 'es' | 'en'
   marketHint?: 'mx' | 'us' | null
@@ -79,6 +83,7 @@ export default function TakingShape({
         })),
     ).then((outcome) => {
       if (outcome.kind === 'done') {
+        rememberPlanHint(outcome.draftId, planHint)
         if (onDone) onDone({ draftId: outcome.draftId, versionsLeft: outcome.versionsLeft })
         else router.push(`/p2s/${outcome.draftId}`)
       } else {

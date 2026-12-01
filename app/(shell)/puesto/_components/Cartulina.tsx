@@ -1,49 +1,93 @@
+import { Anton, Caveat_Brush, Permanent_Marker } from 'next/font/google'
 import type { CardPreset } from '@/lib/puesto'
+import styles from './Cartulina.module.css'
 
 /**
- * The ad's cartulina, on the landing, so the tap feels like walking up to the sign (epic puesto-tier, screen 2).
- * Pure CSS on purpose: no web font to load before the first paint of a page that is paid for per visit. The fixed
- * fluorescent colours are the sign's own, in both themes, like a real piece of card.
+ * The ad's cartulina on the landing (epic puesto-tier v2), drawn with the campaign's own renderer ported to React:
+ * marker lettering, the bracket in a second marker, the number with its red outline, rough scissor-cut edges, and a
+ * stick, a clothespin or tape. The fonts load through `next/font` on this page only (self-hosted, no layout shift).
+ *
+ * Deterministic by card id (a seeded generator for the rough edge and the stick's angle), so the server and the
+ * browser draw the same polygon and nothing mismatches on hydration.
  */
 
-const FILL: Record<CardPreset['color'], { bg: string; aside: string; outline: string }> = {
-  amarillo: { bg: 'var(--sign-amarillo)', aside: 'var(--sign-red)', outline: 'var(--sign-outline-red)' },
-  verde: { bg: 'var(--sign-verde)', aside: 'var(--sign-red-deep)', outline: 'var(--sign-outline-red)' },
-  rosa: { bg: 'var(--sign-rosa)', aside: 'var(--sign-ink)', outline: 'var(--sign-outline-yellow)' },
-  naranja: { bg: 'var(--sign-naranja)', aside: 'var(--sign-ink)', outline: 'var(--sign-outline-yellow)' },
-  rojo: { bg: 'var(--sign-rojo)', aside: 'var(--sign-ink)', outline: 'var(--sign-ink)' },
-  blanco: { bg: 'var(--sign-blanco)', aside: 'var(--sign-red)', outline: 'var(--sign-outline-red)' },
+const marker = Permanent_Marker({ weight: '400', subsets: ['latin'], display: 'swap' })
+const brush = Caveat_Brush({ weight: '400', subsets: ['latin'], display: 'swap' })
+const anton = Anton({ weight: '400', subsets: ['latin'], display: 'swap' })
+
+const MOUNT: Record<CardPreset['color'], 'palito' | 'pinza' | 'cinta'> = {
+  amarillo: 'palito', verde: 'palito', rosa: 'pinza', naranja: 'pinza', rojo: 'cinta', blanco: 'cinta',
 }
 
-export default function Cartulina({ preset, compact = false }: { preset: CardPreset; compact?: boolean }) {
-  const c = FILL[preset.color]
+/** mulberry32 seeded from the card id: the same id always draws the same card. */
+function rng(seed: string): () => number {
+  let a = 0
+  for (const c of seed) a = (Math.imul(a, 31) + c.charCodeAt(0)) | 0
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** A card cut with scissors: every edge wobbles a little, one corner is nicked. */
+function roughClip(r: () => number, amt = 0.9): string {
+  const p: Array<[number, number]> = []
+  const s = 7
+  for (let x = 0; x <= 100; x += s) p.push([x, r() * amt])
+  for (let y = s; y <= 100; y += s) p.push([100 - r() * amt, y])
+  for (let x = 100 - s; x >= 0; x -= s) p.push([x, 100 - r() * amt])
+  for (let y = 100 - s; y > 0; y -= s) p.push([r() * amt, y])
+  if (Math.floor(r() * 4) === 0) { const cut = 2 + r() * 3; p[0] = [cut, cut * 0.6] }
+  return `polygon(${p.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')})`
+}
+
+export default function Cartulina({ id, preset }: { id: string; preset: CardPreset }) {
+  const r = rng(id)
+  const mount = MOUNT[preset.color]
+  const L = preset.t1.length
+  const t1Size = L <= 10 ? 10.6 : L <= 18 ? 9.4 : L <= 28 ? 8.2 : L <= 36 ? 7.3 : 6.6
+  const big = preset.big ?? ''
+  const bigSize = Math.min(36, (preset.unit ? 40 : 64) / (Math.max(1, big.length) * 0.52))
+  const accent = /[áéíóúÁÉÍÓÚ]/.test(big)
+  const rot = (r() * 4 - 2).toFixed(2)
+  const sx = (34 + r() * 20).toFixed(1)
+  const sr = (6 + r() * 10).toFixed(1)
+  const clip = roughClip(r)
+  const label = [preset.t1, preset.t2, [preset.big, preset.unit].filter(Boolean).join(' ')].filter(Boolean).join(' — ')
+
   return (
-    <figure
-      aria-label={[preset.t1, preset.t2, [preset.big, preset.unit].filter(Boolean).join(' ')].filter(Boolean).join(' — ')}
-      style={{
-        margin: '0 auto',
-        width: compact ? 'min(100%, 240px)' : 'min(100%, 340px)',
-        background: c.bg,
-        color: 'var(--sign-ink)',
-        padding: compact ? '16px 16px 12px' : '22px 22px 16px',
-        transform: 'rotate(-1.6deg)',
-        boxShadow: '0 10px 22px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.2)',
-        borderRadius: 3,
-        display: 'grid',
-        gap: 6,
-        fontFamily: '"Arial Black", "Helvetica Neue", Arial, sans-serif',
-      }}
-    >
-      <div aria-hidden="true" style={{ fontSize: compact ? 22 : 30, lineHeight: 1.02, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-.01em' }}>{preset.t1}</div>
-      {preset.t2 ? <div aria-hidden="true" style={{ fontSize: compact ? 14 : 18, lineHeight: 1.1, color: c.aside, fontStyle: 'italic', fontWeight: 700 }}>{preset.t2}</div> : null}
-      {preset.big ? (
-        <div aria-hidden="true" style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
-          <span style={{ fontSize: compact ? 54 : 78, lineHeight: 0.9, fontWeight: 900, WebkitTextStroke: `3px ${c.outline}`, paintOrder: 'stroke fill' }}>{preset.big}</span>
-          {preset.unit ? <span style={{ fontSize: compact ? 13 : 16, fontWeight: 900, textTransform: 'uppercase', paddingBottom: 8 }}>{preset.unit}</span> : null}
-        </div>
+    <figure className={styles.scene} aria-label={label} style={{ margin: 0 }}>
+      <div className={styles.photo} aria-hidden="true" />
+      {mount === 'pinza' ? (
+        <svg className={styles.string} viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M-2 2 Q50 15 102 3" /></svg>
       ) : null}
-      <div aria-hidden="true" style={{ height: 4, width: '60%', background: c.aside, borderRadius: 4, transform: 'rotate(-1deg)' }} />
-      <div aria-hidden="true" style={{ fontSize: compact ? 12 : 14, fontWeight: 900, textTransform: 'uppercase' }}>miyagisanchez.com</div>
+      <div
+        className={`${styles.mount} ${mount === 'pinza' ? styles.mountPinza : ''}`}
+        style={{ ['--rot' as string]: `${rot}deg`, ['--sx' as string]: `${sx}%`, ['--sr' as string]: `${sr}deg` }}
+        aria-hidden="true"
+      >
+        {mount === 'palito' ? <div className={styles.stick} /> : null}
+        <div className={`${styles.cart} ${styles[preset.color]}`} style={{ clipPath: clip }}>
+          <div className={`${styles.mk} ${styles.t1} ${marker.className}`} style={{ fontSize: `${t1Size}cqw` }}>{preset.t1}</div>
+          {preset.t2 ? <div className={`${styles.t2} ${brush.className}`}>{preset.t2}</div> : null}
+          {big ? (
+            <div className={styles.row}>
+              <span className={`${styles.big} ${anton.className}`} style={{ fontSize: `${bigSize.toFixed(1)}cqw`, marginTop: accent ? '0.16em' : undefined }}>
+                <span className={styles.bigOutline}>{big}</span>
+                <span className={styles.bigFill}>{big}</span>
+              </span>
+              {preset.unit ? <span className={`${styles.mk} ${styles.unit} ${marker.className}`}>{preset.unit}</span> : null}
+            </div>
+          ) : null}
+          <div className={styles.rule} />
+          <div className={`${styles.foot} ${marker.className}`}>miyagisanchez.com</div>
+        </div>
+        {mount === 'palito' ? <i className={styles.staple} /> : null}
+        {mount === 'pinza' ? <i className={styles.pin} /> : null}
+        {mount === 'cinta' ? <><i className={`${styles.tape} ${styles.tapeL}`} /><i className={`${styles.tape} ${styles.tapeR}`} /></> : null}
+      </div>
     </figure>
   )
 }

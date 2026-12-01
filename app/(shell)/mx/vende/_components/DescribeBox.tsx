@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, useMemo } from 'react'
+import type { PlanHint } from '@/lib/prompt-to-shop/plan-hint'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
@@ -68,6 +69,7 @@ export default function DescribeBox({
   locale = 'es',
   marketHint,
   examples,
+  planHint = null,
 }: {
   /** `TURNSTILE_SITE_KEY`, read at request time by the server page. Null = the box cannot verify anyone. */
   siteKey: string | null
@@ -81,6 +83,8 @@ export default function DescribeBox({
   marketHint?: P2sMarketHint | null
   /** S3.1 — the page's own example chips (food on comida, cars on autos). Absent = the general set. */
   examples?: ReadonlyArray<{ label: string; text: string }>
+  /** puesto-tier v2 — `/puesto` passes 'puesto': the draft keeps as a free Puesto. Absent everywhere else. */
+  planHint?: PlanHint | null
 }) {
   const DESCRIBE_COPY = describeCopy(locale)
   const OWNER_COPY = builderCopy(locale).OWNER
@@ -109,7 +113,10 @@ export default function DescribeBox({
   const [token, setToken] = useState<string | null>(null)
   const [shaping, setShaping] = useState<{ description: string; token: string; hint: P2sMarketHint | null } | null>(null)
 
-  const rotating = useRotatingPlaceholder(DESCRIBE_COPY.rotatingExamples, text.length === 0 && !shaping)
+  // puesto-tier v2 — on /puesto the placeholder types out the card's own example sentences, and the button names a Puesto.
+  // Memoised: the typewriter effect restarts whenever its list changes identity.
+  const rotatingList = useMemo(() => (planHint === 'puesto' && examples?.length ? examples.map((e) => e.text) : DESCRIBE_COPY.rotatingExamples), [planHint, examples, DESCRIBE_COPY.rotatingExamples])
+  const rotating = useRotatingPlaceholder(rotatingList, text.length === 0 && !shaping)
   const trimmed = text.trim()
   const ready = trimmed.length > 0 && text.length <= MAX_DESCRIPTION_CHARS && !!token && !!siteKey && !reading
 
@@ -140,6 +147,7 @@ export default function DescribeBox({
         marketHint={shaping.hint}
         input={seed?.input ?? 'text'}
         seedRows={seed?.rows}
+        planHint={planHint}
         onBack={() => {
           // The token was spent by the attempt; the widget below mounts fresh and issues another.
           setToken(null)
@@ -259,7 +267,7 @@ export default function DescribeBox({
       ) : null}
 
       <Button type="submit" variant="primary" size="lg" disabled={!ready} data-testid="p2s-describe-submit">
-        {DESCRIBE_COPY.submit}
+        {planHint === 'puesto' ? 'Armar mi Puesto' : DESCRIBE_COPY.submit}
         <i className="iconoir-arrow-right" aria-hidden="true" />
       </Button>
 
