@@ -19,7 +19,10 @@ import {
   decidePuestoCap,
   examplesFor,
   liveFromStatusCounts,
+  marketplaceText,
   presetFor,
+  puestoRow,
+  validatePuestoListing,
 } from '../lib/puesto'
 import { readPlanHintValue } from '../lib/prompt-to-shop/plan-hint'
 import { metaPixelCallFor } from '../lib/meta-pixel'
@@ -133,6 +136,33 @@ test.describe('v2 — the builder front door', () => {
   test('the plan hint is only ever «puesto» — anything else is no hint', () => {
     expect(readPlanHintValue('puesto')).toBe('puesto')
     for (const bad of ['tienda', 'negocio', 'PUESTO', '', null, undefined, 1, {}]) expect(readPlanHintValue(bad)).toBeNull()
+  })
+})
+
+test.describe('v3 — the ad the preview publishes', () => {
+  const OWN = 'https://images.miyagisanchez.com'
+  const base = { title: '40 sillas plegables blancas', description: 'Sillas en buen estado.', category: 'hogar', mode: 'rentar', price: 15, delivery: { ship: false }, imageUrl: `${OWN}/p2s/dev/abc.jpg` }
+
+  test('no delivery question is required any more; the $1 is still refused', () => {
+    expect(validatePuestoListing(base, OWN).ok).toBe(true)
+    expect(validatePuestoListing({ ...base, delivery: undefined }, OWN).ok).toBe(true)
+    expect(validatePuestoListing({ ...base, price: 1 }, OWN)).toMatchObject({ ok: false, field: 'price' })
+  })
+
+  test('a photo must be ours — a stranger’s link or a look-alike host is refused', () => {
+    expect(validatePuestoListing({ ...base, imageUrl: 'https://evil.example/x.jpg' }, OWN)).toMatchObject({ ok: false, field: 'imageUrl' })
+    expect(validatePuestoListing({ ...base, imageUrl: `${OWN}.evil.example/x.jpg` }, OWN)).toMatchObject({ ok: false, field: 'imageUrl' })
+  })
+
+  test('a rental publishes as a rental with its period; made to order as «desde»', () => {
+    const r = validatePuestoListing(base, OWN); if (!r.ok) throw new Error('valid')
+    expect(puestoRow(r.listing).row).toMatchObject({ listing_type: 'rental', attrs: { rate_period: 'dia' } })
+    const o = validatePuestoListing({ ...base, mode: 'pedido', price: 180 }, OWN); if (!o.ok) throw new Error('valid')
+    expect(puestoRow(o.listing).metadata).toMatchObject({ price_mode: 'desde' })
+  })
+
+  test('the Marketplace text carries the price as the ad says it, and the link', () => {
+    expect(marketplaceText({ title: 'Sillas', price: 15, mode: 'rentar', ratePeriod: 'dia' }, 'https://x/s/y')).toContain('$15 por día')
   })
 })
 

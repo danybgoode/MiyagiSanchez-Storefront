@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
-  handleFileIntake, handleLinkIntake, handlePhotoIntake, INTAKE_COPY, type IntakeDeps,
+  handleFileIntake, handleLinkIntake, handlePhotoIntake, handleTextIntake, INTAKE_COPY, type IntakeDeps,
 } from '../lib/prompt-to-shop/intake-handler'
 import {
   bigCartelRows, describeFromRows, fileKindOf, nextHop, planLink, readPageMeta, sanitizeSeedRows, screenTextFor, SEED_ROWS_MAX,
@@ -462,4 +462,44 @@ test('a signed-in refund gives back the month it was spent in (one month per req
   const src = readFileSync(join(process.cwd(), 'lib/prompt-to-shop/intake-server.ts'), 'utf8')
   expect(src.match(/monthPeriod\(new Date\(\)\)/g)?.length).toBe(1)
   expect(src).toContain("spendAllowance(userSubject(who.id), 'photo', month,")
+})
+
+// ── Text (puesto-tier v3: one sentence → ONE listing, for /puesto) ───────────────────────────────────────────────
+
+const TEXT_CARD = { title: '40 sillas y 10 mesas para fiestas', description: 'Sillas plegables y mesas tablón, entrega en Iztapalapa.', category: 'otros', price: 15, mode: 'rentar' }
+
+test('text: validate → Turnstile → burst → screen → device → day → model → screen; ONE row, the mode it implies, no photo stored', async () => {
+  const screened: string[] = []
+  const w = world({ model: JSON.stringify(TEXT_CARD), screen: async (t: string) => { screened.push(t); return { verdict: 'allow' as const } } } as never)
+  const out = await handleTextIntake({ ...common, text: 'Rento 40 sillas y 10 mesas para posadas en Iztapalapa' }, w.deps)
+  expect(w.trace).toEqual(['turnstile', 'burst', 'spend:device', 'spend:day', 'model'])
+  expect(screened).toHaveLength(2)
+  expect(out).toMatchObject({ status: 200, body: { ok: true, input: 'text', mode: 'rentar' } })
+  if (out.status !== 200) throw new Error('unreachable')
+  expect(out.body.seed_rows).toEqual([expect.objectContaining({ title: TEXT_CARD.title, price: 15, listing_type: 'rental' })])
+  expect(out.body.seed_rows[0].images).toBeUndefined()
+})
+
+test('text: a prohibited sentence is refused BEFORE any spend or model call', async () => {
+  const w = world({ screen: async () => ({ verdict: 'refuse' as const, kind: 'prohibited' as const, reason: 'x' }) } as never)
+  const out = await handleTextIntake({ ...common, text: 'Vendo réplicas de armas' }, w.deps)
+  expect(out).toMatchObject({ status: 422, body: { code: 'prohibited' } })
+  expect(w.trace).toEqual(['turnstile', 'burst'])
+})
+
+test('text: empty or over 500 characters is invalid before Turnstile; a model reply that is no listing gives the try back', async () => {
+  for (const text of ['', 'ab', 'x'.repeat(501), 42]) {
+    const w = world()
+    expect(await handleTextIntake({ ...common, text }, w.deps)).toMatchObject({ status: 400 })
+    expect(w.trace).toEqual([])
+  }
+  const bad = world({ model: '{"title":"x"}' })
+  expect(await handleTextIntake({ ...common, text: 'Vendo mi bici' }, bad.deps)).toMatchObject({ status: 502 })
+  expect(bad.trace).toContain('refund:device')
+})
+
+test('text: an unknown mode reads as selling', async () => {
+  const w = world({ model: JSON.stringify({ ...TEXT_CARD, mode: 'swap' }) })
+  const out = await handleTextIntake({ ...common, text: 'Vendo mi bici' }, w.deps)
+  expect(out).toMatchObject({ status: 200, body: { mode: 'vender' } })
 })

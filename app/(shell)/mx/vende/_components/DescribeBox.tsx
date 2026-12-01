@@ -134,7 +134,8 @@ export default function DescribeBox({
       return
     }
     setText(answer.description.slice(0, MAX_DESCRIPTION_CHARS))
-    setSeed({ rows: answer.seedRows, source: answer.sourceName, input: answer.input })
+    // This box only calls the photo, file and link intakes; `text` belongs to /puesto's ad flow.
+    setSeed({ rows: answer.seedRows, source: answer.sourceName, input: answer.input === 'text' ? 'url' : answer.input })
     setLinkOpen(false)
   }
 
