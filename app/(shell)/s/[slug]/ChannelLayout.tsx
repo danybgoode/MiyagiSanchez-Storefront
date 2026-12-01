@@ -83,7 +83,7 @@ export default function ChannelLayout({
               {shopName}
             </span>
           </Link>
-          <LanguageSwitch current={language} />
+          <LanguageSwitch current={language} inPlace />
         </div>
       </header>
 
