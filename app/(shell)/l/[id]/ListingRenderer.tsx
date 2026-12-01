@@ -12,6 +12,7 @@ import {
 } from '@/lib/listings'
 import ConfiguratorBuyBox from './ConfiguratorBuyBox'
 import { isLikelyListingId } from '@/lib/route-shape'
+import { PUESTO_SHARE_IMAGE, jsonLdScript, listingJsonLd, shareMetadata } from '@/lib/share-metadata'
 import { listingTypeFrame } from '@/lib/listing-query'
 import { getActiveCustomDomain } from '@/lib/custom-domain'
 import { checkoutHopHref, signInHopHref } from '@/lib/checkout-hop'
@@ -139,7 +140,7 @@ export async function generateListingMetadata({
       title: listing.title,
       description: listing.description ?? undefined,
       ...marketCatalogCanonical(canonical),
-      openGraph: { url: `https://miyagisanchez.com${canonical}` },
+      ...listingShare(listing, `https://miyagisanchez.com${canonical}`),
     }
   }
   if (marketBasePath) {
@@ -148,7 +149,7 @@ export async function generateListingMetadata({
       title: listing.title,
       description: listing.description ?? undefined,
       ...marketCatalogCanonical(canonical),
-      openGraph: { url: `https://miyagisanchez.com${canonical}` },
+      ...listingShare(listing, `https://miyagisanchez.com${canonical}`),
     }
   }
   // Canonical follows the seller's live custom domain when set, so the product
@@ -161,8 +162,19 @@ export async function generateListingMetadata({
     title: listing.title,
     description: listing.description ?? undefined,
     alternates: { canonical },
-    openGraph: { url: canonical },
+    ...listingShare(listing, canonical),
   }
+}
+
+/** The share card for a listing: its own photos, else the Puesto image — never a bare text card (lib/share-metadata). */
+function listingShare(listing: { title: string; description?: string | null; images?: Array<{ url: string; alt?: string }> | null }, url: string) {
+  return shareMetadata({
+    title: listing.title,
+    description: listing.description,
+    url,
+    images: (listing.images ?? []).map((i) => ({ url: i.url, alt: i.alt ?? listing.title })),
+    fallback: PUESTO_SHARE_IMAGE,
+  })
 }
 
 function timeAgo(dateStr: string): string {
@@ -994,6 +1006,23 @@ export async function ListingPage({
           buffer, consumed by the signed-in homepage rail ("Visto hoy"/"Visto ayer").
           Inert side-effect-only client island, renders nothing. */}
       <RecordRecentView medusaId={listing.id} />
+      {/* schema.org Product (organic audit 2026-12-01): price and availability readable by Google and answer engines.
+          Absent when the listing has no price — an Offer without one is invalid markup. */}
+      {(() => {
+        const ld = listingJsonLd({
+          title: listing.title,
+          description: listing.description,
+          url: `https://miyagisanchez.com${marketBasePath || '/mx'}/l/${listing.id}`,
+          images: listing.images,
+          priceCents: listing.price_cents,
+          currency: listing.currency,
+          condition: listing.condition,
+          inStock: listing.in_stock,
+          variantCount: listing.variant_count,
+          sellerName: listing.shop?.name,
+        })
+        return ld ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(ld) }} /> : null
+      })()}
       {/* ── Desktop 2-col grid ──────────────────────────────────────────────── */}
       <div className="md:grid md:gap-10 md:[grid-template-columns:46%_1fr]">
 

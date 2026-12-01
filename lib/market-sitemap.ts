@@ -14,6 +14,8 @@ export const PLATFORM_SITEMAP_ENTRIES = [
   { path: '/mx/l', changeFrequency: 'daily', priority: 0.9 },
   { path: '/us', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/us/l', changeFrequency: 'daily', priority: 0.9 },
+  // The free Puesto: the page the «Se vende» campaign sends people to (2026-12-01 audit: it was missing).
+  { path: '/puesto', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/acerca', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/en', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/mx/vende/creadores', changeFrequency: 'weekly', priority: 0.8 },
