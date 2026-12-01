@@ -74,7 +74,7 @@ export type DraftRequestBody = {
 
 /** What an intake hands back to the describe box (D6–D8). */
 export type IntakeAnswer =
-  | { ok: true; description: string; seedRows: Array<{ title: string; price?: number; currency?: string; images?: string[] }>; sourceName: string | null; input: 'photo' | 'file' | 'url' }
+  | { ok: true; description: string; seedRows: Array<{ title: string; price?: number; currency?: string; images?: string[] }>; sourceName: string | null; input: 'photo' | 'file' | 'url' | 'text'; mode?: 'vender' | 'rentar' | 'pedido' }
   | { ok: false; message: string; code: string | null }
 
 /**
@@ -82,17 +82,17 @@ export type IntakeAnswer =
  * connection is a generic failure in the visitor's language.
  */
 export async function runIntake(
-  kind: 'photo' | 'file' | 'link',
-  payload: { file?: File; url?: string; turnstileToken: string; locale: 'es' | 'en'; marketHint: 'mx' | 'us' | null },
+  kind: 'photo' | 'file' | 'link' | 'text',
+  payload: { file?: File; url?: string; text?: string; turnstileToken: string; locale: 'es' | 'en'; marketHint: 'mx' | 'us' | null },
   failed: string,
   deps: DraftRequestDeps = { fetch: (...args) => fetch(...args) },
 ): Promise<IntakeAnswer> {
   try {
     let res: Response
-    if (kind === 'link') {
-      res = await deps.fetch('/api/p2s/intake/link', {
+    if (kind === 'link' || kind === 'text') {
+      res = await deps.fetch(`/api/p2s/intake/${kind}`, {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: payload.url, turnstile_token: payload.turnstileToken, locale: payload.locale, market_hint: payload.marketHint }),
+        body: JSON.stringify({ ...(kind === 'link' ? { url: payload.url } : { text: payload.text }), turnstile_token: payload.turnstileToken, locale: payload.locale, market_hint: payload.marketHint }),
       })
     } else {
       const form = new FormData()
@@ -109,7 +109,8 @@ export async function runIntake(
         description: data.description,
         seedRows: Array.isArray(data.seed_rows) ? (data.seed_rows as IntakeAnswer extends { seedRows: infer R } ? R : never) : [],
         sourceName: typeof data.source_name === 'string' ? data.source_name : null,
-        input: data.input === 'photo' || data.input === 'file' ? data.input : 'url',
+        input: data.input === 'photo' || data.input === 'file' || data.input === 'text' ? data.input : 'url',
+        ...(data.mode === 'vender' || data.mode === 'rentar' || data.mode === 'pedido' ? { mode: data.mode } : {}),
       }
     }
     return { ok: false, message: typeof data?.error === 'string' ? say(data.error) : failed, code: typeof data?.code === 'string' ? data.code : null }

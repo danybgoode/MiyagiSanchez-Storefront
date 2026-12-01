@@ -8,13 +8,53 @@
  */
 
 import 'server-only'
+import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
+import { ensureShop } from '@/lib/ensure-shop'
+import { lookupSeller } from '@/lib/prompt-to-shop/claim-server'
+import { tg } from '@/lib/telegram'
 import { readOwnedShop, resolvePlan } from '@/lib/plan-server'
 import { PLAN_PUESTO_KEY, buildPlanPuesto, guardFor, hasPuestoMarker } from '@/lib/plan'
-import { decidePuestoCap, liveFromStatusCounts, PUESTO_FULL_MESSAGE, type CapDecision } from '@/lib/puesto'
+import { decidePuestoCap, liveFromStatusCounts, puestoName, PUESTO_FULL_MESSAGE, type CapDecision } from '@/lib/puesto'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
+
+export type OpenPuestoResult =
+  | { ok: true; slug: string; sellerId: string; opened: boolean; isPuesto: boolean }
+  | { ok: false; status: number; error: string }
+
+/**
+ * The signed-in visitor's Puesto: theirs if they already have a shop (a shop keeps its own plan — a Tienda publishing
+ * from /puesto is still a Tienda), or a new one, opened with their first name and the Puesto marker.
+ *
+ * The marker is written AFTER the shop exists, guarded on the key being absent (one atomic `merge_shop_metadata`, so
+ * a retry or a second tab writes nothing twice). If that write fails the shop is still real and the listing still
+ * publishes; the shop is then an ordinary new shop (it would get the panel's trial), which is the old behaviour, not
+ * a broken one — so we alert and carry on rather than fail the visitor's first listing.
+ */
+export async function openPuesto(userId: string, clerkJwt: string): Promise<OpenPuestoResult> {
+  const before = await lookupSeller(clerkJwt)
+  if (before.state === 'unavailable') return { ok: false, status: 503, error: 'No pudimos revisar tu cuenta. Inténtalo en un momento.' }
+  if (before.state === 'present') {
+    const shop = await readOwnedShop(userId).catch(() => null)
+    return { ok: true, slug: before.seller.slug, sellerId: before.seller.id, opened: false, isPuesto: hasPuestoMarker(shop?.metadata) }
+  }
+
+  const user = await currentUser().catch(() => null)
+  let marked = false
+  const created = await ensureShop(userId, clerkJwt, { name: puestoName(user?.firstName), operatingMarket: 'mx' }, {
+    // Only a shop created HERE becomes a Puesto (a 200 found an existing seller in a race: it keeps its own plan), and
+    // the marker lands before the welcome email, which reads it to describe the free Puesto instead of the trial.
+    afterCreate: async () => { marked = await stampPuestoMarker(userId) },
+  })
+  if (!created.ok) return { ok: false, status: created.status, error: created.error }
+  if (created.status === 201 && !marked) {
+    console.error('[puesto] marker write failed', created.sellerId)
+    await Promise.resolve(tg.alert(`Puesto ${created.shopSlug}: no se pudo escribir plan_puesto; la tienda quedó como tienda nueva.`)).catch(() => {})
+  }
+  return { ok: true, slug: created.shopSlug, sellerId: created.sellerId, opened: created.status === 201, isPuesto: created.status === 201 && marked }
+}
 
 /** Write `plan_puesto` once, on the owner's shop row. True when the shop carries it afterwards. */
 export async function stampPuestoMarker(userId: string): Promise<boolean> {

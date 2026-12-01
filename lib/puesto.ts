@@ -10,8 +10,14 @@
  * → the shop builder's own describe box, with example sentences for THAT card → the builder's preview → «Abrir mi
  * Puesto» (the builder's keep, with a Puesto hint) → photos, payments, «Publicar» → the builder's share moment. This
  * module only holds what the builder does not: the card presets, and the 15-listing cap.
+ *
+ * v3 (same day, after Daniel's phone walkthrough): the ads promise ONE thing published, so `/puesto` previews an AD,
+ * not a shop. One sentence (`/api/p2s/intake/text`) or one photo (`/api/p2s/intake/photo`) → the ad as buyers see it
+ * → «Publicar mi anuncio», which is the sign-up → `/api/puesto/publish` opens the Puesto and publishes it → the share
+ * screen. The listing helpers below are the v1 ones, restored, with delivery made optional.
  */
 
+import { CATALOG_CATEGORY_KEYS, type CatalogImportRow } from './catalog-import'
 import type { CategoryKey } from './types'
 
 /** Live listings a Puesto may have at once. The 16th is where the Tienda prompt appears. */
@@ -19,6 +25,14 @@ export const PUESTO_LISTING_CAP = 15
 
 export type PuestoMode = 'vender' | 'rentar' | 'pedido'
 export const PUESTO_MODES: readonly PuestoMode[] = ['vender', 'rentar', 'pedido']
+
+export type RatePeriod = 'dia' | 'semana' | 'mes'
+const RATE_PERIODS: readonly RatePeriod[] = ['dia', 'semana', 'mes']
+
+/** A mode from the URL, a form or the text intake, or null. */
+export function readMode(raw: unknown): PuestoMode | null {
+  return typeof raw === 'string' && (PUESTO_MODES as readonly string[]).includes(raw) ? (raw as PuestoMode) : null
+}
 
 /** What a campaign card presets on the landing. Unknown or missing cards get `DEFAULT_PRESET`. */
 export interface CardPreset {
@@ -122,6 +136,100 @@ export function presetFor(card: string | null | undefined): { id: string; preset
 }
 
 
+// ── The listing the photo became ───────────────────────────────────────────────────────────────────────────────
+
+/** What the review screen sends to `POST /api/puesto/publish`. Validated by `validatePuestoListing`, never trusted. */
+export interface PuestoListingInput {
+  title: string
+  description: string
+  category: CategoryKey
+  mode: PuestoMode
+  /** Pesos. Required: a Puesto never publishes the $1 the ads make fun of. */
+  price: number
+  /** Rentals only. */
+  ratePeriod?: RatePeriod
+  /** Made-to-order only: days to make it. */
+  leadDays?: number
+  delivery: { ship: boolean; meetPoint?: string }
+  /** The photo the intake stored (our R2), or none. */
+  imageUrl?: string
+}
+
+export type PuestoValidation = { ok: true; listing: PuestoListingInput } | { ok: false; field: string; error: string }
+
+const MAX_PRICE = 10_000_000
+
+/**
+ * Validate a review screen's body. Everything is re-read here: the client's preset is a suggestion, the server is the
+ * authority. The image must be OUR public bucket's URL (the intake stored it), never a stranger's link.
+ */
+export function validatePuestoListing(raw: unknown, ownImageBase: string | null): PuestoValidation {
+  if (!raw || typeof raw !== 'object') return { ok: false, field: 'body', error: 'Datos inválidos.' }
+  const r = raw as Record<string, unknown>
+  const title = typeof r.title === 'string' ? r.title.trim() : ''
+  if (title.length < 5 || title.length > 100) return { ok: false, field: 'title', error: 'El título debe tener entre 5 y 100 caracteres.' }
+  const description = typeof r.description === 'string' ? r.description.trim().slice(0, 2000) : ''
+  const category = typeof r.category === 'string' && (CATALOG_CATEGORY_KEYS as readonly string[]).includes(r.category) ? (r.category as CategoryKey) : null
+  if (!category) return { ok: false, field: 'category', error: 'Escoge una categoría.' }
+  const mode = readMode(r.mode)
+  if (!mode) return { ok: false, field: 'mode', error: 'Escoge si vendes, rentas o haces sobre pedido.' }
+  const price = typeof r.price === 'number' ? r.price : typeof r.price === 'string' ? Number(r.price) : NaN
+  if (!Number.isFinite(price) || price < 2 || price > MAX_PRICE) return { ok: false, field: 'price', error: 'Pon un precio de verdad (mínimo $2).' }
+  const ratePeriod = mode === 'rentar' ? (RATE_PERIODS.includes(r.ratePeriod as RatePeriod) ? (r.ratePeriod as RatePeriod) : 'dia') : undefined
+  const leadRaw = Number(r.leadDays)
+  const leadDays = mode === 'pedido' && Number.isInteger(leadRaw) && leadRaw >= 1 && leadRaw <= 120 ? leadRaw : undefined
+  const d = r.delivery && typeof r.delivery === 'object' ? (r.delivery as Record<string, unknown>) : {}
+  const meetPoint = typeof d.meetPoint === 'string' && d.meetPoint.trim() ? d.meetPoint.trim().slice(0, 120) : undefined
+  // v3: the ad preview asks no delivery question (the person can add it later); both stay optional.
+  const ship = d.ship === true
+  let imageUrl: string | undefined
+  if (typeof r.imageUrl === 'string' && r.imageUrl) {
+    if (!ownImageBase || !r.imageUrl.startsWith(ownImageBase.replace(/\/+$/, '') + '/')) return { ok: false, field: 'imageUrl', error: 'La foto no es válida. Tómala de nuevo.' }
+    imageUrl = r.imageUrl
+  }
+  return { ok: true, listing: { title, description, category, mode, price: Math.round(price * 100) / 100, ratePeriod, leadDays, delivery: { ship, meetPoint }, imageUrl } }
+}
+
+const PERIOD_WORD: Record<RatePeriod, string> = { dia: 'día', semana: 'semana', mes: 'mes' }
+
+/** The lines the Puesto adds under the AI's description, so a buyer reads how to get it without asking. */
+export function puestoDescription(l: PuestoListingInput): string {
+  const lines: string[] = []
+  if (l.description) lines.push(l.description)
+  if (l.mode === 'pedido') lines.push(`Precio desde $${l.price.toLocaleString('es-MX')}${l.leadDays ? ` · listo en ${l.leadDays} día${l.leadDays === 1 ? '' : 's'}` : ''}. Pregunta por tu pedido.`)
+  if (l.mode === 'rentar') lines.push(`Renta: $${l.price.toLocaleString('es-MX')} por ${PERIOD_WORD[l.ratePeriod ?? 'dia']}. Escoge tus fechas.`)
+  const how = [l.delivery.ship ? 'envío' : null, l.delivery.meetPoint ? `entrega en ${l.delivery.meetPoint}` : null].filter(Boolean)
+  if (how.length) lines.push(`Entrega: ${how.join(' o ')}.`)
+  return lines.join('\n\n')
+}
+
+/**
+ * The catalog row the Puesto publishes, through the SAME create path as the importer (`lib/seller-product-create.ts`).
+ * A rental is a `rental` listing with its rate period in `attrs` (what the rental PDP's date picker reads); a
+ * made-to-order item is a product whose price is marked «desde» in metadata and in the description.
+ */
+export function puestoRow(l: PuestoListingInput): { row: CatalogImportRow; metadata: Record<string, unknown> } {
+  const row: CatalogImportRow = {
+    title: l.title,
+    description: puestoDescription(l),
+    price: l.price,
+    currency: 'MXN',
+    category: l.category,
+    listing_type: l.mode === 'rentar' ? 'rental' : 'product',
+    ...(l.mode === 'vender' ? { condition: 'good' as const, quantity: 1 } : {}),
+    ...(l.mode === 'pedido' ? { quantity: 1 } : {}),
+    ...(l.imageUrl ? { images: [l.imageUrl] } : {}),
+    ...(l.mode === 'rentar' ? { attrs: { rate_period: l.ratePeriod ?? 'dia' } } : {}),
+  }
+  const metadata: Record<string, unknown> = {
+    source: 'puesto',
+    puesto_mode: l.mode,
+    ...(l.mode === 'pedido' ? { price_mode: 'desde', ...(l.leadDays ? { lead_days: l.leadDays } : {}) } : {}),
+    ...(l.delivery.meetPoint ? { meet_point: l.delivery.meetPoint } : {}),
+  }
+  return { row, metadata }
+}
+
 // ── The cap ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export type CapDecision = { allowed: true; live: number } | { allowed: false; live: number; code: 'puesto_full' }
@@ -145,4 +253,29 @@ export function liveFromStatusCounts(counts: unknown): number | null {
   const a = c.activo, b = c.sobre_pedido
   if (typeof a !== 'number' || !Number.isFinite(a)) return null
   return a + (typeof b === 'number' && Number.isFinite(b) ? b : 0)
+}
+
+// ── The Puesto's name and its sharing ─────────────────────────────────────────────────────────────────────────────
+
+/** «El Puesto de Lupita» from the account's first name; a plain «Mi Puesto» when there is none. */
+export function puestoName(firstName: string | null | undefined): string {
+  const first = (firstName ?? '').trim().split(/\s+/)[0] ?? ''
+  const clean = first.replace(/[^\p{L}\p{N}' -]/gu, '').slice(0, 30)
+  return clean.length >= 2 ? `El Puesto de ${clean}` : 'Mi Puesto'
+}
+
+/** The text «Copiar para Marketplace» puts on the clipboard: what a seller pastes in a group or a listing. */
+export function marketplaceText(l: { title: string; price: number; mode: PuestoMode; ratePeriod?: RatePeriod }, url: string): string {
+  const price = l.mode === 'pedido' ? `Desde $${l.price.toLocaleString('es-MX')}` : l.mode === 'rentar' ? `$${l.price.toLocaleString('es-MX')} por ${PERIOD_WORD[l.ratePeriod ?? 'dia']}` : `$${l.price.toLocaleString('es-MX')}`
+  return `${l.title}\n${price}\n\nVe las fotos, pregunta y paga con tarjeta, transferencia o efectivo aquí:\n${url}`
+}
+
+/** «Compartir en WhatsApp»: the official share link, the text URL-encoded (never a raw interpolation). */
+export function whatsappShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`
+}
+
+/** The public URL of a Puesto (its shop page) on the marketplace. */
+export function puestoUrl(origin: string, slug: string): string {
+  return `${origin.replace(/\/+$/, '')}/s/${encodeURIComponent(slug)}`
 }
