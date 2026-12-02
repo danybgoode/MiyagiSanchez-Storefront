@@ -6,9 +6,16 @@
  * (the session's utm tags ride on the event). An ALLOW-list, like the Meta Pixel's: name plus the ad card id and the
  * listing mode, never anything a merchant typed. A no-op wherever tally is not loaded (white-label shops, previews).
  */
+// Every prompt-to-shop step (lib/prompt-to-shop/funnel.ts), not a selection: on 2 Dec 2026 a merchant from the
+// «Se vende» ad opened a shop and connected payments, Meta counted both and tally saw neither step, so the campaign read
+// 0 shops. tally now judges Miyagi's campaigns on p2s_kept | puesto_first_listing ("Shops opened").
 const TALLY_EVENTS = new Set([
   'p2s_describe_submitted', // described their business in the builder box
-  'p2s_kept', // kept the shop
+  'p2s_preview_rendered', // the builder showed them a shop
+  'p2s_version_requested', // they asked for another version
+  'p2s_kept', // kept the shop: a shop opened (Meta's CompleteRegistration)
+  'p2s_real_product_added', // their first real product, replacing the examples
+  'p2s_payments_connected', // payments connected
   'p2s_published', // the shop is live
   'puesto_photo_read', // a photo became a listing draft on /puesto
   'puesto_first_listing', // the Puesto opened with its first live listing: what «Se vende» is paid on
