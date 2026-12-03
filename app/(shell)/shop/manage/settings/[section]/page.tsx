@@ -1,3 +1,5 @@
+import { isUsShop } from '@/lib/plan'
+import { assistantsMayRead } from '@/lib/us-board'
 import { redirect, notFound } from 'next/navigation'
 import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
@@ -201,6 +203,8 @@ export default async function SettingsSectionPage({
           ucp_webhook_url: (shopData as unknown as { ucp_webhook_url: string | null }).ucp_webhook_url ?? null,
           ucp_webhook_secret: (shopData as unknown as { ucp_webhook_secret: string | null }).ucp_webhook_secret ?? null,
           agent_token_set: agentTokenSet,
+          // Only a US shop has the choice; Mexico's shops stay readable as they are today.
+          ai_access: isUsShop(shopData.metadata) ? { assistants: assistantsMayRead('us', shopData) } : null,
         }} />
       default:
         return null

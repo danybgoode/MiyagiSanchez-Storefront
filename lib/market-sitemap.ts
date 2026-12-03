@@ -34,7 +34,9 @@ export const PLATFORM_SITEMAP_ENTRIES = [
   // `/us/sell`, not `/sell`. `/sell` is the publish wizard behind auth and its
   // signed-out branch is now a 308 to the market landing — listing a redirect
   // spends crawl budget rediscovering the page the sitemap could have named.
-  { path: '/us/sell', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/us/booth', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/us/sell', changeFrequency: 'weekly', priority: 0.7 },
+  { path: '/us/promise', changeFrequency: 'monthly', priority: 0.5 },
 ] as const
 
 export function platformSitemapUrls(origin = 'https://miyagisanchez.com'): string[] {

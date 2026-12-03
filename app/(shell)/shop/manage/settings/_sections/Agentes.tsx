@@ -27,21 +27,32 @@ import { Toast } from '@/components/feedback/Toast'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Button } from '@/components/ui/Button'
 import { SectionTitle } from '../_components/SectionTitle'
+import { ToggleSwitch } from '../_components/ToggleSwitch'
 import { CopyPromptButton } from '../_components/CopyPromptButton'
 import { generateHex32 } from '@/lib/shop-settings/helpers'
 import ConnectAgentPanel from '@/components/ConnectAgentPanel'
 import PartnerGrantsPanel from './PartnerGrantsPanel'
+
+/** An object, not JSX attributes: the English portal's copy extractor reads `label`/`description` properties. */
+const AI_ACCESS_COPY = {
+  label: 'Permitir que asistentes de IA lean mi tienda',
+  description: 'Si lo activas, asistentes como Claude o ChatGPT pueden encontrar tus productos y enseñarlos a quien busca. Si está apagado, no los reciben de nosotros.',
+}
 
 export interface AgentesInitial {
   ucp_webhook_url?: string | null
   ucp_webhook_secret?: string | null
   /** Whether an MCP agent token is already provisioned (the hash never reaches the client). */
   agent_token_set?: boolean
+  /** us-board decision 5: present only on a US shop. Off until the merchant turns it on. */
+  ai_access?: { assistants: boolean } | null
 }
 
 export default function Agentes({ initial }: { initial: AgentesInitial }) {
   const { save, saving, toast, dismissToast, isDirty, markDirty } = useSettingsSave()
   const mark = markDirty
+
+  const [assistants, setAssistants] = useState(initial.ai_access?.assistants ?? false)
 
   // UCP Webhook
   const [webhookUrl, setWebhookUrl]         = useState(initial.ucp_webhook_url ?? '')
@@ -68,6 +79,7 @@ export default function Agentes({ initial }: { initial: AgentesInitial }) {
     await save({
       ucp_webhook_url:   webhookUrl.trim() || null,
       ucp_webhook_secret: secretToSave || null,
+      ...(initial.ai_access ? { settings: { ai_access: { assistants } } } : {}),
     }, {
       onFieldError: (field, message) => {
         if (field === 'webhook') {
@@ -80,6 +92,16 @@ export default function Agentes({ initial }: { initial: AgentesInitial }) {
 
   return (
     <div>
+      {initial.ai_access ? (
+        <section id="ai-access" className="border border-[var(--color-border)] rounded-[var(--r-lg)] p-5 mb-5">
+          <SectionTitle>Asistentes de IA</SectionTitle>
+          <ToggleSwitch
+            checked={assistants}
+            onChange={(v) => { setAssistants(v); mark() }}
+            {...AI_ACCESS_COPY}
+          />
+        </section>
+      ) : null}
       <section id="webhook" className="border border-[var(--color-border)] rounded-[var(--r-lg)] p-5 mb-5">
         <div className="flex items-center justify-between mb-1">
           <SectionTitle>Conectar tu sistema</SectionTitle>

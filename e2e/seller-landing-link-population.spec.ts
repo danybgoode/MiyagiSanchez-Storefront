@@ -108,7 +108,7 @@ test.describe('seller-landing link population', () => {
     // Pinned literally. Read from the constant this would only prove self-consistency;
     // the point of the guard below is that these two exact paths are what ships.
     expect(SELLER_LANDING_PATHS.mx).toBe('/')
-    expect(SELLER_LANDING_PATHS.us).toBe('/us/sell')
+    expect(SELLER_LANDING_PATHS.us).toBe('/us/booth')
   })
 
   test('no source file links at the pre-move /vende path', () => {

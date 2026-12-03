@@ -123,7 +123,7 @@ test.describe('US seller recruiting · signed-out /sell', () => {
       ).toContain(emitted)
     }
     // And it is the market registry, not this page, that says where a US seller goes.
-    expect(sellerLandingPath('us')).toBe('/us/sell')
+    expect(sellerLandingPath('us')).toBe('/us/booth')
   })
 
   test('one effective locale drives the wizard — the preference is never overridden by the market', () => {
@@ -151,7 +151,7 @@ test.describe('US seller recruiting · signed-out /sell', () => {
       sellerLandingRedirectPath('us', 'from=us&v=b&utm_source=newsletter&utm_medium=email&market=us'),
       'https://miyagisanchez.com',
     )
-    expect(target.pathname).toBe('/us/sell')
+    expect(target.pathname).toBe('/us/booth')
     expect(target.searchParams.get('from')).toBe('us')
     expect(target.searchParams.get('v')).toBe('b')
     expect(target.searchParams.get('utm_source')).toBe('newsletter')

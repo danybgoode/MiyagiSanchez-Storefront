@@ -62,8 +62,8 @@ test.describe('URL-language pages · the switch navigates, everything else re-re
     expect(languageSwitchTarget('/', 'en')).toBe('/en')
     expect(languageSwitchTarget('/en', 'es')).toBe('/')
     expect(languageSwitchTarget('/us/sell', 'es')).toBe('/us/vende')
-    expect(languageSwitchTarget('/us/vende', 'en')).toBe('/us/sell')
-    expect(languageSwitchTarget('/us/vende/', 'en')).toBe('/us/sell')
+    expect(languageSwitchTarget('/us/vende', 'en')).toBe('/us/booth')
+    expect(languageSwitchTarget('/us/vende/', 'en')).toBe('/us/booth')
   })
 
   test('already in the chosen language ⇒ stay', () => {

@@ -115,7 +115,8 @@ export const URL_LANGUAGE_TWINS: Readonly<Record<string, { language: SiteLanguag
   '/': { language: 'es', twin: '/en' },
   '/en': { language: 'en', twin: '/' },
   '/us/sell': { language: 'en', twin: '/us/vende' },
-  '/us/vende': { language: 'es', twin: '/us/sell' },
+  '/us/booth': { language: 'en', twin: '/us/vende' },
+  '/us/vende': { language: 'es', twin: '/us/booth' },
 })
 
 /**

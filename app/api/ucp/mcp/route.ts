@@ -23,13 +23,13 @@
  *   get_shop              Seller profile + their listings
  */
 
-import { hiddenFromUsBoard, withoutHiddenUsShops } from '@/lib/us-board'
+import { forAssistants, hiddenFromAssistants } from '@/lib/us-board'
 import { readShopFresh } from '@/lib/listings'
 import { readInputs as readBusinessInputs } from '@/lib/business-plan/model'
 import { computePlan as computeBusinessPlan } from '@/lib/business-plan/engine'
 import { explainTemplate as explainPlanTemplate } from '@/lib/business-plan/explain'
 import { handleShopChat } from '@/lib/shop-chat/handler'
-import { chatDeps } from '@/lib/shop-chat/server'
+import { chatDeps, readChatShopForAssistants } from '@/lib/shop-chat/server'
 import { filterLinksByState, formatLinkForAgent, mapCancelLinkArgs, mapCreateLinkArgs, type AgentLinkView } from '@/lib/in-person/payment-link-mcp'
 import { internalLinkCall } from '@/lib/in-person/payment-link-backend'
 import { NextRequest, NextResponse } from 'next/server'
@@ -1242,7 +1242,7 @@ async function handleSearchListings(args: Record<string, unknown>, baseUrl: stri
   }
 
   const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
-  const items = await Promise.all(withoutHiddenUsShops(marketDecision.market.code, data.listings ?? []).listings.map(async (l: Listing) =>
+  const items = await Promise.all(forAssistants(marketDecision.market.code, data.listings ?? []).listings.map(async (l: Listing) =>
     toUcpListing(
       l,
       baseUrl,
@@ -1339,7 +1339,7 @@ async function handleGetListing(args: Record<string, unknown>, baseUrl: string) 
     return { isError: true, content: [{ type: 'text', text: `Network error: ${String(e)}` }] }
   }
 
-  if (!listing || hiddenFromUsBoard(marketDecision.market.code, listing.shop)) return { isError: true, content: [{ type: 'text', text: `Listing ${id} not found.` }] }
+  if (!listing || hiddenFromAssistants(marketDecision.market.code, listing.shop)) return { isError: true, content: [{ type: 'text', text: `Listing ${id} not found.` }] }
 
   const priceGrid = await getPriceGrid(
     listing.medusa_product_id ?? listing.id,
@@ -2009,6 +2009,7 @@ async function handleAskShop(args: Record<string, unknown>) {
     { slug, body: { messages: [{ role: 'user', text: question }] } },
     {
       ...base,
+      readShop: readChatShopForAssistants,
       // Agents get their own per-shop bucket key and their own budget subjects (`audience: 'agent'`), so a script can
       // never lock a shop's chat for its real buyers (PR #469 review).
       rateAllowed: async (s) => (await checkRateLimit('shop_chat_shop', `agent:${s}`)).allowed,
@@ -2045,6 +2046,9 @@ async function handleGetShop(args: Record<string, unknown>, baseUrl: string) {
   if (seller.market_code !== marketDecision.market.code) {
     return { isError: true, content: [{ type: 'text', text: `Shop "${slug}" not found in market "${marketDecision.market.code}".` }] }
   }
+  if (hiddenFromAssistants(marketDecision.market.code, seller)) {
+    return { isError: true, content: [{ type: 'text', text: `Shop "${slug}" does not let AI assistants read it. People can open it at ${baseUrl}/us/s/${slug}.` }] }
+  }
 
   let listings: ReturnType<typeof toUcpListing>[] = []
   try {
@@ -2063,7 +2067,7 @@ async function handleGetShop(args: Record<string, unknown>, baseUrl: string) {
       return { content: [{ type: 'text', text: JSON.stringify(unconfirmedMarket, null, 2) }] }
     }
     const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
-    listings = await Promise.all(withoutHiddenUsShops(marketDecision.market.code, data.listings ?? []).listings.map(async l =>
+    listings = await Promise.all(forAssistants(marketDecision.market.code, data.listings ?? []).listings.map(async l =>
       toUcpListing(
         l,
         baseUrl,

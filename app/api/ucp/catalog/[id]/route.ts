@@ -5,7 +5,7 @@
  * Data source: Medusa headless backend via /store/listings/:id.
  */
 
-import { hiddenFromUsBoard } from '@/lib/us-board'
+import { hiddenFromAssistants } from '@/lib/us-board'
 import { NextRequest, NextResponse } from 'next/server'
 import { toUcpListing } from '@/lib/ucp/schema'
 import { isEmbedRequest } from '@/lib/embed-auth'
@@ -78,7 +78,7 @@ export async function GET(
     return NextResponse.json(unconfirmedMarket, { headers: CORS })
   }
   const listing = data.listing as Listing
-  if (hiddenFromUsBoard(marketDecision.market.code, listing?.shop)) {
+  if (hiddenFromAssistants(marketDecision.market.code, listing?.shop)) {
     return NextResponse.json({ error: 'Listing not found' }, { status: 404, headers: CORS })
   }
   const priceGrid = await getPriceGrid(

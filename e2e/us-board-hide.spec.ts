@@ -29,11 +29,11 @@ import { readFileSync } from 'node:fs'
 import { isResizableImage, resizableImageHosts } from '../lib/image-hosts'
 
 test('each public catalog reader goes through the rule', () => {
-  const uses = (file: string) => (readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').match(/(?:withoutHiddenUsShops|hiddenFromUsBoard)\(/g) ?? []).length
-  expect(uses('lib/listings.ts')).toBe(3) // search (+ sitemap), recent, front-page pool
+  const uses = (file: string) => (readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').match(/(?:withoutHiddenUsShops|hiddenFromUsBoard|forAssistants|hiddenFromAssistants)\(/g) ?? []).length
+  expect(uses('lib/listings.ts')).toBe(4) // search (+ sitemap), recent, front-page pool, category counts
   expect(uses('app/api/ucp/catalog/route.ts')).toBe(1)
   expect(uses('app/api/ucp/catalog/[id]/route.ts')).toBe(1)
-  expect(uses('app/api/ucp/mcp/route.ts')).toBe(3) // search, one listing, one shop's catalog
+  expect(uses('app/api/ucp/mcp/route.ts')).toBe(4) // search, one listing, one shop and its catalog
 })
 
 test('only our own storage is resized; a photo anywhere else loads directly instead of breaking', () => {
@@ -42,4 +42,25 @@ test('only our own storage is resized; a photo anywhere else loads directly inst
   expect(isResizableImage('https://cdn.shopify.com/a.jpg', hosts)).toBe(false)
   expect(isResizableImage('http://pub.r2.dev/a.jpg', hosts)).toBe(false)
   expect(isResizableImage('/a.jpg', hosts)).toBe(false)
+})
+
+// us-board decision 5 — each US shop chooses whether AI assistants can read it, and it starts off.
+import { assistantsMayRead, forAssistants, hiddenFromAssistants } from '../lib/us-board'
+
+const withAi = (assistants: unknown) => ({ clerk_user_id: 'user_1', metadata: { settings: { ai_access: { assistants } } } })
+
+test('a US shop is closed to AI assistants until it says exactly yes; Mexico is unchanged', () => {
+  for (const shop of [null, {}, { metadata: null }, { metadata: { settings: null } }, withAi(false), withAi('true'), withAi(1)]) expect(assistantsMayRead('us', shop)).toBe(false)
+  expect(assistantsMayRead('us', withAi(true))).toBe(true)
+  expect(assistantsMayRead('mx', null)).toBe(true)
+  expect(hiddenFromAssistants('us', { ...withAi(true), clerk_user_id: null }, AFTER)).toBe(true) // unclaimed stays hidden
+  expect(forAssistants('us', [{ shop: withAi(true) }, { shop: withAi(false) }], AFTER)).toMatchObject({ removed: 1 })
+  // People still see the shop that keeps assistants out.
+  expect(hiddenFromUsBoard('us', withAi(false), AFTER)).toBe(false)
+})
+
+test('the shop chat answers an agent only for a shop that opted in, and the switch exists only in the US', () => {
+  expect(readFileSync(new URL('../app/api/ucp/mcp/route.ts', import.meta.url), 'utf8')).toContain('readShop: readChatShopForAssistants')
+  expect(readFileSync(new URL('../lib/shop-chat/server.ts', import.meta.url), 'utf8')).toContain('if (forAssistant && !assistantsMayRead(')
+  expect(readFileSync(new URL('../app/(shell)/shop/manage/settings/[section]/page.tsx', import.meta.url), 'utf8')).toContain('ai_access: isUsShop(shopData.metadata) ?')
 })

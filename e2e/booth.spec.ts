@@ -57,3 +57,41 @@ test('the welcomes say what was opened: no trial to everyone, no «tienda» to a
   expect(created.split('sendWithResult')[1]).not.toMatch(/trial|agents|basic shop/i)
   expect(created).not.toMatch(/^\s+p\('.*(AI agents|agentes de IA)/m)
 })
+
+// us-board S2.1 / S2.3 — the landing and the promise say only what is true, and need nobody to act by hand.
+import { BOARD_POSTERS, BOOTH_COPY, PROMISE_COPY, bigSiteTakeCents, posterFor, posterHeadingSize } from '../lib/booth'
+import { languageSwitchTarget } from '../lib/site-language'
+import { sellerLandingPath } from '../lib/seller-acquisition'
+
+test('a post\'s poster is shown again; an unknown one, or a prototype key, shows the first', () => {
+  expect(posterFor('wanted')).toMatchObject({ id: 'wanted', poster: { heading: 'WANTED' } })
+  expect(posterFor(['moving', 'x']).id).toBe('moving')
+  for (const junk of [undefined, '', 'nope', 'constructor', '__proto__']) expect(posterFor(junk).id).toBe('lost')
+  // No word of a heading is wider than the sheet (about 0.62 of the font size per letter, 68 units of room).
+  for (const { heading } of Object.values(BOARD_POSTERS)) {
+    expect(Math.max(...heading.split(' ').map((w) => w.length)) * posterHeadingSize(heading) * 0.62).toBeLessThanOrEqual(68)
+  }
+})
+
+test('the fee line is computed from the confirmed fees, and the poster agrees with it', () => {
+  expect(bigSiteTakeCents(4000)).toBe(280)
+  expect(BOOTH_COPY.fees).toContain('$2.80')
+  expect(BOARD_POSTERS.missing.body).toContain('$2.80')
+})
+
+test('nothing promises a person\'s hands: no application, approval, setup help or reply time', () => {
+  const all = JSON.stringify([BOOTH_COPY, PROMISE_COPY, BOARD_POSTERS])
+  expect(all).not.toMatch(/apply|application|approv|we set up|we’ll set up|with you\b|within (a|one|two|\d)|business days|a person (checks|looks|answers)|founding/i)
+  expect(all).not.toMatch(/etsy/i)
+})
+
+test('US makers land on the Booth, in both languages', () => {
+  expect(sellerLandingPath('us')).toBe('/us/booth')
+  expect(languageSwitchTarget('/us/booth', 'es')).toBe('/us/vende')
+})
+
+test('pasted catalogs use the shop builder\'s model call, never their own key', () => {
+  const route = readFileSync('app/api/sell/import/extract/route.ts', 'utf8')
+  expect(route).toContain('callModelBody(')
+  expect(route).not.toMatch(/generativelanguage|x-goog-api-key|process\.env\.GEMINI/)
+})

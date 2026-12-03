@@ -2794,7 +2794,7 @@
       "eyebrow": "United States",
       "heroTitle": "Sell in the United States. Keep the whole sale.",
       "heroLead": "Open a shop, list what you sell, and get paid in USD straight into your own Stripe account. The platform takes 0% of the sale.",
-      "trustLine": "Check it yourself: copy the prompt and ask Claude, Gemini, or ChatGPT to read miyagisanchez.com and tell you whether the offer holds up.",
+      "trustLine": "Your photos, words and designs stay yours. We don’t train AI on them.",
       "primaryCta": "Start free",
       "secondaryCta": "How it works",
       "heroStats": [
@@ -2823,8 +2823,8 @@
           "icon": "iconoir-credit-card"
         },
         {
-          "value": "AI",
-          "label": "your shop is readable by Claude, Gemini, and ChatGPT",
+          "value": "Yours",
+          "label": "we don’t train AI on your work",
           "icon": "iconoir-sparks"
         }
       ],
@@ -2848,8 +2848,8 @@
         },
         {
           "icon": "iconoir-brain",
-          "title": "Built for agents",
-          "body": "Your catalog is readable by Claude, Gemini, and ChatGPT, so a buyer can find and buy from your shop through the assistant they already use."
+          "title": "AI assistants, only if you say so",
+          "body": "You choose whether AI assistants can read your shop. It is off until you turn it on."
         }
       ],
       "stepsTitle": "Three steps to your first listing",
@@ -2890,7 +2890,7 @@
         },
         {
           "title": "What if it is not for me?",
-          "body": "Copy the prompt above and have your own AI compare this against what you pay today. Opening a shop is free and there is nothing to cancel."
+          "body": "Compare it with what you pay today. Your booth is free and there is nothing to cancel."
         }
       ],
       "closingTitle": "Open your shop today",
@@ -3150,6 +3150,7 @@
   "home": {
     "hero": {
       "heading": "What your neighborhood sells, buys, and recommends",
+      "payDirect": "Pay the maker directly",
       "badges": [
         "Protected purchase",
         "Make an offer",
@@ -3448,6 +3449,9 @@
     }
   },
   "sellerCopy": {
+    "s_9e145afdcd0ca2f1": "AI assistants",
+    "s_b2944de170ce37dd": "Let AI assistants read my shop",
+    "s_b3cb9efd01c372fb": "When this is on, assistants like Claude or ChatGPT can find your items and show them to people who are looking. When it is off, they don’t get them from us.",
     "s_000d3724675e94fa": "Margin (this page)",
     "s_003eaeb84959eda1": "Between 3 and 5 business days within the Republic.",
     "s_006dd728bc9efdea": "Theft or other report",

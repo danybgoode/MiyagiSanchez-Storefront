@@ -116,7 +116,7 @@ test.describe('the US has a seller entry at all', () => {
     // `/vende` in BOTH markets. A source-shape assertion guards a spelling; this guards
     // the rule, and every call site now reads it from here.
     expect(sellerLandingPath('mx')).toBe('/')
-    expect(sellerLandingPath('us')).toBe('/us/sell')
+    expect(sellerLandingPath('us')).toBe('/us/booth')
     expect(sellerLandingPath('us')).not.toBe(sellerLandingPath('mx'))
   })
 

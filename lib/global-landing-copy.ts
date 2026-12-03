@@ -47,7 +47,7 @@ export const GLOBAL_LANDING_EN = {
       title: 'United States',
       body: 'Card payments straight into your own Stripe account. Pickup, local delivery or your own carrier.',
       icon: 'iconoir-map-pin',
-      href: '/us/sell',
+      href: '/us/booth',
       testId: 'en-where-us',
     },
   ],

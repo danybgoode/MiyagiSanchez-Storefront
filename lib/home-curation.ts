@@ -246,6 +246,32 @@ export function excludeIds<T extends { id: string }>(listings: T[], ids: string[
   return listings.filter(l => !exclude.has(l.id))
 }
 
+/** The backend's own page cap for `/store/listings`. */
+export const COUNT_PAGE_SIZE = 100
+/** 5,000 listings: far above today's catalog (~125), low enough that a wrong answer can never loop. */
+export const COUNT_MAX_PAGES = 50
+
+/** Count listings per category by walking the catalog's pages, stopping at the first page that is not full. */
+export async function countByCategory<T extends { id: string; category?: string | null }>(
+  readPage: (page: number) => Promise<readonly T[]>,
+  /** What counts. Separate from the read: filtering inside `readPage` would make a full page look like the last one. */
+  keep: (l: T) => boolean = () => true,
+): Promise<Record<string, number>> {
+  const counts: Record<string, number> = {}
+  const seen = new Set<string>()
+  for (let page = 1; page <= COUNT_MAX_PAGES; page++) {
+    const rows = await readPage(page)
+    for (const l of rows) {
+      // A listing published mid-walk shifts the pages and can repeat one; it still counts once.
+      if (!l.category || seen.has(l.id) || !keep(l)) continue
+      seen.add(l.id)
+      counts[l.category] = (counts[l.category] ?? 0) + 1
+    }
+    if (rows.length < COUNT_PAGE_SIZE) break
+  }
+  return counts
+}
+
 export type CategoryCount = { key: string; label: string; icon: string; count: number }
 
 /**

@@ -16,6 +16,8 @@ import { createHmac } from 'node:crypto'
 import { db } from '@/lib/supabase'
 import { readShopFresh, readShopListings } from '@/lib/listings'
 import { isShopClaimed } from '@/lib/claim'
+import { assistantsMayRead } from '@/lib/us-board'
+import { readPublicSellerMarket } from '@/lib/owned-market'
 import { isShopPreviewPrivateBySlug } from '@/lib/preview-access'
 import { checkRateLimit } from '@/lib/ratelimit'
 import { budgetPeriod, monthPeriod } from '@/lib/prompt-to-shop/allowance'
@@ -30,13 +32,17 @@ export function chatTokenSecret(): string {
   return base ? createHmac('sha256', base).update('miyagi-shop-chat-token-v1').digest('hex') : ''
 }
 
-export async function readChatShop(slug: string): Promise<ChatShopRead | null | 'unavailable'> {
+/** The shop for an agent's question (`ask_shop`): a US shop answers one only if it lets AI assistants read it (us-board decision 5). */
+export const readChatShopForAssistants = (slug: string) => readChatShop(slug, true)
+
+export async function readChatShop(slug: string, forAssistant = false): Promise<ChatShopRead | null | 'unavailable'> {
   const read = await readShopFresh(slug)
   if (read.state === 'unavailable') return 'unavailable'
   if (read.state === 'absent') return null
   const shop = read.shop
   // An unclaimed shop has nobody to answer for it; a preview-private one is not public at all.
   if (!isShopClaimed(shop)) return null
+  if (forAssistant && !assistantsMayRead(readPublicSellerMarket(shop)?.market_code, shop)) return null
   if (await isShopPreviewPrivateBySlug(shop.slug, shop.clerk_user_id)) return null
   const { listings } = await readShopListings(shop.slug)
   return {
@@ -99,7 +105,7 @@ export function chatDeps(ip: string): ChatDeps {
       const [byIp, byShop] = await Promise.all([checkRateLimit('shop_chat_ip', ip), checkRateLimit('shop_chat_shop', slug)])
       return byIp.allowed && byShop.allowed
     },
-    readShop: readChatShop,
+    readShop: (slug) => readChatShop(slug),
     verifyTurnstile: async (token) => (await verifyTurnstile({ secret: process.env.TURNSTILE_SECRET_KEY, token, ip })).ok,
     spend: spendChat,
     monthlyCap: chatMonthlyCap,

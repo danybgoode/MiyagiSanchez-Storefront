@@ -26,7 +26,7 @@
  *   fuel         - gasolina | diesel | hibrido | electrico | gas_lp
  */
 
-import { withoutHiddenUsShops } from '@/lib/us-board'
+import { forAssistants } from '@/lib/us-board'
 import { NextRequest, NextResponse } from 'next/server'
 import { toUcpListing } from '@/lib/ucp/schema'
 import { isEmbedRequest } from '@/lib/embed-auth'
@@ -115,8 +115,8 @@ export async function GET(req: NextRequest) {
   if (unconfirmedMarket) {
     return NextResponse.json(unconfirmedMarket, { headers: CORS })
   }
-  // us-board decision 4: agents see the same board as people.
-  const { listings, removed } = withoutHiddenUsShops(marketDecision.market.code, (data.listings ?? []) as Listing[])
+  // us-board decisions 4 and 5: no unclaimed imports, and only the US shops that let AI assistants read them.
+  const { listings, removed } = forAssistants(marketDecision.market.code, (data.listings ?? []) as Listing[])
   const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
   // Price-grid per item (custom-print-products S4 · 4.2 — exposes configurator
   // options/tiers to agents). `limit` already caps the page, and getPriceGrid

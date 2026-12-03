@@ -2336,6 +2336,7 @@
       "file": "app/(shell)/shop/manage/settings/_sections/Agentes.tsx",
       "keys": [
         "s_797b9b86fdf10101",
+        "s_9e145afdcd0ca2f1",
         "s_0ff537b086cda351",
         "s_edb0e6f5aefc65b3",
         "s_368ecdcc4ae43c50",
@@ -2353,9 +2354,11 @@
         "s_6d7ea8abad918ad5",
         "s_b8f51b17b46c242f",
         "s_dd680772877e1917",
+        "s_b2944de170ce37dd",
         "s_bc8deb71945a93e1",
         "s_4477deff6ab77d2a",
         "s_99d336641d3879d7",
+        "s_b3cb9efd01c372fb",
         "s_29872a8d36801889",
         "s_a9b13bcc2ec06016",
         "s_ac6f0c8084a133fe",
@@ -8015,6 +8018,10 @@
       "source": "Tus links"
     },
     {
+      "key": "s_9e145afdcd0ca2f1",
+      "source": "Asistentes de IA"
+    },
+    {
       "key": "s_9e3330b289114cd5",
       "source": "El título es obligatorio."
     },
@@ -8763,6 +8770,10 @@
       "source": "registrar costo"
     },
     {
+      "key": "s_b2944de170ce37dd",
+      "source": "Permitir que asistentes de IA lean mi tienda"
+    },
+    {
       "key": "s_b2961fa5829de50c",
       "source": "Sin conexión. {0}"
     },
@@ -8805,6 +8816,10 @@
     {
       "key": "s_b3aad4488f3aae00",
       "source": "Subir"
+    },
+    {
+      "key": "s_b3cb9efd01c372fb",
+      "source": "Si lo activas, asistentes como Claude o ChatGPT pueden encontrar tus productos y enseñarlos a quien busca. Si está apagado, no los reciben de nosotros."
     },
     {
       "key": "s_b42c3235aea5b4d6",
