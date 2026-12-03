@@ -29,6 +29,7 @@ import {
   type OwnedShopPriceGridResult,
   type SellerPrice,
 } from './owned-market'
+import { withoutHiddenUsShops } from './us-board'
 import {
   pickFeatured,
   curateGrid,
@@ -190,9 +191,11 @@ export async function searchListings(
     console.error('[listings] searchListings market filter unconfirmed', unavailable.reason)
     return { listings, total: 0, page, ...marketMetaUnavailable(unavailable) }
   }
+  // us-board decision 4: unclaimed imported US shops leave the board on 9 Dec (lib/us-board.ts).
+  const visible = withoutHiddenUsShops(decision.market.code, listings)
   return {
-    listings,
-    total: data.total ?? 0,
+    listings: visible.listings,
+    total: Math.max(0, (data.total ?? 0) - visible.removed),
     page: data.page ?? page,
     ...marketMetaFor(decision.market),
   }
@@ -860,7 +863,7 @@ async function getCuratedPool(market?: unknown): Promise<Listing[]> {
   const decision = planMarketCatalogRead(market)
   if (isMarketUnavailable(decision)) return []
   try {
-    return await getCuratedPoolCached(decision.market.code, decision.query)
+    return withoutHiddenUsShops(decision.market.code, await getCuratedPoolCached(decision.market.code, decision.query)).listings
   } catch (error) {
     const state = unavailableStateOrRethrow(error)
     console.error('[listings] curated pool market filter unconfirmed', state.reason)

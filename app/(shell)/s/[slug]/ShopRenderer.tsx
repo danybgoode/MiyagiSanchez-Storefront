@@ -38,6 +38,7 @@ import { sectionPath } from '@/lib/shop-presentation/sections'
 import { resolveTheme } from '@/lib/shop-presentation/theme'
 import ShopChat from '@/components/shop-chat/ShopChat'
 import { isShopClaimed } from '@/lib/claim'
+import { hiddenFromUsBoard } from '@/lib/us-board'
 import { US_SHARE_IMAGE, PUESTO_SHARE_IMAGE, jsonLdScript, shareMetadata, shopDescription, shopJsonLd } from '@/lib/share-metadata'
 
 interface Social { instagram?: string; facebook?: string; whatsapp?: string; tiktok?: string; twitter?: string }
@@ -143,6 +144,8 @@ export async function ShopPage({
     notFound()
   }
   if (market && readPublicSellerMarket(shop)?.market_code !== market) notFound()
+  // us-board decision 4: an unclaimed imported US shop is off the board from 9 Dec, its own page included.
+  if (hiddenFromUsBoard(market, shop)) notFound()
   const presentationMarket = market ?? readPublicSellerMarket(shop)?.market_code ?? 'mx'
   const presentation = resolveMarketPresentation(presentationMarket, requestContext.language)
   const buyerCopy = (await getDictionary(presentation.language)).buyerCopy

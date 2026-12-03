@@ -12,6 +12,7 @@ import {
 } from '@/lib/listings'
 import ConfiguratorBuyBox from './ConfiguratorBuyBox'
 import { isLikelyListingId } from '@/lib/route-shape'
+import { hiddenFromUsBoard } from '@/lib/us-board'
 import { PUESTO_SHARE_IMAGE, US_SHARE_IMAGE, jsonLdScript, listingJsonLd, shareDescription, shareMetadata } from '@/lib/share-metadata'
 import { listingTypeFrame } from '@/lib/listing-query'
 import { getActiveCustomDomain } from '@/lib/custom-domain'
@@ -223,6 +224,7 @@ export async function ListingPage({
     isEnabled('configurator.enabled'),
   ])
   if (!listing) notFound()
+  if (hiddenFromUsBoard(market, listing.shop)) notFound()
   const presentation = resolveMarketPresentation(market, requestContext.language)
   const english = presentation.language === 'en'
   const buyerCopy = (await getDictionary(presentation.language)).buyerCopy
