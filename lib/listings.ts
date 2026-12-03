@@ -783,7 +783,7 @@ export async function getRecentListings(limit = 8, market?: unknown): Promise<Li
   const data = await res.json()
   const { value: listings, unavailable } = takeMarketScopedField<Listing[]>(decision.market, data, 'listings', [])
   if (unavailable) return []
-  return listings
+  return withoutHiddenUsShops(decision.market.code, listings).listings
 }
 
 // ── Homepage Polish — Dirección B · Sprint 2: curated Selección + Categorías ──

@@ -26,6 +26,7 @@
  *   fuel         - gasolina | diesel | hibrido | electrico | gas_lp
  */
 
+import { withoutHiddenUsShops } from '@/lib/us-board'
 import { NextRequest, NextResponse } from 'next/server'
 import { toUcpListing } from '@/lib/ucp/schema'
 import { isEmbedRequest } from '@/lib/embed-auth'
@@ -114,7 +115,8 @@ export async function GET(req: NextRequest) {
   if (unconfirmedMarket) {
     return NextResponse.json(unconfirmedMarket, { headers: CORS })
   }
-  const listings = (data.listings ?? []) as Listing[]
+  // us-board decision 4: agents see the same board as people.
+  const { listings, removed } = withoutHiddenUsShops(marketDecision.market.code, (data.listings ?? []) as Listing[])
   const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
   // Price-grid per item (custom-print-products S4 · 4.2 — exposes configurator
   // options/tiers to agents). `limit` already caps the page, and getPriceGrid
@@ -132,7 +134,7 @@ export async function GET(req: NextRequest) {
     {
       items,
       market_code: marketDecision.market.code,
-      total: data.total ?? 0,
+      total: Math.max(0, (data.total ?? 0) - removed),
       limit,
       cursor: null,
       _meta: {

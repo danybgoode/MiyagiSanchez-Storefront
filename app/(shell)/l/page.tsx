@@ -1,8 +1,8 @@
 import { getLanguagePreference } from '@/lib/site-language-server'
 import { BuyerCopyText } from '@/app/components/BuyerPresentationContext'
-/* eslint-disable @next/next/no-img-element -- marketplace media hosts are seller-controlled and not finitely allow-listable */
 import Link from 'next/link'
 import Image from 'next/image'
+import { isResizableImage } from '@/lib/image-hosts'
 import { currentUser } from '@clerk/nextjs/server'
 import { searchListings, getAutoFacets, formatPrice, conditionLabel, financingChip } from '@/lib/listings'
 import { listingTypeBadge } from '@/lib/listing-query'
@@ -140,9 +140,9 @@ export async function ListingsPage({
                 <div style={{ position: 'relative' }}>
                 {listing.images?.[0] ? (
                   // us-board S1.1: the raw <img> shipped every original photo (8.4 MB on /us/l, 48 s on a slow phone). The
-                  // loader resizes through /api/img like the home page; the first row loads eagerly (the LCP).
+                  // loader resizes through /api/img like the home page; a photo on a host it refuses loads directly. The first row loads eagerly (the LCP).
                   <div className="relative w-full h-40">
-                    <Image src={listing.images[0].url} alt={listing.title} fill sizes="(min-width: 1024px) 360px, 50vw" priority={i < 2} className="object-cover" style={listing.in_stock === false ? { opacity: 0.55 } : undefined} />
+                    <Image src={listing.images[0].url} alt={listing.title} fill sizes="(min-width: 1024px) 360px, 50vw" unoptimized={!isResizableImage(listing.images[0].url)} priority={i < 2} className="object-cover" style={listing.in_stock === false ? { opacity: 0.55 } : undefined} />
                   </div>
                 ) : (
                   <div className="w-full h-40 flex items-center justify-center" style={{ background: 'var(--bg-sunk)' }}>

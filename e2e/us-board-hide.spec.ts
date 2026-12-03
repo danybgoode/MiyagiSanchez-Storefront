@@ -23,3 +23,23 @@ test('the filter reports how many it removed so totals stay honest', () => {
   expect(r).toMatchObject({ removed: 1 })
   expect(r.listings).toHaveLength(1)
 })
+
+// Every PUBLIC reader of the marketplace catalog applies the rule: people, agents and the sitemap see one board.
+import { readFileSync } from 'node:fs'
+import { isResizableImage, resizableImageHosts } from '../lib/image-hosts'
+
+test('each public catalog reader goes through the rule', () => {
+  const uses = (file: string) => (readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').match(/(?:withoutHiddenUsShops|hiddenFromUsBoard)\(/g) ?? []).length
+  expect(uses('lib/listings.ts')).toBe(3) // search (+ sitemap), recent, front-page pool
+  expect(uses('app/api/ucp/catalog/route.ts')).toBe(1)
+  expect(uses('app/api/ucp/catalog/[id]/route.ts')).toBe(1)
+  expect(uses('app/api/ucp/mcp/route.ts')).toBe(3) // search, one listing, one shop's catalog
+})
+
+test('only our own storage is resized; a photo anywhere else loads directly instead of breaking', () => {
+  const hosts = resizableImageHosts({ R2_PUBLIC_URL: 'https://pub.r2.dev', NEXT_PUBLIC_SUPABASE_URL: 'not a url' })
+  expect(isResizableImage('https://pub.r2.dev/a.jpg', hosts)).toBe(true)
+  expect(isResizableImage('https://cdn.shopify.com/a.jpg', hosts)).toBe(false)
+  expect(isResizableImage('http://pub.r2.dev/a.jpg', hosts)).toBe(false)
+  expect(isResizableImage('/a.jpg', hosts)).toBe(false)
+})
