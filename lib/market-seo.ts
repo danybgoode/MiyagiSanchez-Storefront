@@ -179,6 +179,13 @@ export function marketCatalogMetadata(market: MarketCode, params: { category?: s
     title: { absolute: title },
     description: copy.description,
     alternates: { canonical },
-    openGraph: { title, description: copy.description, url: canonical, locale: market === 'us' ? 'en_US' : 'es_MX' },
+    // Stable card addresses (app/og/<market>/route.tsx): the /l segment had no share image at all.
+    openGraph: {
+      title,
+      description: copy.description,
+      url: canonical,
+      locale: market === 'us' ? 'en_US' : 'es_MX',
+      images: [{ url: absoluteUrl(`/og/${market}`), width: 1200, height: 630 }],
+    },
   }
 }
