@@ -38,7 +38,8 @@ import { sectionPath } from '@/lib/shop-presentation/sections'
 import { resolveTheme } from '@/lib/shop-presentation/theme'
 import ShopChat from '@/components/shop-chat/ShopChat'
 import { isShopClaimed } from '@/lib/claim'
-import { PUESTO_SHARE_IMAGE, shareMetadata, shopDescription } from '@/lib/share-metadata'
+import { hiddenFromUsBoard } from '@/lib/us-board'
+import { US_SHARE_IMAGE, PUESTO_SHARE_IMAGE, jsonLdScript, shareMetadata, shopDescription, shopJsonLd } from '@/lib/share-metadata'
 
 interface Social { instagram?: string; facebook?: string; whatsapp?: string; tiktok?: string; twitter?: string }
 
@@ -78,12 +79,22 @@ export async function generateShopMetadata({
   const t = (theme?.theme ?? {}) as Record<string, unknown>
   if (marketBasePath) {
     const pathname = `${marketBasePath}/s/${slug}`
-    const description = shopDescription(shop.name, t.tagline as string | undefined, shop.description)
+    // us-board S1.4: a US shop shares in English with the US card; every shop tries its banner, then its logo,
+    // before any fallback (US shops were sharing Mexico's Spanish «Abre tu Puesto gratis» card).
+    const isUs = market === 'us'
+    const description = shopDescription(shop.name, t.tagline as string | undefined, shop.description, isUs ? 'en' : 'es')
     return {
       title: shop.name,
       description,
       ...marketCatalogCanonical(pathname),
-      ...shareMetadata({ title: shop.name, description, url: `https://miyagisanchez.com${pathname}`, images: [{ url: t.banner_url as string }], fallback: PUESTO_SHARE_IMAGE }),
+      ...shareMetadata({
+        title: shop.name,
+        description,
+        url: `https://miyagisanchez.com${pathname}`,
+        images: [{ url: t.banner_url as string }, { url: shop.logo_url as string }],
+        fallback: isUs ? US_SHARE_IMAGE : PUESTO_SHARE_IMAGE,
+        locale: isUs ? 'en_US' : 'es_MX',
+      }),
     }
   }
   // Canonical points at the shop's own domain when live, so search engines
@@ -95,7 +106,7 @@ export async function generateShopMetadata({
     title: shop.name,
     description,
     alternates: { canonical },
-    ...shareMetadata({ title: shop.name, description, url: canonical, images: [{ url: t.banner_url as string }], fallback: PUESTO_SHARE_IMAGE }),
+    ...shareMetadata({ title: shop.name, description, url: canonical, images: [{ url: t.banner_url as string }, { url: shop.logo_url as string }], fallback: PUESTO_SHARE_IMAGE }),
   }
 }
 
@@ -133,6 +144,8 @@ export async function ShopPage({
     notFound()
   }
   if (market && readPublicSellerMarket(shop)?.market_code !== market) notFound()
+  // us-board decision 4: an unclaimed imported US shop is off the board from 9 Dec, its own page included.
+  if (hiddenFromUsBoard(market, shop)) notFound()
   const presentationMarket = market ?? readPublicSellerMarket(shop)?.market_code ?? 'mx'
   const presentation = resolveMarketPresentation(presentationMarket, requestContext.language)
   const buyerCopy = (await getDictionary(presentation.language)).buyerCopy
@@ -489,6 +502,16 @@ export async function ShopPage({
       />
       </div>
 
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(shopJsonLd({
+          name: shop.name,
+          url: `https://miyagisanchez.com${marketBasePath || '/mx'}/s/${shop.slug}`,
+          description: shop.description,
+          images: [((shop.metadata as Record<string, unknown> | null)?.settings as { theme?: { banner_url?: string } } | undefined)?.theme?.banner_url, shop.logo_url],
+        })) }}
+      />
 
       <ShopFooter
         shopName={shop.name}

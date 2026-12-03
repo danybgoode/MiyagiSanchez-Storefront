@@ -13,6 +13,7 @@
   "buyerShell": {
     "brandHome": "Miyagi Sánchez United States - home",
     "searchPlaceholder": "What are you looking for?",
+    "shop": "Shop",
     "publishListingTitle": "Post a listing",
     "sell": "Sell",
     "neighborhood": "Neighborhood",
@@ -408,6 +409,7 @@
     "l.id.page.df30f883": "Return policy",
     "l.id.page.1b48b9a5": "Returns accepted for",
     "l.id.page.93d35159": "View original listing",
+    "l.page.heading": "Everything for sale here",
     "l.page.9a0dd489": "results",
     "l.page.e5404318": "for",
     "l.page.ee06f64a": "× Clear filters",

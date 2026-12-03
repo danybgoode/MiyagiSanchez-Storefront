@@ -152,6 +152,13 @@ export default async function PlatformShell({
                 <AIAgentButton variant="icon" copy={copy.agent} />
               </span>
 
+              {/* us-board S1.3: in the US the marketplace IS the pitch, so Shop sits in the header (MX keeps D3: footer). */}
+              {market === 'us' && (
+                <Link href={browsePath} data-testid="header-shop" style={{ fontSize: 13, fontWeight: 600, color: 'var(--fg)', textDecoration: 'none', flexShrink: 0 }}>
+                  {copy.shop}
+                </Link>
+              )}
+
               {/* Sell affordance — publish action when signed in, the labeled "Vende" pitch when signed out */}
               <AuthShow when="signed-in">
                 <Link
@@ -196,11 +203,13 @@ export default async function PlatformShell({
               {/* Signed-out has no Cuenta menu — keep the standalone theme toggle
                   (self-hides on ineligible paths). */}
               <AuthShow when="signed-out">
-                <PlatformThemeToggle
-                  labels={themeToggleLabels}
-                  variant="mobile"
-                  initialEligible={platformThemeEligible}
-                />
+                {market !== 'us' && (
+                  <PlatformThemeToggle
+                    labels={themeToggleLabels}
+                    variant="mobile"
+                    initialEligible={platformThemeEligible}
+                  />
+                )}
               </AuthShow>
             </div>
 
@@ -261,6 +270,11 @@ export default async function PlatformShell({
 
               {/* Right nav */}
               <nav style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                {market === 'us' && (
+                  <Link href={browsePath} data-testid="header-shop-desktop" style={{ fontSize: 13, fontWeight: 600, color: 'var(--fg)', textDecoration: 'none' }} className="hover:text-[var(--accent)]">
+                    {copy.shop}
+                  </Link>
+                )}
                 <LanguageSwitch current={presentation.language} />
                 <AuthShow when="signed-in">
                   <Link
@@ -294,11 +308,13 @@ export default async function PlatformShell({
                 <AuthShow when="signed-out">
                   {/* No Cuenta menu when signed out — keep the standalone toggle
                       (self-hides on ineligible paths). */}
-                  <PlatformThemeToggle
-                    labels={themeToggleLabels}
-                    variant="desktop"
-                    initialEligible={platformThemeEligible}
-                  />
+                  {market !== 'us' && (
+                    <PlatformThemeToggle
+                      labels={themeToggleLabels}
+                      variant="desktop"
+                      initialEligible={platformThemeEligible}
+                    />
+                  )}
                   <Link href={sellerLanding} className="btn btn-primary btn-sm">
                     {copy.publishFree}
                   </Link>

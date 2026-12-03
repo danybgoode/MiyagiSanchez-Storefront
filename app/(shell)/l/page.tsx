@@ -1,7 +1,8 @@
 import { getLanguagePreference } from '@/lib/site-language-server'
 import { BuyerCopyText } from '@/app/components/BuyerPresentationContext'
-/* eslint-disable @next/next/no-img-element -- marketplace media hosts are seller-controlled and not finitely allow-listable */
 import Link from 'next/link'
+import Image from 'next/image'
+import { isResizableImage } from '@/lib/image-hosts'
 import { currentUser } from '@clerk/nextjs/server'
 import { searchListings, getAutoFacets, formatPrice, conditionLabel, financingChip } from '@/lib/listings'
 import { listingTypeBadge } from '@/lib/listing-query'
@@ -13,7 +14,7 @@ import ListingTypeChips from '@/app/components/ListingTypeChips'
 import FavoriteButton from '@/app/components/FavoriteButton'
 import type { MarketCode } from '@/lib/markets'
 import { resolveMarketPresentation } from '@/lib/market-presentation'
-import { listingTypeLabel } from '@/lib/market-vocabulary'
+import { categoryLabel, listingTypeLabel } from '@/lib/market-vocabulary'
 import { PendingMark } from '@/app/components/LinkPending'
 
 function timeAgo(dateStr: string, language: 'es' | 'en'): string {
@@ -82,6 +83,10 @@ export async function ListingsPage({
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
+      {/* us-board S1.4: the browse page had no H1 at all. */}
+      <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fg)', marginBottom: 12 }}>
+        {params.category ? categoryLabel(params.category, presentation.language) : <BuyerCopyText copyKey="l.page.heading" />}
+      </h1>
       <CategoryChips activeCategory={params.category} className="mb-3" marketBasePath={marketBasePath} language={presentation.language} />
 
       <ListingTypeChips params={params} className="mb-5" marketBasePath={marketBasePath} language={presentation.language} />
@@ -129,12 +134,16 @@ export async function ListingsPage({
         <>
           {/* 2-col on mobile, 3 on tablet, 3 on desktop */}
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-            {listings.map(listing => (
+            {listings.map((listing, i) => (
               <div key={listing.id} style={{ position: 'relative' }}>
                 <Link href={`${marketBasePath}/l/${listing.id}`} className="card-tile no-underline block">
                 <div style={{ position: 'relative' }}>
                 {listing.images?.[0] ? (
-                  <img src={listing.images[0].url} alt={listing.title} className="w-full h-40 object-cover" style={listing.in_stock === false ? { opacity: 0.55 } : undefined} />
+                  // us-board S1.1: the raw <img> shipped every original photo (8.4 MB on /us/l, 48 s on a slow phone). The
+                  // loader resizes through /api/img like the home page; a photo on a host it refuses loads directly. The first row loads eagerly (the LCP).
+                  <div className="relative w-full h-40">
+                    <Image src={listing.images[0].url} alt={listing.title} fill sizes="(min-width: 1024px) 360px, 50vw" unoptimized={!isResizableImage(listing.images[0].url)} priority={i < 2} className="object-cover" style={listing.in_stock === false ? { opacity: 0.55 } : undefined} />
+                  </div>
                 ) : (
                   <div className="w-full h-40 flex items-center justify-center" style={{ background: 'var(--bg-sunk)' }}>
                     <i className="iconoir-package" style={{ fontSize: 40, color: 'var(--fg-subtle)' }} />

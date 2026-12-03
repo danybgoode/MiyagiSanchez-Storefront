@@ -23,6 +23,7 @@
  *   get_shop              Seller profile + their listings
  */
 
+import { hiddenFromUsBoard, withoutHiddenUsShops } from '@/lib/us-board'
 import { readShopFresh } from '@/lib/listings'
 import { readInputs as readBusinessInputs } from '@/lib/business-plan/model'
 import { computePlan as computeBusinessPlan } from '@/lib/business-plan/engine'
@@ -1241,7 +1242,7 @@ async function handleSearchListings(args: Record<string, unknown>, baseUrl: stri
   }
 
   const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
-  const items = await Promise.all((data.listings ?? []).map(async (l: Listing) =>
+  const items = await Promise.all(withoutHiddenUsShops(marketDecision.market.code, data.listings ?? []).listings.map(async (l: Listing) =>
     toUcpListing(
       l,
       baseUrl,
@@ -1338,7 +1339,7 @@ async function handleGetListing(args: Record<string, unknown>, baseUrl: string) 
     return { isError: true, content: [{ type: 'text', text: `Network error: ${String(e)}` }] }
   }
 
-  if (!listing) return { isError: true, content: [{ type: 'text', text: `Listing ${id} not found.` }] }
+  if (!listing || hiddenFromUsBoard(marketDecision.market.code, listing.shop)) return { isError: true, content: [{ type: 'text', text: `Listing ${id} not found.` }] }
 
   const priceGrid = await getPriceGrid(
     listing.medusa_product_id ?? listing.id,
@@ -2062,7 +2063,7 @@ async function handleGetShop(args: Record<string, unknown>, baseUrl: string) {
       return { content: [{ type: 'text', text: JSON.stringify(unconfirmedMarket, null, 2) }] }
     }
     const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
-    listings = await Promise.all((data.listings ?? []).map(async l =>
+    listings = await Promise.all(withoutHiddenUsShops(marketDecision.market.code, data.listings ?? []).listings.map(async l =>
       toUcpListing(
         l,
         baseUrl,

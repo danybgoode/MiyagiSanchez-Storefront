@@ -29,12 +29,14 @@ import {
   type OwnedShopPriceGridResult,
   type SellerPrice,
 } from './owned-market'
+import { withoutHiddenUsShops } from './us-board'
 import {
   pickFeatured,
   curateGrid,
   curatedGridSize,
   liveCategoryCounts,
   windowSeed,
+  daySeed,
   unionById,
   type CategoryCount,
 } from './home-curation'
@@ -189,9 +191,11 @@ export async function searchListings(
     console.error('[listings] searchListings market filter unconfirmed', unavailable.reason)
     return { listings, total: 0, page, ...marketMetaUnavailable(unavailable) }
   }
+  // us-board decision 4: unclaimed imported US shops leave the board on 9 Dec (lib/us-board.ts).
+  const visible = withoutHiddenUsShops(decision.market.code, listings)
   return {
-    listings,
-    total: data.total ?? 0,
+    listings: visible.listings,
+    total: Math.max(0, (data.total ?? 0) - visible.removed),
     page: data.page ?? page,
     ...marketMetaFor(decision.market),
   }
@@ -779,7 +783,7 @@ export async function getRecentListings(limit = 8, market?: unknown): Promise<Li
   const data = await res.json()
   const { value: listings, unavailable } = takeMarketScopedField<Listing[]>(decision.market, data, 'listings', [])
   if (unavailable) return []
-  return listings
+  return withoutHiddenUsShops(decision.market.code, listings).listings
 }
 
 // ── Homepage Polish — Dirección B · Sprint 2: curated Selección + Categorías ──
@@ -846,7 +850,7 @@ const getCuratedPoolCached = unstable_cache(
   async (marketCode: string, marketQuery: string): Promise<Listing[]> => {
     const market = requireMarket(marketCode)
     const [fresh, pinned] = await Promise.all([
-      fetchListings(market, marketQuery, '/store/listings?sort=reciente&limit=24'),
+      fetchListings(market, marketQuery, '/store/listings?sort=reciente&limit=100'),
       fetchListings(market, marketQuery, '/store/listings?featured=true&limit=50'),
     ])
     return unionById(fresh, pinned)
@@ -859,7 +863,7 @@ async function getCuratedPool(market?: unknown): Promise<Listing[]> {
   const decision = planMarketCatalogRead(market)
   if (isMarketUnavailable(decision)) return []
   try {
-    return await getCuratedPoolCached(decision.market.code, decision.query)
+    return withoutHiddenUsShops(decision.market.code, await getCuratedPoolCached(decision.market.code, decision.query)).listings
   } catch (error) {
     const state = unavailableStateOrRethrow(error)
     console.error('[listings] curated pool market filter unconfirmed', state.reason)
@@ -873,7 +877,7 @@ async function getCuratedPool(market?: unknown): Promise<Listing[]> {
 /** The Selección featured pick (pinned-first, else freshest qualifying); null when none. */
 export async function getFeaturedListing(now = Date.now(), market?: unknown): Promise<Listing | null> {
   const pool = await getCuratedPool(market)
-  return pickFeatured(pool, now)
+  return pickFeatured(pool, now, daySeed(now))
 }
 
 /**
@@ -884,9 +888,9 @@ export async function getFeaturedListing(now = Date.now(), market?: unknown): Pr
  */
 export async function getCuratedListings(now = Date.now(), market?: unknown): Promise<Listing[]> {
   const pool = await getCuratedPool(market)
-  const featured = pickFeatured(pool, now)
+  const featured = pickFeatured(pool, now, daySeed(now))
   const n = curatedGridSize(pool, now, featured?.id)
-  return curateGrid(pool, now, n, featured?.id, windowSeed(now))
+  return curateGrid(pool, now, n, featured?.id, windowSeed(now), featured?.shop_id)
 }
 
 /**

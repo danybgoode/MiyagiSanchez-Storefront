@@ -34,21 +34,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { imageVaryHeader, resolveImageVariant, selectImageFormat } from '@/lib/image-variant'
 import { encodeImage } from '@/lib/image-encode'
+import { resizableImageHosts as allowedHosts } from '@/lib/image-hosts'
 
 export const runtime = 'nodejs'
 
 const FETCH_TIMEOUT_MS = 10_000
 // Guard against a runaway origin response inflating memory before sharp gets to shrink it.
 const MAX_SOURCE_BYTES = 25 * 1024 * 1024
-
-function allowedHosts(): Set<string> {
-  const hosts = new Set<string>()
-  for (const raw of [process.env.R2_PUBLIC_URL, process.env.NEXT_PUBLIC_SUPABASE_URL]) {
-    if (!raw) continue
-    try { hosts.add(new URL(raw).hostname) } catch { /* ignore malformed env */ }
-  }
-  return hosts
-}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl

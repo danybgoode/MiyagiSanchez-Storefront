@@ -1,8 +1,10 @@
 import type { SearchParams } from '@/lib/types'
 import { ListingsPage } from '../../l/page'
-import { marketCatalogCanonical } from '@/lib/market-seo'
+import { marketCatalogMetadata } from '@/lib/market-seo'
 
-export const metadata = marketCatalogCanonical('/mx/l')
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  return marketCatalogMetadata('mx', await searchParams)
+}
 
 export default function MexicoListingsPage({
   searchParams,

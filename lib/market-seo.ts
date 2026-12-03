@@ -35,6 +35,8 @@
 import type { Metadata } from 'next'
 import { MARKETS, marketBasePath, requireMarket, type MarketCode } from './markets'
 import { ROOT_LANGUAGE_PATHS, type RootLanguage } from './root-language'
+import { CATEGORIES } from './types'
+import { categoryLabel } from './market-vocabulary'
 
 /** The canonical platform origin for every marketplace URL. */
 export const SITE_ORIGIN = 'https://miyagisanchez.com'
@@ -144,4 +146,46 @@ export function marketLandingMetadata(market: MarketCode): Pick<Metadata, 'alter
  */
 export function marketCatalogCanonical(pathname: string): Pick<Metadata, 'alternates'> {
   return { alternates: { canonical: absoluteUrl(pathname) } }
+}
+
+const CATALOG_COPY: Record<MarketCode, { title: string; description: string; category: (label: string) => string }> = {
+  mx: {
+    title: 'Todo lo que se vende en Miyagi Sánchez',
+    description: 'Productos, servicios y rentas de tiendas y Puestos en México. Compra directo a quien lo vende.',
+    category: (label) => `${label} en venta — Miyagi Sánchez`,
+  },
+  us: {
+    title: 'Shop independent US makers — Miyagi Sánchez',
+    description: 'Things made, designed or found by a person, from independent shops in the United States. Buy straight from the maker.',
+    category: (label) => `${label} from independent US makers — Miyagi Sánchez`,
+  },
+}
+
+/**
+ * Title, description and canonical for a market's browse page (us-board S1.4).
+ *
+ * A known `category` is its own page: its own title and a canonical that KEEPS `?category=` — before this, every
+ * category canonicalised to `/mx/l` and shared its title, so no category page could rank. Every other filter (search,
+ * page, state) canonicalises to the category or the bare catalog, never to itself.
+ */
+export function marketCatalogMetadata(market: MarketCode, params: { category?: string | null }): Metadata {
+  const base = `${marketBasePath(market)}/l`
+  const copy = CATALOG_COPY[market]
+  const category = params.category && CATEGORIES.some((c) => c.key === params.category) ? params.category : null
+  const language = market === 'us' ? 'en' : 'es'
+  const title = category ? copy.category(categoryLabel(category, language)) : copy.title
+  const canonical = absoluteUrl(category ? `${base}?category=${encodeURIComponent(category)}` : base)
+  return {
+    title: { absolute: title },
+    description: copy.description,
+    alternates: { canonical },
+    // Stable card addresses (app/og/<market>/route.tsx): the /l segment had no share image at all.
+    openGraph: {
+      title,
+      description: copy.description,
+      url: canonical,
+      locale: market === 'us' ? 'en_US' : 'es_MX',
+      images: [{ url: absoluteUrl(`/og/${market}`), width: 1200, height: 630 }],
+    },
+  }
 }

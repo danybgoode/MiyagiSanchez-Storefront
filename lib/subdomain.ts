@@ -31,6 +31,8 @@ const INFRA_SUBDOMAINS = new Set<string>([
   // subdomain of the root is treated as a shop slug lookup regardless of
   // isPlatformHost's own allowlist — this is the only place that actually gates it.
   'gcp',
+  // us-board S1.3: `us.` is the US marketplace's short address (it forwards to /us), never a shop.
+  'us',
 ])
 
 /** True when this label is reserved (RESERVED_SLUGS ∪ INFRA) — not a shop. */
@@ -85,4 +87,24 @@ export function unentitledSubdomainPath(slug: string, pathname: string): string 
   const product = /^\/l\/([^/]+)\/?$/.exec(pathname)
   if (product && isLikelyListingId(product[1])) return `/mx/s/${slug}/l/${product[1]}`
   return `/mx/s/${slug}`
+}
+
+/**
+ * A platform alias that must forward to the canonical address (us-board S1.3), or null.
+ *
+ * - `www.miyagisanchez.com/*` served the whole site a second time (200), a duplicate for search engines → the apex.
+ * - `us.miyagisanchez.com/*` is the US marketplace's short address for posts and flyers → `/us`.
+ *
+ * GET/HEAD only: a 301 turns a POST into a GET, and a webhook or form still pointed at www must keep working.
+ */
+export function platformAliasRedirect(host: string | null | undefined, method: string, pathname: string, search: string): URL | null {
+  if (method !== 'GET' && method !== 'HEAD') return null
+  const h = (host ?? '').split(':')[0].trim().toLowerCase()
+  let path: string
+  if (h === `www.${ROOT_DOMAIN}`) path = pathname
+  else if (h === `us.${ROOT_DOMAIN}`) path = pathname === '/' ? '/us' : pathname.startsWith('/us/') || pathname === '/us' ? pathname : `/us${pathname}`
+  else return null
+  const url = publicHostRedirectUrl(ROOT_DOMAIN, path.startsWith('//') ? '/' : path)
+  url.search = search
+  return url
 }

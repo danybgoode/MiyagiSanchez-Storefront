@@ -23,6 +23,7 @@ import { PendingMark } from '@/app/components/LinkPending'
 export const metadata: Metadata = {
   title: 'Vecindario',
   description: 'El pulso local de recomendaciones, reconocimientos y avisos compartidos por la comunidad Miyagi.',
+  alternates: { canonical: 'https://miyagisanchez.com/vecindario' },
 }
 
 function SocialCard({ item }: { item: PrintSocialSubmission }) {

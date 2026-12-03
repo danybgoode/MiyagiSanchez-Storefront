@@ -59,7 +59,7 @@ export function checkinDeps(): CheckinDeps {
     readRows: async () => {
       const { data, error } = await db
         .from('business_models')
-        .select('id, seller_id, clerk_user_id, shop_slug, inputs, last_checkin_period')
+        .select('id, seller_id, clerk_user_id, shop_slug, inputs, last_checkin_period, created_at')
         // Only who still needs this month's: a full batch can never starve the rows past it (PR #468 review).
         .or(`last_checkin_period.is.null,last_checkin_period.neq.${reportedPeriod(new Date())}`)
         .order('created_at', { ascending: true })

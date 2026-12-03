@@ -16,8 +16,12 @@ import { CACHE } from './cache-policy'
  * the featured pick stay fixed.
  */
 
-/** Curation window: an unpinned listing older than this is excluded (cold-start, not recency). */
-export const MAX_AGE_DAYS = 14
+/**
+ * Curation window: an unpinned listing older than this is excluded. Was 14 (us-board S1.2): with only the freshest
+ * 24 in the pool and a two-week cutoff, a quiet fortnight left nothing but the admin's hand-moved pins, so the front
+ * page went stale. 90 days plus the daily rotation below keeps it moving without anyone touching it.
+ */
+export const MAX_AGE_DAYS = 90
 /** A timestamp badge shows only when the listing is younger than this. */
 export const RECENT_HOURS = 48
 /** Default Selección grid size (the floor: a thin board still auto-fills to here). */
@@ -42,6 +46,11 @@ export const REVALIDATE_MS = CACHE.LISTING * 1000
  */
 export function windowSeed(now: number): number {
   return Math.floor(now / REVALIDATE_MS)
+}
+
+/** The calendar-day bucket (UTC): the featured pick changes once a day, not on every 60 s revalidate. */
+export function daySeed(now: number): number {
+  return Math.floor(now / 86_400_000)
 }
 
 /** Deterministic 32-bit PRNG (mulberry32). Same seed ⇒ same stream — no global state. */
@@ -152,9 +161,23 @@ function byPinnedThenFresh(a: Listing, b: Listing): number {
  * The featured pick: the freshest pinned qualifying listing if any, otherwise the
  * freshest qualifying listing. `null` when nothing qualifies.
  */
-export function pickFeatured(listings: Listing[], now: number): Listing | null {
+export function pickFeatured(listings: Listing[], now: number, seed?: number): Listing | null {
   const qualifying = listings.filter(l => isQualifying(l, now)).sort(byPinnedThenFresh)
-  return qualifying[0] ?? null
+  // us-board S1.2: an admin pin still wins (a deliberate choice). With no pin and a `seed` (the page passes
+  // `daySeed(now)`), the pick rotates daily through everything qualifying instead of always the newest.
+  if (seed === undefined || qualifying.length === 0 || isPinned(qualifying[0])) return qualifying[0] ?? null
+  return seededShuffle(qualifying, seed)[0] ?? null
+}
+
+/** Keep the first listing of each shop (us-board S1.2: one item per shop, so one big import can't fill the board). */
+export function onePerShop(listings: Listing[], taken: Iterable<string> = []): Listing[] {
+  const seen = new Set(taken)
+  return listings.filter(l => {
+    if (!l.shop_id) return true
+    if (seen.has(l.shop_id)) return false
+    seen.add(l.shop_id)
+    return true
+  })
 }
 
 /**
@@ -187,13 +210,16 @@ export function curateGrid(
   n = GRID_SIZE,
   excludeId?: string,
   seed?: number,
+  featuredShopId?: string,
 ): Listing[] {
   const qualifying = listings.filter(l => isQualifying(l, now) && l.id !== excludeId)
   if (seed === undefined) {
     return qualifying.sort(byPinnedThenFresh).slice(0, n)
   }
   const pinned = qualifying.filter(isPinned).sort(byPinnedThenFresh)
-  const unpinned = seededShuffle(qualifying.filter(l => !isPinned(l)), seed)
+  // One per shop among the auto-filled slots, never repeating a shop a pin or the featured card already shows.
+  const taken = [...pinned.map(l => l.shop_id), ...(featuredShopId ? [featuredShopId] : [])].filter(Boolean) as string[]
+  const unpinned = onePerShop(seededShuffle(qualifying.filter(l => !isPinned(l)), seed), taken)
   return [...pinned, ...unpinned].slice(0, n)
 }
 
