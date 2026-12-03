@@ -135,3 +135,10 @@ test('the check-in is part of Negocio and its trial (plans-gratis-negocio D9): G
   // Gratis and the unreadable plan: no ledger read, no claim, no send.
   expect(trace).toEqual(['read', 'ledger:sel_1', 'claim:negocio', 'send:negocio'])
 })
+
+test('a shop opened AFTER the reported month gets no check-in for it (us-board S1.5 — «tu plan de noviembre» on 2 Dec)', () => {
+  const DEC_2 = new Date('2026-12-02T15:00:00Z')
+  expect(decideCheckin(row({ created_at: '2026-12-02T09:00:00Z' }), 0, DEC_2)).toMatchObject({ kind: 'skip', reason: 'too_new' })
+  expect(decideCheckin(row({ created_at: '2026-11-20T09:00:00Z' }), 0, DEC_2).kind).toBe('send')
+  expect(decideCheckin(row({ created_at: null }), 0, DEC_2).kind).toBe('send')
+})

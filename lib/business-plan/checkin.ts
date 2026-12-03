@@ -58,6 +58,8 @@ export interface CheckinRow {
   shop_slug: string | null
   inputs: unknown
   last_checkin_period: string | null
+  /** When the plan row was made (≈ when the shop opened). Optional for older callers: absent = old enough. */
+  created_at?: string | null
 }
 
 export interface CheckinMessage {
@@ -73,13 +75,18 @@ export interface CheckinMessage {
 
 export type CheckinDecision =
   | { kind: 'send'; row: CheckinRow; message: CheckinMessage }
-  | { kind: 'skip'; row: CheckinRow; reason: 'already_sent' | 'no_offers' | 'outside_window' }
+  | { kind: 'skip'; row: CheckinRow; reason: 'already_sent' | 'no_offers' | 'outside_window' | 'too_new' }
 
 /** Pure: whether and what to send to one merchant, given last month's units (already read). */
 export function decideCheckin(row: CheckinRow, soldLastMonth: number, now: Date): CheckinDecision {
   const period = reportedPeriod(now)
   if (now.getUTCDate() > CHECKIN_WINDOW_DAYS) return { kind: 'skip', row, reason: 'outside_window' }
   if (row.last_checkin_period === period) return { kind: 'skip', row, reason: 'already_sent' }
+  // A shop opened AFTER the reported month has nothing to report: «tu plan de noviembre» reached a shop opened on
+  // 2 Dec 2026 (Pascal Rauscher Bags). Created within the month still hears about it; created after it does not.
+  if (row.created_at && Date.parse(row.created_at) >= Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) {
+    return { kind: 'skip', row, reason: 'too_new' }
+  }
   const inputs = readInputs(row.inputs)
   if (!activeOffers(inputs).length) return { kind: 'skip', row, reason: 'no_offers' }
   // The plan as the merchant last saw it; the comparison is with last month's REAL units, read from the ledger.
