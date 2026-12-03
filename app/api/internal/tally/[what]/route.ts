@@ -2,15 +2,25 @@ import 'server-only'
 import { timingSafeEqual } from 'node:crypto'
 import { db } from '@/lib/supabase'
 import { DELETED_STATUS } from '@/lib/listing-lifecycle'
+import { SELLER_GONE } from '@/lib/merchant-lifecycle'
+import { listCapturedOrders } from '@/lib/merchant-medusa-reads'
+import {
+  shopFacts,
+  type FactConversation,
+  type FactListing,
+  type FactShop,
+} from '@/lib/tally-shop-facts'
 
 /**
- * GET /api/internal/tally/{summary|members|log} — the operator's members view in tally
+ * GET /api/internal/tally/{summary|members|log|shops} — the operator's members view in tally
  * (tally.goldenfrijoles.com, the owner's analytics app). READ-ONLY.
  *
  * Daniel asked for it on 2026-11-27 ("members lists have to be available in all projects").
  * tally calls it server-side with `Authorization: Bearer $TALLY_CONNECTOR_KEY` and shows the
  * answer to the master-key holder only; it stores nothing. A missing, wrong or unset key is a
  * plain 404, indistinguishable from an absent route. No page or session reaches it.
+ *
+ * `shops` answers dated facts per claimed shop, no names and no buyers (lib/tally-shop-facts.ts).
  *
  * Members are Clerk users (paged, sorted and searched by Clerk itself), each joined to the shop
  * they own in the `marketplace_shops` mirror and that shop's live listings.
@@ -222,6 +232,36 @@ async function log(url: URL) {
   }
 }
 
+async function shops() {
+  const [all, listings, conversations] = await Promise.all([
+    allRows<FactShop>((a, b) =>
+      db.from('marketplace_shops').select('id, slug, clerk_user_id, created_at').order('id').range(a, b),
+    ),
+    allRows<FactListing & { id: string }>((a, b) =>
+      db.from('marketplace_listings').select('id, shop_id, status, created_at').order('id').range(a, b),
+    ),
+    allRows<FactConversation & { id: string }>((a, b) =>
+      db
+        .from('marketplace_conversations')
+        .select('id, shop_id, buyer_clerk_user_id, seller_clerk_user_id, created_at')
+        .order('id')
+        .range(a, b),
+    ),
+  ])
+  // Paid orders come from Medusa, the order system of record, a few shops at a time.
+  const slugs = all.filter((s) => s.slug && s.clerk_user_id).map((s) => s.slug as string)
+  const orders = new Map<string, string[] | null>()
+  for (let i = 0; i < slugs.length; i += 5) {
+    await Promise.all(
+      slugs.slice(i, i + 5).map(async (slug) => {
+        const read = await listCapturedOrders(slug)
+        orders.set(slug, read === null ? null : read === SELLER_GONE ? [] : read.map((o) => o.created_at))
+      }),
+    )
+  }
+  return { shops: shopFacts(all, listings, conversations, orders) }
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{ what: string }> }) {
   if (!authorized(request)) return notFound()
   const { what } = await params
@@ -229,5 +269,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ what
   if (what === 'summary') return json(await summary(int(url.searchParams.get('days'), 30, 1, 400)))
   if (what === 'members') return json(await members(url))
   if (what === 'log') return json(await log(url))
+  if (what === 'shops') return json(await shops())
   return notFound()
 }
