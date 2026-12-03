@@ -16,3 +16,18 @@ test('a known category gets its own title and a self canonical; the bare catalog
 test('an unknown category never becomes a canonical (no index of junk params)', () => {
   expect(String(marketCatalogMetadata('mx', { category: '<script>' }).alternates?.canonical)).toMatch(/\/mx\/l$/)
 })
+
+// us-board S1.3 — www is a duplicate (→ apex); us. is the US short address (→ /us). GET only.
+import { platformAliasRedirect, shopSlugFromHost } from '../lib/subdomain'
+
+test('www forwards to the apex, us. forwards to /us, keeping path and query; POST is left alone', () => {
+  expect(platformAliasRedirect('www.miyagisanchez.com', 'GET', '/mx/l', '?q=a')?.toString()).toBe('https://miyagisanchez.com/mx/l?q=a')
+  expect(platformAliasRedirect('us.miyagisanchez.com', 'GET', '/', '?utm_campaign=us-board')?.toString()).toBe('https://miyagisanchez.com/us?utm_campaign=us-board')
+  expect(platformAliasRedirect('us.miyagisanchez.com:443', 'HEAD', '/booth', '')?.toString()).toBe('https://miyagisanchez.com/us/booth')
+  expect(platformAliasRedirect('us.miyagisanchez.com', 'GET', '/us/l', '')?.toString()).toBe('https://miyagisanchez.com/us/l')
+  expect(platformAliasRedirect('us.miyagisanchez.com', 'GET', '//evil.com', '')?.host).toBe('miyagisanchez.com')
+  expect(platformAliasRedirect('www.miyagisanchez.com', 'POST', '/api/x', '')).toBeNull()
+  expect(platformAliasRedirect('miyagisanchez.com', 'GET', '/', '')).toBeNull()
+  expect(platformAliasRedirect('tamales.miyagisanchez.com', 'GET', '/', '')).toBeNull()
+  expect(shopSlugFromHost('us.miyagisanchez.com')).toBeNull()
+})

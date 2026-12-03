@@ -2,7 +2,7 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { publicHostRedirectUrl, shopSlugFromHost, unentitledSubdomainPath, ROOT_DOMAIN } from '@/lib/subdomain'
+import { platformAliasRedirect, publicHostRedirectUrl, shopSlugFromHost, unentitledSubdomainPath, ROOT_DOMAIN } from '@/lib/subdomain'
 import { pickAliasTarget, type PreviousSlug } from '@/lib/slug'
 import {
   isShortLinkHost, firstSegment, shopTarget, listingTarget, HOME_TARGET, NOT_FOUND_TARGET,
@@ -87,6 +87,8 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
   }
 
   const hostname = req.headers.get('host') ?? ''
+  const aliasRedirect = platformAliasRedirect(hostname, req.method, req.nextUrl.pathname, req.nextUrl.search)
+  if (aliasRedirect) return NextResponse.redirect(aliasRedirect, 301)
   // A visitor who has chosen a language (the ES/EN switch, `lib/site-language.ts`) is never served the shared
   // public-read cache: that render is request-neutral and always in the market's default language, so it would
   // silently undo their choice. They take the dynamic route, which reads the cookie. Crawlers and first-time visitors
