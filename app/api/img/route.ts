@@ -34,7 +34,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { imageVaryHeader, resolveImageVariant, selectImageFormat } from '@/lib/image-variant'
 import { encodeImage } from '@/lib/image-encode'
-import { resizableImageHosts } from '@/lib/image-hosts'
+import { resizableImageHosts as allowedHosts } from '@/lib/image-hosts'
 
 export const runtime = 'nodejs'
 
@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'url inválida.' }, { status: 400 })
   }
 
-  const hosts = resizableImageHosts()
+  const hosts = allowedHosts()
   if (parsed.protocol !== 'https:' || hosts.size === 0 || !hosts.has(parsed.hostname)) {
     return NextResponse.json({ error: 'host de origen no permitido.' }, { status: 400 })
   }
