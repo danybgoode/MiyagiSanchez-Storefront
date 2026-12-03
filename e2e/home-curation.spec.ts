@@ -12,6 +12,8 @@ import {
   liveCategoryCounts,
   seededShuffle,
   windowSeed,
+  daySeed,
+  onePerShop,
   unionById,
   GRID_SIZE,
   GRID_CAP,
@@ -37,7 +39,8 @@ const HOUR = 3_600_000
 function makeListing(p: Partial<Listing> & { id: string }): Listing {
   return {
     id: p.id,
-    shop_id: 'shop_1',
+    // A shop per listing unless the test says otherwise: one-per-shop (us-board S1.2) must not collapse other rules.
+    shop_id: p.shop_id ?? `shop_${p.id}`,
     medusa_product_id: p.id,
     title: p.title ?? 'Test listing',
     description: null,
@@ -428,5 +431,35 @@ test.describe('home-curation · pool union (S2.2)', () => {
     expect(pickFeatured(pool, NOW)?.id).toBe('pinned') // post-union: the pin is the Destacado
     const featured = pickFeatured(pool, NOW)
     expect(curateGrid(pool, NOW, GRID_SIZE, featured?.id).map(l => l.id)).toContain('fresh')
+  })
+})
+
+// us-board S1.2 — the front page moves by itself: a daily featured pick, one item per shop.
+test.describe('the board rotates without an admin', () => {
+  const pool = Array.from({ length: 12 }, (_, i) => makeListing({ id: `r${i}`, created_at: new Date(NOW - (i + 1) * DAY).toISOString() }))
+
+  test('with no pin, the featured pick changes across days and holds within one', () => {
+    const picks = new Set(Array.from({ length: 7 }, (_, d) => pickFeatured(pool, NOW, daySeed(NOW + d * DAY))?.id))
+    expect(picks.size).toBeGreaterThan(1)
+    expect(pickFeatured(pool, NOW, daySeed(NOW))?.id).toBe(pickFeatured(pool, NOW + HOUR, daySeed(NOW + HOUR))?.id)
+  })
+
+  test('a pin still wins the featured pick over the rotation', () => {
+    const pin = makeListing({ id: 'pin', metadata: { featured: true }, created_at: new Date(NOW - 40 * DAY).toISOString() })
+    for (let d = 0; d < 5; d++) expect(pickFeatured([...pool, pin], NOW, daySeed(NOW + d * DAY))?.id).toBe('pin')
+  })
+
+  test('a listing a month old still qualifies (the old 14-day cutoff emptied the board)', () => {
+    expect(isQualifying(makeListing({ id: 'month', created_at: new Date(NOW - 30 * DAY).toISOString() }), NOW)).toBe(true)
+  })
+
+  test('one item per shop in the auto-filled grid, never the featured shop again', () => {
+    const big = Array.from({ length: 8 }, (_, i) => makeListing({ id: `b${i}`, shop_id: 'import' }))
+    const others = Array.from({ length: 4 }, (_, i) => makeListing({ id: `o${i}`, shop_id: `maker${i}` }))
+    const grid = curateGrid([...big, ...others], NOW, 6, undefined, 7, 'maker0')
+    const shops = grid.map(l => l.shop_id)
+    expect(new Set(shops).size).toBe(shops.length)
+    expect(shops).not.toContain('maker0')
+    expect(onePerShop(big).length).toBe(1)
   })
 })

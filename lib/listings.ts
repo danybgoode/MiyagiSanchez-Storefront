@@ -35,6 +35,7 @@ import {
   curatedGridSize,
   liveCategoryCounts,
   windowSeed,
+  daySeed,
   unionById,
   type CategoryCount,
 } from './home-curation'
@@ -846,7 +847,7 @@ const getCuratedPoolCached = unstable_cache(
   async (marketCode: string, marketQuery: string): Promise<Listing[]> => {
     const market = requireMarket(marketCode)
     const [fresh, pinned] = await Promise.all([
-      fetchListings(market, marketQuery, '/store/listings?sort=reciente&limit=24'),
+      fetchListings(market, marketQuery, '/store/listings?sort=reciente&limit=100'),
       fetchListings(market, marketQuery, '/store/listings?featured=true&limit=50'),
     ])
     return unionById(fresh, pinned)
@@ -873,7 +874,7 @@ async function getCuratedPool(market?: unknown): Promise<Listing[]> {
 /** The Selección featured pick (pinned-first, else freshest qualifying); null when none. */
 export async function getFeaturedListing(now = Date.now(), market?: unknown): Promise<Listing | null> {
   const pool = await getCuratedPool(market)
-  return pickFeatured(pool, now)
+  return pickFeatured(pool, now, daySeed(now))
 }
 
 /**
@@ -884,9 +885,9 @@ export async function getFeaturedListing(now = Date.now(), market?: unknown): Pr
  */
 export async function getCuratedListings(now = Date.now(), market?: unknown): Promise<Listing[]> {
   const pool = await getCuratedPool(market)
-  const featured = pickFeatured(pool, now)
+  const featured = pickFeatured(pool, now, daySeed(now))
   const n = curatedGridSize(pool, now, featured?.id)
-  return curateGrid(pool, now, n, featured?.id, windowSeed(now))
+  return curateGrid(pool, now, n, featured?.id, windowSeed(now), featured?.shop_id)
 }
 
 /**
