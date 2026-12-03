@@ -3,8 +3,8 @@
  *
  * The funnel steps tally counts (tally.goldenfrijoles.com, the owner's first-party analytics). tally's Campaigns
  * ledger judges each paid and organic campaign on one of these, against the campaign that brought the visit
- * (the session's utm tags ride on the event). An ALLOW-list, like the Meta Pixel's: name plus the ad card id and the
- * listing mode, never anything a merchant typed. A no-op wherever tally is not loaded (white-label shops, previews).
+ * (the session's utm tags ride on the event). An ALLOW-list, like the Meta Pixel's: name plus the ad card id, the
+ * listing mode and the shop's public slug, never anything a merchant or a buyer typed. A no-op wherever tally is not loaded (white-label shops, previews).
  */
 // Every prompt-to-shop step (lib/prompt-to-shop/funnel.ts), not a selection: on 2 Dec 2026 a merchant from the
 // «Se vende» ad opened a shop and connected payments, Meta counted both and tally saw neither step, so the campaign read
@@ -20,6 +20,8 @@ const TALLY_EVENTS = new Set([
   'puesto_photo_read', // a photo became a listing draft on /puesto
   'puesto_first_listing', // the Puesto opened with its first live listing: what «Se vende» is paid on
   'puesto_listing_published', // every listing after that
+  'catalog_order_whatsapp', // a buyer tapped «Pedir por WhatsApp» on a shop's catalog: the only trace of a WhatsApp deal
+  'catalog_order_buy', // a buyer tapped «Comprar» there
 ])
 
 export type Tally = (name: string, props?: Record<string, unknown>) => void
@@ -28,6 +30,8 @@ export function forwardToTally(name: string, params: Record<string, unknown>, ta
   if (!TALLY_EVENTS.has(name) || typeof tally !== 'function') return false
   const props: Record<string, string> = {}
   for (const k of ['card', 'mode'] as const) if (typeof params[k] === 'string') props[k] = (params[k] as string).slice(0, 40)
+  // Which shop the buyer asked: the public slug, whole (a cut slug would name another shop).
+  if (typeof params.shop_slug === 'string' && params.shop_slug.length <= 120) props.shop = params.shop_slug
   try {
     tally(name, props)
   } catch {
