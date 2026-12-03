@@ -377,6 +377,14 @@ function negocioPlanView(plan: PlanState, now: Date, opts: NegocioPageOptions): 
         offers: bothPlans(plan, now),
         pauses: { title: 'Lo que suma el Plan Negocio:', items: negocioGains('puesto') },
       })
+    case 'booth':
+      // us-board S2.2: the US sells no plan, so there is nothing to offer and nothing that ends.
+      return view({
+        headline: 'Tu Booth es gratis, sin límite de productos.',
+        tone: 'ok',
+        notice: `Sin costo por publicar, sin mensualidad y sin comisión por venta. Incluye ${PLAN_ALLOWANCES.booth.chatAnswersPerMonth} respuestas de chat y ${PLAN_ALLOWANCES.booth.photosPerMonth} fotos con IA al mes.`,
+        offers: [],
+      })
     case 'unpaid':
       return view({
         headline: 'Tu tienda no tiene un plan activo.',

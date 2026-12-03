@@ -43,11 +43,12 @@ export function planAgentView(plan: PlanState, now: Date = new Date()): PlanAgen
   const left = daysLeft(plan, now)
   const a = allowanceFor(plan.plan)
   const unknown = plan.reason === 'unavailable'
-  const canMonth = plan.plan !== 'negocio' && !unknown
-  const canYear = !(plan.reason === 'comp' || plan.reason === 'subscription' || unknown)
+  const booth = plan.plan === 'booth' // no paid plan exists in the US
+  const canMonth = plan.plan !== 'negocio' && !unknown && !booth
+  const canYear = !(plan.reason === 'comp' || plan.reason === 'subscription' || unknown || booth)
   // decideTiendaCheckout, from the plan: no Tienda under any paid Negocio, none over a live monthly Tienda, no monthly
   // over a paid Tienda year (another year is fine), nothing on a guess.
-  const tiendaBlocked = unknown || plan.plan === 'negocio' || plan.reason === 'tienda_subscription'
+  const tiendaBlocked = unknown || booth || plan.plan === 'negocio' || plan.reason === 'tienda_subscription'
   const canTiendaMonth = !tiendaBlocked && plan.reason !== 'tienda_one_time'
   const canTiendaYear = !tiendaBlocked
   const summary =
@@ -58,6 +59,7 @@ export function planAgentView(plan: PlanState, now: Date = new Date()): PlanAgen
     : plan.plan === 'tienda' && plan.reason === 'tienda_one_time' ? `La tienda tiene el Plan Tienda pagado hasta ${plan.endsAt?.slice(0, 10)}. Puede pasar al Plan Negocio cuando quiera.`
     : plan.plan === 'tienda' ? 'La tienda tiene el Plan Tienda activo. Puede pasar al Plan Negocio cuando quiera.'
     : plan.plan === 'puesto' ? 'La tienda es un Puesto gratis: hasta 15 cosas publicadas a la vez, 30 respuestas de chat y 10 fotos con IA al mes. Puede pasar al Plan Tienda (sin límite de cosas) o al Plan Negocio cuando quiera.'
+    : booth ? `This is a free Booth in the United States: unlimited items, ${a.chatAnswersPerMonth} chat answers and ${a.photosPerMonth} AI photos a month, no listing fee, no monthly fee and no cut of the sale. There is no paid plan to buy.`
     : plan.plan === 'unpaid' ? 'La tienda no tiene un plan activo y necesita uno: el Plan Tienda o el Plan Negocio, que agrega dominio propio, Mercado Libre, mucho más chat y la revisión del mes.'
     : 'La tienda está en el Plan Gratis. Puede contratar el Plan Tienda o el Plan Negocio, que agrega dominio propio, Mercado Libre, mucho más chat y la revisión del mes.'
   return {

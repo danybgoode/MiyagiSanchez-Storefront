@@ -92,16 +92,16 @@ test('Plan Tienda and "no plan" are named truthfully to an agent (plan-tienda S1
   for (const v of [tienda, unpaid]) expect(JSON.stringify(v)).not.toContain('undefined')
 })
 
-test('the get_plan description names the five plans and every reason the tool can return — and nothing it cannot (plan-tienda S1.1 review)', () => {
+test('the get_plan description names every plan and every reason the tool can return — and nothing it cannot (plan-tienda S1.1 review)', () => {
   const src = readFileSync('app/api/ucp/mcp/route.ts', 'utf8')
   const at = src.indexOf("name: 'get_plan'")
   const description = src.slice(at, src.indexOf('inputSchema', at))
   // Each PlanName and PlanReason is listed here by hand ON PURPOSE, typed against the unions: adding a plan or a
   // reason in lib/plan.ts is a type error on these two lines until the description is looked at again.
-  const plans: Record<PlanState['plan'], true> = { negocio: true, trial: true, tienda: true, gratis: true, puesto: true, unpaid: true }
+  const plans: Record<PlanState['plan'], true> = { negocio: true, trial: true, tienda: true, gratis: true, puesto: true, booth: true, unpaid: true }
   const reasons: Record<PlanState['reason'], true> = {
     comp: true, one_time: true, subscription: true, trial: true, tienda_one_time: true, tienda_subscription: true,
-    trial_ended: true, legacy: true, puesto: true, unpaid: true, unavailable: true,
+    trial_ended: true, legacy: true, puesto: true, booth: true, unpaid: true, unavailable: true,
   }
   for (const plan of Object.keys(plans)) expect(description).toContain('`' + plan + '`')
   const listed = description.slice(description.indexOf('`reason` says why:'), description.indexOf('Requires'))

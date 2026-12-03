@@ -26,8 +26,12 @@ export function coerceNegocioCadence(raw: unknown): NegocioCadence | null {
 
 export type NegocioCheckoutDecision = { ok: true } | { ok: false; status: number; error: string }
 
+/** Both paid plans are Mexican, in pesos with IVA. A US Booth is free and has nothing to buy (us-board S2.2). */
+const BOOTH_HAS_NO_PLANS: NegocioCheckoutDecision = { ok: false, status: 409, error: 'Your booth is free. There is no paid plan in the United States.' }
+
 export function decideNegocioCheckout(input: { cadence: NegocioCadence; plan: PlanState }): NegocioCheckoutDecision {
   const { cadence, plan } = input
+  if (plan.reason === 'booth') return BOOTH_HAS_NO_PLANS
   if (plan.reason === 'unavailable') {
     return { ok: false, status: 503, error: 'No pudimos confirmar tu suscripción. Intenta de nuevo en unos minutos.' }
   }
@@ -79,6 +83,7 @@ export function decideTiendaCheckout(input: {
   tiendaSubscription: SubscriptionFact
 }): NegocioCheckoutDecision {
   const { cadence, plan } = input
+  if (plan.reason === 'booth') return BOOTH_HAS_NO_PLANS
   if (plan.reason === 'unavailable' || input.negocioSubscription === 'unavailable' || input.tiendaSubscription === 'unavailable') {
     return { ok: false, status: 503, error: 'No pudimos confirmar tu suscripción. Intenta de nuevo en unos minutos.' }
   }
