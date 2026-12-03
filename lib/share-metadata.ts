@@ -14,6 +14,8 @@ import type { Metadata } from 'next'
 export const SHARE_SITE_NAME = 'Miyagi Sánchez'
 
 /** The Puesto campaign image (four cartulinas over a market): the fallback when a page has no photo of its own. */
+/** The US marketplace card (app/og/us/route.tsx): an English fallback, never Mexico's Spanish Puesto card. */
+export const US_SHARE_IMAGE = { url: 'https://miyagisanchez.com/og/us', width: 1200, height: 630, alt: 'Miyagi Sánchez — Independent shops in the United States' }
 export const PUESTO_SHARE_IMAGE = { url: 'https://miyagisanchez.com/og/puesto.jpg', width: 1200, height: 630, alt: 'Cartulinas de Miyagi Sánchez: vende, renta y toma pedidos desde un solo lugar' }
 
 export type ShareImage = { url: string; width?: number; height?: number; alt?: string }
@@ -27,10 +29,13 @@ export type ShareInput = {
   images?: ReadonlyArray<ShareImage | null | undefined>
   fallback?: ShareImage
   type?: 'website' | 'article'
+  /** The page's language for og:locale. Absent ⇒ es_MX (the default market). */
+  locale?: 'es_MX' | 'en_US'
 }
 
-/** Descriptions in a share card are cut by the app anyway; 200 characters keeps a whole sentence without a wall. */
-export function shareDescription(text: string | null | undefined, max = 200): string | undefined {
+/** Descriptions in a share card are cut by the app anyway; keep a whole sentence without a wall. */
+// 160, not 200 (us-board S1.4): a search result cuts near 160, and the meta description reuses this.
+export function shareDescription(text: string | null | undefined, max = 160): string | undefined {
   const flat = (text ?? '').replace(/\s+/g, ' ').trim()
   if (!flat) return undefined
   if (flat.length <= max) return flat
@@ -52,7 +57,7 @@ export function shareMetadata(input: ShareInput): Pick<Metadata, 'openGraph' | '
   return {
     openGraph: {
       type: input.type ?? 'website',
-      locale: 'es_MX',
+      locale: input.locale ?? 'es_MX',
       siteName: SHARE_SITE_NAME,
       url: input.url,
       title: input.title,
@@ -69,8 +74,9 @@ export function shareMetadata(input: ShareInput): Pick<Metadata, 'openGraph' | '
 }
 
 /** A shop with no tagline or description still gets a sentence a search result can show. */
-export function shopDescription(name: string, tagline?: string | null, description?: string | null): string {
-  return shareDescription(tagline) ?? shareDescription(description) ?? `Compra en ${name}, en Miyagi Sánchez: paga con tarjeta, transferencia o efectivo.`
+export function shopDescription(name: string, tagline?: string | null, description?: string | null, language: 'es' | 'en' = 'es'): string {
+  const fallback = language === 'en' ? `Shop ${name} on Miyagi Sánchez, straight from the maker.` : `Compra en ${name}, en Miyagi Sánchez: paga con tarjeta, transferencia o efectivo.`
+  return shareDescription(tagline) ?? shareDescription(description) ?? fallback
 }
 
 export type ListingJsonLdInput = {
@@ -128,4 +134,21 @@ export function listingJsonLd(input: ListingJsonLdInput): Record<string, unknown
 /** `JSON.stringify` for a `<script type="application/ld+json">`: escapes `<` so a title can never close the tag. */
 export function jsonLdScript(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c')
+}
+
+/**
+ * schema.org `Store` for a shop page (us-board S1.4: shop pages carried no structured data at all). Name, URL, the
+ * description and the best image; nothing invented (no address, no rating) the shop has not given us.
+ */
+export function shopJsonLd(input: { name: string; url: string; description?: string | null; images?: ReadonlyArray<string | null | undefined> }): Record<string, unknown> {
+  const image = (input.images ?? []).find(isShareableImageUrl)
+  const description = shareDescription(input.description, 500)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Store',
+    name: input.name,
+    url: input.url,
+    ...(description ? { description } : {}),
+    ...(image ? { image } : {}),
+  }
 }

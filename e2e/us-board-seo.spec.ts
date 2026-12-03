@@ -31,3 +31,25 @@ test('www forwards to the apex, us. forwards to /us, keeping path and query; POS
   expect(platformAliasRedirect('tamales.miyagisanchez.com', 'GET', '/', '')).toBeNull()
   expect(shopSlugFromHost('us.miyagisanchez.com')).toBeNull()
 })
+
+// us-board S1.4 — share cards and structured data.
+import { shareMetadata, shareDescription, shopDescription, shopJsonLd, US_SHARE_IMAGE, PUESTO_SHARE_IMAGE } from '../lib/share-metadata'
+import { aboutLlmsTxt } from '../lib/about-agent'
+
+test('a US page shares in English with the US card; a description never passes 160 characters', () => {
+  const og = shareMetadata({ title: 'Press', url: 'https://miyagisanchez.com/us/s/press', images: [], fallback: US_SHARE_IMAGE, locale: 'en_US' }).openGraph as Record<string, unknown>
+  expect(og.locale).toBe('en_US')
+  expect(JSON.stringify(og.images)).toContain('/og/us')
+  expect(JSON.stringify(og.images)).not.toContain(PUESTO_SHARE_IMAGE.url)
+  expect(shareDescription('word '.repeat(400))!.length).toBeLessThanOrEqual(160)
+  expect(shopDescription('Press', null, null, 'en')).toMatch(/^Shop Press/)
+})
+
+test('a shop page carries a schema.org Store with its best real image only', () => {
+  const ld = shopJsonLd({ name: 'Press', url: 'https://miyagisanchez.com/us/s/press', images: [undefined, 'not-a-url', 'https://r2/logo.png'] })
+  expect(ld).toMatchObject({ '@type': 'Store', name: 'Press', image: 'https://r2/logo.png' })
+})
+
+test('llms.txt names the US marketplace', () => {
+  expect(aboutLlmsTxt('https://miyagisanchez.com')).toContain('https://miyagisanchez.com/us/l')
+})

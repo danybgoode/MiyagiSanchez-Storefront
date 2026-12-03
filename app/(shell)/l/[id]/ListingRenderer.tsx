@@ -12,7 +12,7 @@ import {
 } from '@/lib/listings'
 import ConfiguratorBuyBox from './ConfiguratorBuyBox'
 import { isLikelyListingId } from '@/lib/route-shape'
-import { PUESTO_SHARE_IMAGE, jsonLdScript, listingJsonLd, shareMetadata } from '@/lib/share-metadata'
+import { PUESTO_SHARE_IMAGE, US_SHARE_IMAGE, jsonLdScript, listingJsonLd, shareDescription, shareMetadata } from '@/lib/share-metadata'
 import { listingTypeFrame } from '@/lib/listing-query'
 import { getActiveCustomDomain } from '@/lib/custom-domain'
 import { checkoutHopHref, signInHopHref } from '@/lib/checkout-hop'
@@ -138,18 +138,18 @@ export async function generateListingMetadata({
       : `${marketBasePath}/s/${channelSlug}/l/${listing.id}`
     return {
       title: listing.title,
-      description: listing.description ?? undefined,
+      description: shareDescription(listing.description),
       ...marketCatalogCanonical(canonical),
-      ...listingShare(listing, `https://miyagisanchez.com${canonical}`),
+      ...listingShare(listing, `https://miyagisanchez.com${canonical}`, market),
     }
   }
   if (marketBasePath) {
     const canonical = `${marketBasePath}/l/${listing.id}`
     return {
       title: listing.title,
-      description: listing.description ?? undefined,
+      description: shareDescription(listing.description),
       ...marketCatalogCanonical(canonical),
-      ...listingShare(listing, `https://miyagisanchez.com${canonical}`),
+      ...listingShare(listing, `https://miyagisanchez.com${canonical}`, market),
     }
   }
   // Canonical follows the seller's live custom domain when set, so the product
@@ -160,20 +160,23 @@ export async function generateListingMetadata({
     : `https://miyagisanchez.com/mx/l/${listing.id}`
   return {
     title: listing.title,
-    description: listing.description ?? undefined,
+    description: shareDescription(listing.description),
     alternates: { canonical },
     ...listingShare(listing, canonical),
   }
 }
 
 /** The share card for a listing: its own photos, else the Puesto image — never a bare text card (lib/share-metadata). */
-function listingShare(listing: { title: string; description?: string | null; images?: Array<{ url: string; alt?: string }> | null }, url: string) {
+function listingShare(listing: { title: string; description?: string | null; images?: Array<{ url: string; alt?: string }> | null }, url: string, market?: string) {
+  // us-board S1.4: a US listing shares in English, with the US card when it has no photo.
+  const isUs = market === 'us'
   return shareMetadata({
     title: listing.title,
     description: listing.description,
     url,
     images: (listing.images ?? []).map((i) => ({ url: i.url, alt: i.alt ?? listing.title })),
-    fallback: PUESTO_SHARE_IMAGE,
+    fallback: isUs ? US_SHARE_IMAGE : PUESTO_SHARE_IMAGE,
+    locale: isUs ? 'en_US' : 'es_MX',
   })
 }
 
