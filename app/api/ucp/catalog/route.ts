@@ -26,7 +26,7 @@
  *   fuel         - gasolina | diesel | hibrido | electrico | gas_lp
  */
 
-import { forAssistants } from '@/lib/us-board'
+import { boardPage, forAssistants } from '@/lib/us-board'
 import { NextRequest, NextResponse } from 'next/server'
 import { toUcpListing } from '@/lib/ucp/schema'
 import { isEmbedRequest } from '@/lib/embed-auth'
@@ -98,25 +98,40 @@ export async function GET(req: NextRequest) {
   // UCP and Medusa both accept min/max in the selected currency's major units;
   // the backend converts those amounts to integer cents internally.
 
-  const res = await fetch(`${MEDUSA_BASE}/store/listings?${forwardParams.toString()}`, {
-    headers: { 'x-publishable-api-key': publishableKey.token },
-    next: { revalidate: CACHE.CATALOG } as RequestInit['next'],
-  })
-
-  if (!res.ok) {
-    return NextResponse.json(
-      { error: 'Catalog unavailable', detail: `Medusa: ${res.status}` },
-      { status: 503, headers: CORS }
-    )
+  const readCatalog = async (overrides: Record<string, string> = {}) => {
+    const query = new URLSearchParams(forwardParams)
+    for (const [key, value] of Object.entries(overrides)) query.set(key, value)
+    const res = await fetch(`${MEDUSA_BASE}/store/listings?${query.toString()}`, {
+      headers: { 'x-publishable-api-key': publishableKey.token },
+      next: { revalidate: CACHE.CATALOG } as RequestInit['next'],
+    })
+    if (!res.ok) {
+      return { refused: NextResponse.json({ error: 'Catalog unavailable', detail: `Medusa: ${res.status}` }, { status: 503, headers: CORS }) }
+    }
+    const data = await res.json() as { listings?: Listing[]; total?: number }
+    const unconfirmedMarket = verifyMarketFilter(marketDecision.market, data)
+    if (unconfirmedMarket) return { refused: NextResponse.json(unconfirmedMarket, { headers: CORS }) }
+    return { listings: data.listings ?? [], total: data.total ?? 0 }
   }
 
-  const data = await res.json()
-  const unconfirmedMarket = verifyMarketFilter(marketDecision.market, data)
-  if (unconfirmedMarket) {
-    return NextResponse.json(unconfirmedMarket, { headers: CORS })
+  let catalog: { listings: Listing[]; total: number }
+  if (marketDecision.market.code === 'us') {
+    // us-board decisions 4 and 5, S2.5: on the board, and from a shop that lets AI assistants read it. Filtered whole, then paged.
+    let refused: NextResponse | null = null
+    const page = Math.max(1, parseInt(searchParams.get('page') ?? '1') || 1)
+    const board = await boardPage<Listing>(async (p, size) => {
+      const read = await readCatalog({ page: String(p), limit: String(size) })
+      if (read.refused) { refused = read.refused; throw new Error('us catalog refused') }
+      return read.listings
+    }, (rows) => forAssistants('us', rows).listings, page, limit).catch((error) => { if (refused) return null; throw error })
+    if (!board) return refused!
+    catalog = board
+  } else {
+    const read = await readCatalog()
+    if (read.refused) return read.refused
+    catalog = read
   }
-  // us-board decisions 4 and 5: no unclaimed imports, and only the US shops that let AI assistants read them.
-  const { listings, removed } = forAssistants(marketDecision.market.code, (data.listings ?? []) as Listing[])
+  const { listings } = catalog
   const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
   // Price-grid per item (custom-print-products S4 · 4.2 — exposes configurator
   // options/tiers to agents). `limit` already caps the page, and getPriceGrid
@@ -134,7 +149,7 @@ export async function GET(req: NextRequest) {
     {
       items,
       market_code: marketDecision.market.code,
-      total: Math.max(0, (data.total ?? 0) - removed),
+      total: catalog.total,
       limit,
       cursor: null,
       _meta: {

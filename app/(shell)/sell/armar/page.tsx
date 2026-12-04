@@ -98,6 +98,7 @@ export default async function ArmarPage({ searchParams }: { searchParams: Promis
         correosAvailable={correosAvailable}
         shape={shapeOf(kept.blocks.identity)}
         seedRows={pendingSeedRows(kept.blocks.seedRows, own)}
+        askBoardRule={seller?.market === 'us' && !seller.boardRuleAccepted}
       />
       </P2sLocaleProvider>
     )

@@ -1,4 +1,4 @@
-import { isUsShop } from '@/lib/plan'
+import { getMySeller } from '@/lib/get-my-seller'
 import { assistantsMayRead } from '@/lib/us-board'
 import { redirect, notFound } from 'next/navigation'
 import { currentUser } from '@clerk/nextjs/server'
@@ -60,6 +60,9 @@ export default async function SettingsSectionPage({
   const mpError = sp.mp === 'error' ? (sp.reason ?? 'Error desconocido al conectar Mercado Pago.') : null
   const user = await currentUser()
   if (!user) redirect('/sign-in')
+
+  // The market from the seller, never the mirror row: our own first US shop predates the mirrored market field.
+  const mySeller = section === 'agentes' ? await getMySeller() : null
 
   const { data: shop } = await db
     .from('marketplace_shops')
@@ -204,7 +207,7 @@ export default async function SettingsSectionPage({
           ucp_webhook_secret: (shopData as unknown as { ucp_webhook_secret: string | null }).ucp_webhook_secret ?? null,
           agent_token_set: agentTokenSet,
           // Only a US shop has the choice; Mexico's shops stay readable as they are today.
-          ai_access: isUsShop(shopData.metadata) ? { assistants: assistantsMayRead('us', shopData) } : null,
+          ai_access: mySeller?.market === 'us' ? { assistants: assistantsMayRead('us', shopData) } : null,
         }} />
       default:
         return null

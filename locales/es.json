@@ -408,6 +408,8 @@
     "l.id.page.edf5a7c6": "Recibirás el archivo al completar el pago.",
     "l.id.page.df30f883": "Política de devoluciones",
     "l.id.page.1b48b9a5": "Acepta devoluciones durante",
+    "l.id.page.boardRule": "Todo en el tablero de Estados Unidos debe estar hecho, diseñado o encontrado por una persona.",
+    "l.id.page.reportItem": "Reportar este artículo",
     "l.id.page.93d35159": "Ver anuncio original",
     "l.page.heading": "Todo lo que se vende aquí",
     "l.page.9a0dd489": "resultados",
@@ -3449,6 +3451,11 @@
     }
   },
   "sellerCopy": {
+    "s_21467ce944e08e64": "Todo lo que vendo aquí lo hizo, lo diseñó o lo encontró una persona. Nada de arte hecho con IA ni dropshipping.",
+    "s_717bedea36fcffd9": "Confirmar",
+    "s_9f0c33796b4dcce5": "Tus productos ya se ven en tu Booth. Para que también salgan en el tablero, junto a los de otros creadores, confirma esto:",
+    "s_ca61fc6b467cc1ac": "Falta un paso para salir en el tablero de Estados Unidos",
+    "s_f60e053dad83b00e": "No se pudo guardar. Inténtalo de nuevo.",
     "s_9e145afdcd0ca2f1": "Asistentes de IA",
     "s_b2944de170ce37dd": "Permitir que asistentes de IA lean mi tienda",
     "s_b3cb9efd01c372fb": "Si lo activas, asistentes como Claude o ChatGPT pueden encontrar tus productos y enseñarlos a quien busca. Si está apagado, no los reciben de nosotros.",

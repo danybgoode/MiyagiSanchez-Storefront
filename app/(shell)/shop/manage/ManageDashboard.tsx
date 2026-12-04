@@ -7,6 +7,8 @@ import PrintEditionCard from './PrintEditionCard'
 import CreateWithAiCard from './CreateWithAiCard'
 import SellerPageHeader from '@/components/seller/SellerPageHeader'
 import SetupGuideCard from './SetupGuideCard'
+import { BoardRuleCard } from '@/components/seller/BoardRule'
+import type { MarketCode } from '@/lib/markets'
 import { Banner } from '@/components/feedback/Banner'
 import { PAYMENTS_SETTINGS_PATH, READINESS_COPY, type ReadinessMissing } from '@/lib/listing-readiness'
 
@@ -57,6 +59,8 @@ export default async function ManageDashboard({
   pendingOffersCount = 0,
   pendingOrdersCount = 0,
   setupSteps,
+  askBoardRule = false,
+  market,
   catalogOnly = false,
   catalogReason = 'payment',
   guideDismissed = false,
@@ -67,6 +71,10 @@ export default async function ManageDashboard({
   pendingOffersCount?: number
   pendingOrdersCount?: number
   setupSteps: SetupStep[]
+  /** A US shop that has not confirmed the board rule yet (us-board S2.5). */
+  askBoardRule?: boolean
+  /** The shop's country, for its public address. */
+  market?: MarketCode
   /** Live products and no way to collect (listing-readiness S2.2) — the banner, and a guide that can't be hidden. */
   catalogOnly?: boolean
   /** What is missing for those products: a way to collect, a way to deliver, or SPEI/cash for coordinated sales. */
@@ -100,7 +108,7 @@ export default async function ManageDashboard({
                 dashboard header keeps only the public-shop link + a compact
                 pending-work signal (the Pedidos/Ofertas badges' replacement). */}
             <Link
-              href={shopUrlFor(SITE_ORIGIN, shop.slug)}
+              href={shopUrlFor(SITE_ORIGIN, shop.slug, market)}
               className="text-xs text-[var(--color-accent)] hover:underline no-underline w-fit"
               target="_blank"
             >
@@ -144,6 +152,7 @@ export default async function ManageDashboard({
       )}
 
       {/* ── Setup guide (nothing once dismissed; once all 5 steps are done, asks once whether it helped) ── */}
+      {askBoardRule ? <BoardRuleCard /> : null}
       <SetupGuideCard
         steps={setupSteps}
         // While products are live and nobody can pay, the payments step stays on screen (S2.2).

@@ -1,3 +1,4 @@
+import { nextBoardRule } from '@/lib/us-board'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { revalidateTag } from 'next/cache'
@@ -80,6 +81,8 @@ interface ShopUpdatePayload {
     preset?: string
     /** us-board decision 5: a US shop's choice to let AI assistants read it. Absent = no. */
     ai_access?: { assistants?: boolean }
+    /** us-board S2.5: `{ accepted: true }` from the maker; the date stored is the server's. */
+    board_rule?: { accepted?: boolean }
     checkout?: {
       escrow_mode?: 'off' | 'optional' | 'required'
       payment_methods?: string[]
@@ -317,6 +320,12 @@ export async function PATCH(req: NextRequest) {
     }
 
     settingsOverride = { ...settingsOverride, support: supportSettings }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(settingsOverride, 'board_rule')) {
+    const { board_rule: requested, ...rest } = settingsOverride
+    const boardRule = nextBoardRule(requested, existingMeta)
+    settingsOverride = boardRule ? { ...rest, board_rule: boardRule } : rest
   }
 
   // Merge stripe_enabled into metadata.settings.stripe

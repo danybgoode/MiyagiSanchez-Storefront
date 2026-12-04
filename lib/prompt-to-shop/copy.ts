@@ -369,6 +369,8 @@ export const COBROS_COPY = {
 // ── S5.2 · «Publicar» and the moment after ─────────────────────────────────────────────────────────────────────────
 
 export const PUBLISH_COPY = {
+  /** us-board S2.5 — US shops only, beside «Publicar», once. */
+  boardRule: 'Todo lo que vendo aquí lo hizo, lo diseñó o lo encontró una persona. Nada de arte hecho con IA ni dropshipping.',
   publishing: 'Publicando…',
   done: (live: number) => (live === 1 ? 'Listo: tu producto ya está a la vista.' : `Listo: tus ${live} productos ya están a la vista.`),
   partial: (ok: number, failed: number) => `Publicamos ${ok}. ${failed === 1 ? 'Uno no se pudo' : `${failed} no se pudieron`}: inténtalo otra vez.`,

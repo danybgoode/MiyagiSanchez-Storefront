@@ -1,3 +1,4 @@
+import { contactMailto } from '@/lib/contact'
 import { BuyerCopyText } from '@/app/components/BuyerPresentationContext'
 import ShopChat from '@/components/shop-chat/ShopChat'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -223,7 +224,15 @@ export async function ListingPage({
     channelSlug ? getOwnedShopPriceGrid(channelSlug, id) : getPriceGrid(id, market),
     isEnabled('configurator.enabled'),
   ])
-  if (!listing) notFound()
+  if (!listing) {
+    // The same item in the other country: every link built without one says Mexico (us-board). One extra read, only for a
+    // well-formed id Mexico does not have.
+    if (market === 'mx' && !channelSlug) {
+      const us = await getListing(id, 'us')
+      if (us && !hiddenFromUsBoard('us', us.shop)) permanentRedirect(`/us/l/${us.id}`)
+    }
+    notFound()
+  }
   if (hiddenFromUsBoard(market, listing.shop)) notFound()
   const presentation = resolveMarketPresentation(market, requestContext.language)
   const english = presentation.language === 'en'
@@ -1516,6 +1525,14 @@ export async function ListingPage({
               {listing.source_platform && <span style={{ fontSize: 11, background: 'var(--bg-sunk)', border: '1px solid var(--border)', padding: '1px 6px', borderRadius: 4, textTransform: 'capitalize' }}>{listing.source_platform.replace('_', ' ')}</span>}
             </a>
           </div>
+        )}
+
+        {/* us-board S2.5: the board has one rule, and anyone can say an item breaks it. */}
+        {market === 'us' && (
+          <p style={{ fontSize: 13, color: 'var(--fg-muted)', margin: '0 0 20px' }} data-testid="report-item">
+            <BuyerCopyText copyKey="l.id.page.boardRule" />{' '}
+            <a href={contactMailto(`Report: ${listing.title} (https://miyagisanchez.com/us/l/${listing.id})`)} style={{ color: 'inherit', textDecoration: 'underline' }}><BuyerCopyText copyKey="l.id.page.reportItem" /></a>
+          </p>
         )}
 
         {/* Tags */}

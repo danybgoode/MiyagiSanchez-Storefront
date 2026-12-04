@@ -18,6 +18,8 @@ import { createPublishToMarket } from '@/lib/publication-state'
 import { DEFAULT_MARKET, MARKETS, type MarketCode } from '@/lib/markets'
 import { resolveSellerSignupMarket } from '@/lib/seller-signup-market'
 import { seatsForWrite } from '@/lib/event-seats'
+import { BoardRuleCheckbox } from '@/components/seller/BoardRule'
+import { saveBoardRule } from '@/lib/board-rule-client'
 import { eventoErrors as validateEvento, parseEventoPriceCents } from '@/lib/evento-preset'
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -28,6 +30,7 @@ interface ExistingShop {
   name: string
   location: string | null
   market: MarketCode
+  boardRuleAccepted?: boolean
 }
 
 interface UploadedPhoto {
@@ -652,6 +655,7 @@ function StepListing({
   hasShopStep,
   currency,
   readinessSlot,
+  boardRuleSlot,
 }: {
   photos: UploadedPhoto[]; setPhotos: (fn: React.SetStateAction<UploadedPhoto[]>) => void
   title: string; setTitle: (v: string) => void
@@ -687,6 +691,8 @@ function StepListing({
   currency: string
   /** «Antes de publicar» (listing-readiness S2.1) — rendered right above the publish button. */
   readinessSlot?: React.ReactNode
+  /** The US board rule, above the publish button (us-board S2.5). */
+  boardRuleSlot?: React.ReactNode
 }) {
   const [digitalUploading, setDigitalUploading] = useState(false)
   const digitalInputRef = useRef<HTMLInputElement>(null)
@@ -1239,6 +1245,7 @@ function StepListing({
       )}
 
       {readinessSlot}
+      {boardRuleSlot}
 
       {/* Actions */}
       <div className="flex gap-3 pt-2">
@@ -1283,15 +1290,17 @@ function StepListing({
 
 function StepSuccess({
   result,
+  market,
   onPublishAnother,
 }: {
   result: { shopSlug: string; listingId: string }
+  market: MarketCode
   onPublishAnother: () => void
 }) {
   // This card shares the free marketplace presence, even when a seller reached
   // the wizard through their custom domain. Tenant middleware rejects `/mx/*`,
   // so never combine the canonical platform path with the ambient origin.
-  const publicShopUrl = shopUrlFor(SITE_ORIGIN, result.shopSlug)
+  const publicShopUrl = shopUrlFor(SITE_ORIGIN, result.shopSlug, market)
 
   return (
     <SuccessCard
@@ -1301,7 +1310,7 @@ function StepSuccess({
       liveUrl={publicShopUrl}
       liveLabel="Ver mi tienda pública ↗"
       nextActions={[
-        { label: 'Ver mi anuncio', href: listingUrlFor(SITE_ORIGIN, result.listingId) },
+        { label: 'Ver mi anuncio', href: listingUrlFor(SITE_ORIGIN, result.listingId, market) },
         { label: '+ Publicar otro anuncio', onClick: onPublishAnother },
       ]}
       shareUrl={publicShopUrl}
@@ -1335,6 +1344,10 @@ export default function SellWizard({
   const hasShopStep = existingShop === null
   const listingMarket = existingShop?.market ?? resolveSellerSignupMarket(signupMarket) ?? DEFAULT_MARKET
   const listingCurrency = MARKETS[listingMarket].currency_code.toUpperCase()
+  // The US board's one rule, asked once (us-board S2.5). Set when saved, so «Publicar otro» does not ask again.
+  const [boardRuleSaved, setBoardRuleSaved] = useState(existingShop?.boardRuleAccepted ?? false)
+  const [boardRule, setBoardRule] = useState(false)
+  const askBoardRule = listingMarket === 'us' && !boardRuleSaved
   const initialStep = hasShopStep ? 1 : 2
 
   // Navigation
@@ -1494,11 +1507,12 @@ export default function SellWizard({
     }
     const seatsResult = seatsForWrite({ listingType, attrs, seatsRaw: seats })
     if (!seatsResult.ok) errs.seats = seatsResult.error
+    if (askBoardRule && !boardRule) errs.boardRule = 'Confirma esto para publicar.'
     setListingErrors(errs)
     if (Object.keys(errs).length > 0) {
       // A bad seat count is the only error that is far from the top: bring the field into view.
-      if (errs.seats && Object.keys(errs).length === 1) {
-        requestAnimationFrame(() => document.getElementById('event-seats')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+      if ((errs.seats || errs.boardRule) && Object.keys(errs).length === 1) {
+        requestAnimationFrame(() => document.getElementById(errs.seats ? 'event-seats' : 'board-rule')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }
@@ -1587,6 +1601,10 @@ export default function SellWizard({
         window.scrollTo({ top: 0, behavior: 'smooth' })
         return
       }
+
+      // After the create: a first-time seller's shop exists only now. A failed save leaves the item in their booth, and
+      // the dashboard asks again.
+      if (askBoardRule && await saveBoardRule()) setBoardRuleSaved(true)
 
       setResult({ shopSlug: data.shopSlug, listingId: data.listingId })
       setStep(3)
@@ -1693,6 +1711,12 @@ export default function SellWizard({
             onSubmit={handleSubmit}
             hasShopStep={hasShopStep}
             currency={listingCurrency}
+            boardRuleSlot={askBoardRule ? (
+              <div id="board-rule" className="grid gap-1">
+                <BoardRuleCheckbox checked={boardRule} onChange={setBoardRule} />
+                {listingErrors.boardRule && !boardRule ? <p role="alert" className="text-[var(--danger)] text-xs">{listingErrors.boardRule}</p> : null}
+              </div>
+            ) : null}
             readinessSlot={
               <ReadinessPanel
                 listingType={listingType}
@@ -1711,6 +1735,7 @@ export default function SellWizard({
         {step === 3 && result && (
           <StepSuccess
             result={result}
+            market={listingMarket}
             onPublishAnother={handlePublishAnother}
           />
         )}

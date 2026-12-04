@@ -143,7 +143,16 @@ export async function ShopPage({
     if (current) permanentRedirect(`${marketBasePath}/s/${current}`)
     notFound()
   }
-  if (market && readPublicSellerMarket(shop)?.market_code !== market) notFound()
+  const shopMarket = readPublicSellerMarket(shop)
+  if (market && shopMarket?.market_code !== market) {
+    // A shop's slug is unique across countries, and dozens of links (dashboard, order pages, old emails) name Mexico by
+    // default. Forward to the country the shop is in instead of a 404 (us-board). A private preview stays a 404.
+    if (shopMarket?.marketplace_status === 'active' && !hiddenFromUsBoard(shopMarket.market_code, shop)
+      && !(await isShopPreviewPrivateBySlug(shop.slug, shop.clerk_user_id))) {
+      permanentRedirect(`/${shopMarket.market_code}/s/${shop.slug}`)
+    }
+    notFound()
+  }
   // us-board decision 4: an unclaimed imported US shop is off the board from 9 Dec, its own page included.
   if (hiddenFromUsBoard(market, shop)) notFound()
   const presentationMarket = market ?? readPublicSellerMarket(shop)?.market_code ?? 'mx'

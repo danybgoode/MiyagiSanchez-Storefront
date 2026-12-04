@@ -1230,6 +1230,8 @@ async function handleSearchListings(args: Record<string, unknown>, baseUrl: stri
 
   let data: { listings?: Listing[]; market_code?: unknown }
   try {
+    // The US board hides shops after the backend cuts the page, so ask for the backend's largest page and cut below.
+    if (marketDecision.market.code === 'us') params.set('limit', '100')
     const res = await fetch(`${MEDUSA_BASE}/store/listings?${params.toString()}`, { headers: medusaHeaders })
     if (!res.ok) return { isError: true, content: [{ type: 'text', text: `Search failed: ${res.status}` }] }
     data = await res.json() as { listings?: Listing[]; market_code?: unknown }
@@ -1242,7 +1244,7 @@ async function handleSearchListings(args: Record<string, unknown>, baseUrl: stri
   }
 
   const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
-  const items = await Promise.all(forAssistants(marketDecision.market.code, data.listings ?? []).listings.map(async (l: Listing) =>
+  const items = await Promise.all(forAssistants(marketDecision.market.code, data.listings ?? []).listings.slice(0, limit).map(async (l: Listing) =>
     toUcpListing(
       l,
       baseUrl,
@@ -2067,7 +2069,8 @@ async function handleGetShop(args: Record<string, unknown>, baseUrl: string) {
       return { content: [{ type: 'text', text: JSON.stringify(unconfirmedMarket, null, 2) }] }
     }
     const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
-    listings = await Promise.all(forAssistants(marketDecision.market.code, data.listings ?? []).listings.map(async l =>
+    // The shop itself was admitted above, and this is its own catalog, not the shared board.
+    listings = await Promise.all((data.listings ?? []).map(async l =>
       toUcpListing(
         l,
         baseUrl,
