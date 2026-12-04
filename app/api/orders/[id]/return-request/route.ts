@@ -12,6 +12,7 @@ import { tg, escapeHtml } from '@/lib/telegram'
 import { db } from '@/lib/supabase'
 import { dispatchToSeller, dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY    = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -91,7 +92,8 @@ export async function POST(
     try {
       const orderRes = await medusaFetch(`/store/buyer/me/orders/${id}`, clerkJwt)
       if (orderRes.ok) {
-        const orderData = await orderRes.json() as { order?: { marketplace_shops?: { id?: string; name?: string; clerk_user_id?: string }; marketplace_listings?: { title?: string } } }
+        const orderData = await orderRes.json() as { order?: { marketplace_shops?: { id?: string; name?: string; clerk_user_id?: string }; marketplace_listings?: { title?: string }; currency?: string | null } }
+        setEmailMarketFromCurrency(orderData.order?.currency)
         const shop    = orderData.order?.marketplace_shops
         const listing = orderData.order?.marketplace_listings
         const listingTitle = listing?.title ?? 'Producto'
@@ -161,6 +163,7 @@ export async function POST(
     .maybeSingle()
 
   if (!order) return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 })
+  setEmailMarketFromCurrency(order.currency)
 
   const shop    = order.marketplace_shops as unknown as { id: string; name: string; clerk_user_id: string | null }
   const listing = order.marketplace_listings as unknown as { id: string; title: string }

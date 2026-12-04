@@ -1,3 +1,4 @@
+import { getMySeller } from '@/lib/get-my-seller'
 import { redirect } from 'next/navigation'
 import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
@@ -23,6 +24,8 @@ export default async function CobrosWizardPage({
   const sp = await searchParams
   const user = await currentUser()
   if (!user) redirect('/sign-in')
+  // The wizard is Mercado Pago and SPEI. Anywhere else the one online rail is Stripe, on the settings page.
+  if (((await getMySeller())?.market ?? 'mx') !== 'mx') redirect('/shop/manage/settings/pagos')
 
   const { data: shop } = await db
     .from('marketplace_shops')

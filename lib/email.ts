@@ -4,6 +4,8 @@
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { emailDate, emailLanguage } from '@/lib/email-market'
+import { englishBody, englishLine } from '@/lib/email-english'
 import { logNotification } from '@/lib/notifications/log'
 import { Resend } from 'resend'
 import { CONTACT_EMAIL } from '@/lib/contact'
@@ -363,6 +365,13 @@ export async function sendWithResult(
   // Marking happens HERE, at the single transport, so no sender can forget it and a
   // new sender inherits it for free.
   const sample = sampleContext.getStore()
+  // us-board S3.2: an email about a US shop goes in English. A sender that already chose English is left alone.
+  const english = language === 'en' || emailLanguage() === 'en'
+  if (english && language === 'es') {
+    subject = englishLine(subject)
+    body = englishBody(body)
+    language = 'en'
+  }
   const finalSubject = sample ? `${SAMPLE_SUBJECT_PREFIX}${subject}` : subject
   const finalBody = sample ? `${sampleBanner(sample.key)}${body}` : body
 
@@ -1052,7 +1061,7 @@ export async function sendNewOfferToSeller(ctx: OfferEmailCtx & { sellerEmail: s
     ctx.buyerMessage ? quote(ctx.buyerMessage) : '',
     table([
       ['Comprador', ctx.buyerName],
-      ['Expira',    new Date(ctx.expiresAt).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' })],
+      ['Expira',    emailDate(ctx.expiresAt, { dateStyle: 'medium', timeStyle: 'short' })],
     ]),
     notice('Los compradores que esperan más de 2 horas compran en otro lugar. <strong>Responde rápido.</strong>', 'warn'),
     cta('Ver y responder', ctx.conversationUrl ?? `${SITE}/shop/manage/offers`),
@@ -1068,7 +1077,7 @@ export async function sendOfferAccepted(ctx: OfferEmailCtx & {
 }): Promise<void> {
   const subject = `✓ Tu oferta fue aceptada — ${ctx.listingTitle}`
   const expiryStr = ctx.checkoutExpiresAt
-    ? new Date(ctx.checkoutExpiresAt).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' })
+    ? emailDate(ctx.checkoutExpiresAt, { dateStyle: 'medium', timeStyle: 'short' })
     : null
 
   const body = [
@@ -1116,7 +1125,7 @@ export async function sendOfferCountered(ctx: OfferEmailCtx & {
   counterExpiresAt: string
 }): Promise<void> {
   const subject = `El vendedor contraoferta — ${ctx.listingTitle}`
-  const expiryStr = new Date(ctx.counterExpiresAt).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' })
+  const expiryStr = emailDate(ctx.counterExpiresAt, { dateStyle: 'medium', timeStyle: 'short' })
   const body = [
     h1('El vendedor hace una contraoferta'),
     table([['Anuncio', `<a href="${ctx.listingUrl}" style="color:#1d6f42;text-decoration:none">${esc(ctx.listingTitle)}</a>`]]),
@@ -1199,7 +1208,7 @@ export async function sendSellerOfferReminder(ctx: {
   buyerName: string
   expiresAt: string
 }, scheduledAt?: Date): Promise<string | null> {
-  const expiryStr = new Date(ctx.expiresAt).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' })
+  const expiryStr = emailDate(ctx.expiresAt, { dateStyle: 'medium', timeStyle: 'short' })
   const subject = `Tienes una oferta sin responder — ${ctx.listingTitle}`
   const body = [
     h1('Una oferta espera tu respuesta'),
@@ -1243,7 +1252,7 @@ export async function sendBuyerCounterExpiryWarning(ctx: {
   conversationUrl?: string | null
 }, scheduledAt?: Date): Promise<string | null> {
   const subject = `La contraoferta expira en 4 horas — ${ctx.listingTitle}`
-  const expiryStr = new Date(ctx.expiresAt).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' })
+  const expiryStr = emailDate(ctx.expiresAt, { dateStyle: 'medium', timeStyle: 'short' })
   const body = [
     h1('La contraoferta del vendedor expira pronto'),
     table([
@@ -1266,7 +1275,7 @@ export async function sendBuyerPaymentExpiryWarning(ctx: {
   expiresAt: string
 }, scheduledAt?: Date): Promise<string | null> {
   const subject = `Tu enlace de pago expira en 4 horas — ${ctx.listingTitle}`
-  const expiryStr = new Date(ctx.expiresAt).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' })
+  const expiryStr = emailDate(ctx.expiresAt, { dateStyle: 'medium', timeStyle: 'short' })
   const body = [
     h1('Completa tu pago antes de que expire'),
     table([
@@ -1329,7 +1338,7 @@ export async function sendOrderConfirmedToBuyer(ctx: {
   const subject = ctx.isDigital ? `Tu descarga está lista — ${ctx.listingTitle}` : `Compra confirmada — ${ctx.listingTitle}`
   const greeting = ctx.buyerName ? `¡Gracias, ${ctx.buyerName}!` : '¡Gracias por tu compra!'
   const expiryStr = ctx.digitalExpiresAt
-    ? new Date(ctx.digitalExpiresAt).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' })
+    ? emailDate(ctx.digitalExpiresAt, { dateStyle: 'medium', timeStyle: 'short' })
     : null
 
   const body = [
@@ -1523,7 +1532,7 @@ export async function sendOrderShipped(ctx: {
   const subject = `🚚 Tu pedido está en camino — ${ctx.listingTitle}`
   const greeting = ctx.buyerName ? `¡${ctx.buyerName}, tu pedido ya viene!` : '¡Tu pedido está en camino!'
   const deliveryStr = ctx.estimatedDelivery
-    ? new Date(ctx.estimatedDelivery).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' })
+    ? emailDate(ctx.estimatedDelivery, { day: 'numeric', month: 'long' })
     : null
 
   const body = [

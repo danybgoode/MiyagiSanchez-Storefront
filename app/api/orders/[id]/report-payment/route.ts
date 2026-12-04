@@ -17,6 +17,7 @@ import { tgNotify, escapeHtml } from '@/lib/telegram'
 import { dispatchToSeller } from '@/lib/notifications/dispatch'
 import { sendBuyerReportedPaymentToSeller } from '@/lib/email'
 import { db } from '@/lib/supabase'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,7 +35,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://miyagisanchez.com'
 async function resolveSellerForOrder(
   id: string,
   clerkJwt: string | null,
-): Promise<{ clerkUserId: string; listingTitle: string } | null> {
+): Promise<{ clerkUserId: string; listingTitle: string; currency: string | null } | null> {
   // Medusa-backed order — the embedded marketplace_* shape (same as return-request).
   if (id.startsWith('order_')) {
     if (!clerkJwt) return null
@@ -47,10 +48,11 @@ async function resolveSellerForOrder(
           order?: {
             marketplace_shops?: { clerk_user_id?: string }
             marketplace_listings?: { title?: string }
+            currency?: string | null
           }
         }
         const cid = data.order?.marketplace_shops?.clerk_user_id
-        if (cid) return { clerkUserId: cid, listingTitle: data.order?.marketplace_listings?.title ?? 'tu pedido' }
+        if (cid) return { clerkUserId: cid, listingTitle: data.order?.marketplace_listings?.title ?? 'tu pedido', currency: data.order?.currency ?? null }
       }
     } catch {
       /* fall through → null */
@@ -62,12 +64,12 @@ async function resolveSellerForOrder(
   try {
     const { data: order } = await db
       .from('marketplace_orders')
-      .select('marketplace_shops!inner(clerk_user_id), marketplace_listings!inner(title)')
+      .select('currency, marketplace_shops!inner(clerk_user_id), marketplace_listings!inner(title)')
       .eq('id', id)
       .maybeSingle()
     const shop = order?.marketplace_shops as unknown as { clerk_user_id: string | null } | undefined
     const listing = order?.marketplace_listings as unknown as { title: string } | undefined
-    if (shop?.clerk_user_id) return { clerkUserId: shop.clerk_user_id, listingTitle: listing?.title ?? 'tu pedido' }
+    if (shop?.clerk_user_id) return { clerkUserId: shop.clerk_user_id, listingTitle: listing?.title ?? 'tu pedido', currency: (order as { currency?: string | null } | null)?.currency ?? null }
   } catch {
     /* ignore — best-effort */
   }
@@ -114,6 +116,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   // Default-on for email/push → today's behaviour is preserved; Telegram is opt-in.
   const seller = await resolveSellerForOrder(id, clerkJwt)
   if (seller) {
+    setEmailMarketFromCurrency(seller.currency)
     const orderUrl = `${SITE_URL}/shop/manage/orders/${id}`
     void dispatchToSeller(seller.clerkUserId, {
       group: 'payments',

@@ -21,6 +21,7 @@ import { tg } from '@/lib/telegram'
 import { canSellerShip, SHIP_BLOCKED_REASON } from '@/lib/manual-payment-state'
 import { isEnabled } from '@/lib/flags'
 import { resolveBuyerClerkId } from '@/lib/order-buyer'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -67,12 +68,13 @@ export async function POST(
         },
       })
       if (orderRes.ok) {
-        const { order } = await orderRes.json() as { order: { buyer_email?: string; buyer_name?: string; buyer_clerk_user_id?: string | null; payment_method?: string | null; payment_received?: boolean; marketplace_listings?: { title?: string }; marketplace_shops?: { name?: string } } }
+        const { order } = await orderRes.json() as { order: { buyer_email?: string; buyer_name?: string; buyer_clerk_user_id?: string | null; payment_method?: string | null; payment_received?: boolean; marketplace_listings?: { title?: string }; marketplace_shops?: { name?: string }; currency?: string | null } }
         // Courtesy fail-fast (S2.2): block shipping an unpaid manual order before the
         // PATCH round-trip. The backend PATCH gate is the authoritative enforcement.
         if (!canSellerShip(order)) {
           return NextResponse.json({ error: SHIP_BLOCKED_REASON }, { status: 422 })
         }
+        setEmailMarketFromCurrency(order.currency)
         buyerEmail = order.buyer_email ?? null
         buyerName = order.buyer_name ?? null
         buyerClerkId = resolveBuyerClerkId(order.buyer_clerk_user_id ?? null, buyerMoneypathEnabled)
@@ -131,11 +133,12 @@ export async function POST(
   // ── Legacy Supabase order ─────────────────────────────────────────────────
   const { data: order } = await db
     .from('marketplace_orders')
-    .select('id, status, buyer_email, buyer_name, buyer_clerk_user_id, shop_id, listing_id, metadata')
+    .select('id, status, buyer_email, buyer_name, buyer_clerk_user_id, shop_id, listing_id, metadata, currency')
     .eq('id', id)
     .maybeSingle()
 
   if (!order) return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 })
+  setEmailMarketFromCurrency(order.currency)
 
   if (!['paid', 'processing'].includes(order.status)) {
     return NextResponse.json({ error: `No se puede enviar un pedido en estado "${order.status}".` }, { status: 422 })

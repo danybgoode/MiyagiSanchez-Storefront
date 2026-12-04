@@ -181,7 +181,8 @@ export default async function ManageDashboard({
       </div>
 
       {/* ── Print edition power-up ──────────────────────────────────────────── */}
-      <PrintEditionCard />
+      {/* The printed edition is delivered in Mexico and priced in pesos. */}
+      {market !== 'us' ? <PrintEditionCard /> : null}
 
       {/* ── Mis anuncios — compact summary card ──────────────────────────────── */}
       <Link

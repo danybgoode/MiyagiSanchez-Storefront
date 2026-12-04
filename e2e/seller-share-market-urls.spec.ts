@@ -50,7 +50,7 @@ test.describe('seller public-shop share URLs', () => {
     expect(source).toContain("from '@/lib/market-url'")
     expect(source).toContain("from '@/lib/market-seo'")
     expect(source).toContain(
-      "publicUrl={marketplaceUrl(SITE_ORIGIN, `/s/${shop.slug}/convocatoria`)}",
+      "publicUrl={marketplaceUrl(SITE_ORIGIN, `/s/${shop.slug}/convocatoria`, (await getMySeller())?.market)}",
     )
     expect(source).not.toContain('publicUrl={`/mx/s/')
   })

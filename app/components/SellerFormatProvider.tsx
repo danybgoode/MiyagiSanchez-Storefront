@@ -45,14 +45,14 @@ export default function SellerFormatProvider({
 /**
  * The formatter for the current render.
  *
- * Memoized on the three context fields rather than on the object identity, so a
+ * Memoized on the context fields rather than on the object identity, so a
  * layout that rebuilds the context object each request does not rebuild every
  * `Intl` formatter in the tree beneath it.
  */
 export function useSellerFormat(): SellerFormat {
-  const { locale, currency, timeZone } = useContext(SellerFormatCtx)
+  const { locale, currency, timeZone, market } = useContext(SellerFormatCtx)
   return useMemo(
-    () => createSellerFormat({ locale, currency, timeZone }),
-    [locale, currency, timeZone],
+    () => createSellerFormat({ locale, currency, timeZone, market }),
+    [locale, currency, timeZone, market],
   )
 }

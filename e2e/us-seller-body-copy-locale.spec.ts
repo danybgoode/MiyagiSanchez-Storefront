@@ -39,9 +39,13 @@ test('seller body copy is a complete market-derived transform and MX remains the
   expect(Object.keys(en.sellerCopy).sort()).toEqual(expectedKeys)
   for (const { key, source: original } of population.entries) {
     expect(es.sellerCopy[key]).toBe(original)
-    expect(new Set(en.sellerCopy[key].match(/\{\d+\}/g) ?? [])).toEqual(
-      new Set(original.match(/\{\d+\}/g) ?? []),
-    )
+    // Every VALUE must survive. A placeholder glued to a word is a Spanish ending («publicado{2}», «no se pudo{1}»), and
+    // English often has none there, so it may be dropped; it may never be invented.
+    const all = new Set(original.match(/\{\d+\}/g) ?? [])
+    const values = new Set([...original.matchAll(/(?<!\p{L})\{\d+\}/gu)].map(([token]) => token))
+    const used = new Set(en.sellerCopy[key].match(/\{\d+\}/g) ?? [])
+    expect([...values].filter((token) => !used.has(token)), original).toEqual([])
+    expect([...used].filter((token) => !all.has(token)), original).toEqual([])
   }
 
   for (const brand of ['Miyagi Sánchez', 'Mercado Libre', 'Mercado Pago', 'MercadoPago', 'Stripe', 'WhatsApp']) {

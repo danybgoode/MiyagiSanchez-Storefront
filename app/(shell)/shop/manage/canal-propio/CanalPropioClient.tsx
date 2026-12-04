@@ -290,7 +290,7 @@ export default function CanalPropioClient({ initial }: { initial: CanalPropioIni
   }
 
   // ── Slug editor ────────────────────────────────────────────────────────────
-  const shopUrl = shopUrlFor(SITE_ORIGIN, shopSlug)
+  const shopUrl = shopUrlFor(SITE_ORIGIN, shopSlug, fmt.market)
   const shopUrlLabel = shopUrl.replace(/^https?:\/\//, '')
   const subdomainUrl = `${shopSlug}.miyagisanchez.com`
   const shortUrl = `mschz.org/${shopSlug}`
@@ -786,7 +786,7 @@ export default function CanalPropioClient({ initial }: { initial: CanalPropioIni
                         </p>
                         {shopSlug && (
                           <a
-                            href={shopUrlFor(SITE_ORIGIN, shopSlug)}
+                            href={shopUrlFor(SITE_ORIGIN, shopSlug, fmt.market)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-foreground)] no-underline hover:underline"

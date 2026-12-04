@@ -1,5 +1,6 @@
 'use client'
 
+import { useSellerFormat } from '@/app/components/SellerFormatProvider'
 import { useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Toast, useToast } from '@/components/feedback/Toast'
@@ -40,13 +41,14 @@ export default function ShareToolsSection({
   /** The Meta feed URL and how many products it leaves out; null for an unclaimed or non-Mexico shop (D18). */
   metaFeed: { url: string; excludedCount: number } | null
 }) {
+  const { market } = useSellerFormat()
   const { toast, showToast, dismissToast } = useToast()
   const [copied, setCopied] = useState(false)
 
   // "Comparte" promotes the seller's free Miyagi marketplace presence. Use the
   // platform origin deliberately: this component can render behind a tenant
   // domain, where an ambient-origin `/mx/s/*` URL is denied by middleware.
-  const shareUrl = shopUrlFor(SITE_ORIGIN, shopSlug)
+  const shareUrl = shopUrlFor(SITE_ORIGIN, shopSlug, market)
   const shareTitle = `${shopName} en Miyagi Sánchez`
 
   function tapShare(channel: string) {

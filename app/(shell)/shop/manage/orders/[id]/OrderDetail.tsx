@@ -1007,7 +1007,7 @@ export default function OrderDetail({ order }: OrderDetailProps) {
           </div>
           <div className="flex-1">
             {listing ? (
-              <Link href={listingUrlFor(SITE_ORIGIN, listing.id)}
+              <Link href={listingUrlFor(SITE_ORIGIN, listing.id, fmt.market)}
                 className="font-semibold text-sm hover:text-[var(--color-accent)] no-underline">
                 {listing.title}
               </Link>
@@ -1466,7 +1466,7 @@ export default function OrderDetail({ order }: OrderDetailProps) {
               </div>
 
               <div className="mb-3">
-                <label className="text-xs text-[var(--color-muted)] block mb-1">Reembolso parcial — monto (MXN)</label>
+                <label className="text-xs text-[var(--color-muted)] block mb-1">{`Reembolso parcial — monto (${order.currency.toUpperCase()})`}</label>
                 <input
                   type="number"
                   min="1"
@@ -1594,7 +1594,7 @@ export default function OrderDetail({ order }: OrderDetailProps) {
 
               <div className="mb-3">
                 <label className="text-xs text-[var(--color-muted)] block mb-1">
-                  Monto a reembolsar (MXN) <span className="font-normal">— déjalo vacío para reembolso total</span>
+                  {`Monto a reembolsar (${order.currency.toUpperCase()})`} <span className="font-normal">— déjalo vacío para reembolso total</span>
                 </label>
                 <input
                   type="number"

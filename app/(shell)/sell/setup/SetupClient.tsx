@@ -1,5 +1,6 @@
 'use client'
 
+import { useSellerFormat } from '@/app/components/SellerFormatProvider'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
@@ -81,6 +82,7 @@ type ValidatedSetup = ReturnType<typeof validateSetup>
 type SetupProfile = NonNullable<MiyagiSetupFile['profile']>
 
 function FirstRunApply() {
+  const { market } = useSellerFormat()
   const inputRef = useRef<HTMLInputElement>(null)
   const [pasteText, setPasteText] = useState('')
   const [fileName, setFileName] = useState<string | null>(null)
@@ -345,7 +347,7 @@ function FirstRunApply() {
                 <div className="min-w-0">
                   <p className="font-semibold truncate">{shopNamePreview || '(se generará automáticamente)'}</p>
                   <p className="text-xs text-[var(--color-muted)] truncate">
-                    {slugPreview ? shopUrlFor(SITE_ORIGIN, slugPreview) : 'tu enlace se genera al crear la tienda'}
+                    {slugPreview ? shopUrlFor(SITE_ORIGIN, slugPreview, market) : 'tu enlace se genera al crear la tienda'}
                   </p>
                   {(displayProfile.city || displayProfile.state) && (
                     <p className="text-xs text-[var(--color-muted)]">
@@ -526,9 +528,10 @@ function FirstRunApply() {
 
 // ── The post-apply summary — shared <SuccessCard> (F12 convergence, Story 2.2) ──
 function SetupReport({ report }: { report: SetupApplyReport }) {
+  const { market } = useSellerFormat()
   const { shop, shopSlug, config, catalog } = report
   const shopOk = shop !== 'failed'
-  const publicShopUrl = shopSlug ? shopUrlFor(SITE_ORIGIN, shopSlug) : ''
+  const publicShopUrl = shopSlug ? shopUrlFor(SITE_ORIGIN, shopSlug, market) : ''
   const failedRows = catalog.rows.filter((r) => r.status === 'failed')
   const configIssueBlocks = config.filter((b) => b.issues.length > 0)
 
@@ -612,8 +615,9 @@ function SetupReport({ report }: { report: SetupApplyReport }) {
 
 // ── Post-setup loop-close: clerk prompt + connect-agent + what's next ─────────────
 function LoopClose({ shopSlug }: { shopSlug: string | null }) {
+  const { market } = useSellerFormat()
   const clerkPrompt = buildClerkPrompt()
-  const publicShopUrl = shopSlug ? shopUrlFor(SITE_ORIGIN, shopSlug) : null
+  const publicShopUrl = shopSlug ? shopUrlFor(SITE_ORIGIN, shopSlug, market) : null
   return (
     <div className="mt-10 pt-6 border-t border-[var(--color-border)] space-y-6">
       <div className="text-center">

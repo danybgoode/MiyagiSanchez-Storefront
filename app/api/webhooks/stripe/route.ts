@@ -57,6 +57,7 @@ import { MIGRATION_CHECKOUT_KIND } from '@/lib/migration-checkout'
 import { PROMOTER_PACKAGE_CHECKOUT_KIND, handlePromoterPackageComplete } from '@/lib/promoter-package-server'
 import { paidPlanOfKind } from '@/lib/plan-kind'
 import { webhookAnswerStatus, type PlanWebhookOutcome } from '@/lib/plan-subscription-sync'
+import { emailMoney, setEmailMarketFromCurrency } from '@/lib/email-market'
 import {
   handlePlanInvoiceFailed,
   handlePlanInvoicePaid,
@@ -353,11 +354,13 @@ async function handleCheckoutComplete(session: Stripe.Checkout.Session) {
   if (!listing) return
 
   // ── Telegram admin alert ──────────────────────────────────────────────────
-  const amountFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(amountTotal / 100)
+  const amountFmt = emailMoney(amountTotal, currency)
   tg.salePaid(amountFmt, listing.title, buyerEmail ?? 'comprador', 'stripe')
 
   const shop = listing.marketplace_shops as unknown as { name: string; clerk_user_id: string | null }
   const listingCurrency = listing.currency ?? currency
+  // us-board S3.2: the buyer's and seller's emails for this sale are in its country's language and money.
+  setEmailMarketFromCurrency(listingCurrency)
   const amountFormatted = formatOfferAmount(amountTotal, listingCurrency)
   const listingUrl = `https://miyagisanchez.com/mx/l/${listing_id}`
   const isDigital = listing_type === 'digital'
@@ -472,7 +475,7 @@ async function handleMedusaCheckoutComplete(session: Stripe.Checkout.Session) {
     cartId: cart_id, medusaOrderId, amountCents: amountTotal, currency, buyerEmail, buyerName,
   })
   if (isPrintAd) {
-    const amountFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(amountTotal / 100)
+    const amountFmt = emailMoney(amountTotal, currency)
     tg.salePaid(amountFmt, 'Anuncio impreso', buyerEmail ?? 'anunciante', 'stripe')
     return
   }
@@ -531,8 +534,9 @@ async function handleMedusaCheckoutComplete(session: Stripe.Checkout.Session) {
   // 3. Mark winning offer paid, decline competing offers, and close the mirror listing.
   await markListingPurchased({ listingId: product_id, offerId: offer_id })
 
+  setEmailMarketFromCurrency(currency)
   // 4. Telegram admin alert
-  const amountFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency: currency }).format(amountTotal / 100)
+  const amountFmt = emailMoney(amountTotal, currency)
   tg.salePaid(amountFmt, product_id ?? 'Producto', telegramBuyerLabel(session.metadata, buyerEmail), 'stripe')
 
   // 5. Fetch Medusa listing for email context (best-effort)

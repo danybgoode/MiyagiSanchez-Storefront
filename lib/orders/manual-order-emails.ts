@@ -38,6 +38,7 @@ import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { listingUrlFor } from '@/lib/market-url'
 import type { RentalBookingLike } from '@/lib/rental-booking'
 import { formatOrderCurrency } from '@/lib/market-presentation'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? process.env.MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -102,6 +103,7 @@ export async function sendManualOrderEmails(
       return { ok: false, reason: 'order_not_found' }
     }
     const { order } = await res.json() as { order: ManualOrder | null }
+    setEmailMarketFromCurrency(order?.currency)
 
     if (order?.payment_method !== 'manual' || !order?.manual_payment) {
       return { ok: false, reason: 'not_manual' }

@@ -204,7 +204,7 @@ test.describe('market route population', () => {
       'utf8',
     )
     expect(convocatoria).toContain(
-      'marketplaceUrl(SITE_ORIGIN, `/s/${shop.slug}/convocatoria`)',
+      'marketplaceUrl(SITE_ORIGIN, `/s/${shop.slug}/convocatoria`, (await getMySeller())?.market)',
     )
     expect(convocatoria).not.toContain('publicUrl={`/mx/s/')
 

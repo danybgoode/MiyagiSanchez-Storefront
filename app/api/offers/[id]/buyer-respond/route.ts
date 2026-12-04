@@ -8,6 +8,7 @@ import { dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { listingUrlFor } from '@/lib/market-url'
 import { offerCanProceed, offerCollectRefusal } from '@/lib/shop-collect'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 interface BuyerRespondBody {
   action: 'accept-counter' | 'withdraw'
@@ -81,6 +82,8 @@ export async function PATCH(
     listing_type: string; images: Array<{ url: string }> | null
     marketplace_shops: { id: string; slug: string | null; metadata: Record<string, unknown> | null; clerk_user_id: string | null }
   }
+  // us-board S3.2: every email this request sends is about this listing's country.
+  setEmailMarketFromCurrency(listing.currency)
 
   // ── Withdraw ──────────────────────────────────────────────────────────────
   if (action === 'withdraw') {

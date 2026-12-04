@@ -11,11 +11,13 @@ import {
   localizeSellerNavEntries,
   activeSellerNavHref,
   filterNavByEnabledFlags,
+  filterNavByMarket,
   filterEntriesByEnabledFlags,
   hasRelayBadge,
   type SellerNavEntry,
 } from '@/lib/seller-nav'
 import type { FlagKey } from '@/lib/flags'
+import type { MarketCode } from '@/lib/markets'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { shopUrlFor } from '@/lib/market-url'
 import { PendingMark } from '@/app/components/LinkPending'
@@ -37,6 +39,8 @@ interface SellerNavProps {
    * nav language only — never a channel, payment or publication decision (D9).
    */
   locale?: SellerLocale
+  /** The shop's country: which tools exist for it, and its public address. Never its language. */
+  market?: MarketCode
 }
 
 // ── Desktop left rail ─────────────────────────────────────────────────────────
@@ -207,16 +211,16 @@ function OverflowEntry({
   )
 }
 
-export default function SellerNav({ enabledFlags = new Set(), badges = {}, configIncomplete = false, shopSlug = null, locale = 'es' }: SellerNavProps) {
+export default function SellerNav({ enabledFlags = new Set(), badges = {}, configIncomplete = false, shopSlug = null, locale = 'es', market = 'mx' }: SellerNavProps) {
   const pathname = usePathname() ?? ''
   const active = activeSellerNavHref(pathname)
   const [moreOpen, setMoreOpen] = useState(false)
   // The locale comes from the server shell (D17) — never from the
   // browser. Localizing is a TRANSFORM over the one nav tree, so the structure, hrefs
   // and flag gating cannot drift between languages.
-  const railGroups = localizeSellerNav(filterNavByEnabledFlags(SELLER_NAV, enabledFlags), locale)
+  const railGroups = localizeSellerNav(filterNavByMarket(filterNavByEnabledFlags(SELLER_NAV, enabledFlags), market), locale)
   const primaryEntries = localizeSellerNavEntries(filterEntriesByEnabledFlags(SELLER_NAV_MOBILE_PRIMARY, enabledFlags), locale)
-  const overflowGroups = localizeSellerNav(filterNavByEnabledFlags(SELLER_NAV_MOBILE_OVERFLOW_GROUPS, enabledFlags), locale)
+  const overflowGroups = localizeSellerNav(filterNavByMarket(filterNavByEnabledFlags(SELLER_NAV_MOBILE_OVERFLOW_GROUPS, enabledFlags), market), locale)
   const relayActive = hasRelayBadge(overflowGroups, badges)
 
   return (
@@ -329,7 +333,7 @@ export default function SellerNav({ enabledFlags = new Set(), badges = {}, confi
             ))}
             {shopSlug && (
               <Link
-                href={shopUrlFor(SITE_ORIGIN, shopSlug)}
+                href={shopUrlFor(SITE_ORIGIN, shopSlug, market)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMoreOpen(false)}

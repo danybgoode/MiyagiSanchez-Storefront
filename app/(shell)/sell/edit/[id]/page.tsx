@@ -1,3 +1,4 @@
+import { getMySeller } from '@/lib/get-my-seller'
 import { rsvpEventSlug } from '@/lib/evento-preset'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -214,7 +215,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
           </span>
           <span className="text-xs text-[var(--color-muted)]">·</span>
           <Link
-            href={listingUrlFor(SITE_ORIGIN, listing.medusa_product_id ?? listing.id)}
+            href={listingUrlFor(SITE_ORIGIN, listing.medusa_product_id ?? listing.id, (await getMySeller())?.market)}
             target="_blank"
             className="text-xs text-[var(--color-accent)] hover:underline"
           >

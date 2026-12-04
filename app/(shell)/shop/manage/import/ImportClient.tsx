@@ -62,7 +62,7 @@ function CopyButton({ text, label = 'Copiar' }: { text: string; label?: string }
 
 function Uploader({ shopSlug, pagosConfigured }: { shopSlug: string | null; pagosConfigured: boolean }) {
   const fmt = useSellerFormat()
-  const publicShopUrl = shopSlug ? shopUrlFor(SITE_ORIGIN, shopSlug) : ''
+  const publicShopUrl = shopSlug ? shopUrlFor(SITE_ORIGIN, shopSlug, fmt.market) : ''
   const inputRef = useRef<HTMLInputElement>(null)
   const [fileName, setFileName] = useState<string | null>(null)
   const [result, setResult] = useState<CatalogParseResult | null>(null)

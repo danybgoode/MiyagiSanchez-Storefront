@@ -65,6 +65,8 @@ export interface HandoffShop {
   name: string
   sellerId: string
   ownerClerkUserId: string
+  /** The shop's country, for the language of the owner's email (us-board S3.2). */
+  market?: string | null
 }
 
 export interface LeaveDeps {
@@ -116,6 +118,8 @@ export interface ClaimedThread {
   buyerEmail: string | null
   shopSlug: string
   shopName: string
+  /** The shop's country, for the language of the buyer's email (us-board S3.2). */
+  market?: string | null
 }
 
 export type FaqItem = { question: string; answer: string }

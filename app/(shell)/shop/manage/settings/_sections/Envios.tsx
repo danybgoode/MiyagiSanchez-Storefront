@@ -28,6 +28,7 @@ import { ENVIA_CARRIERS } from '@/lib/shop-settings/helpers'
 import { toEnviaStateCode } from '@/lib/mx-locations'
 import type { PickupSpot, ShippingSettings } from '@/lib/shop-settings/types'
 import { quoteCorreos } from '@/lib/correos-tariff'
+import type { MarketCode } from '@/lib/markets'
 
 export interface EnviosInitial {
   checkout: { show_phone?: boolean; phone?: string | null; whatsapp_cta?: boolean; show_email?: boolean } | null
@@ -62,9 +63,16 @@ export interface EnviosInitial {
   platform_correos_enabled: boolean
 }
 
-export default function Envios({ initial }: { initial: EnviosInitial }) {
+/** Outside Mexico there is no live rate or label: the checkout offers one way, the maker's own carrier, at $0. */
+const US_SHIPPING_COPY = {
+  title: 'Tú envías con la paquetería que prefieras',
+  body: 'El comprador paga el precio de tu producto y nada más, así que incluye el envío en el precio. Cuando lo mandes, agrega la paquetería y el número de guía en el pedido.',
+}
+
+export default function Envios({ initial, market = 'mx' }: { initial: EnviosInitial; market?: MarketCode }) {
   const { save, saving, toast, dismissToast, isDirty, markDirty } = useSettingsSave()
   const mark = markDirty
+  const mexico = market === 'mx'
 
   const c = initial.checkout ?? {}
   const sh = initial.shipping ?? {}
@@ -327,6 +335,7 @@ export default function Envios({ initial }: { initial: EnviosInitial }) {
               />
             )}
           </div>
+          {mexico ? (<>
           {/* ── Origin address (Envia.com) ──────────────────────────────── */}
           <div className="pt-4">
             <div className="flex items-center gap-2 mb-1">
@@ -657,6 +666,12 @@ export default function Envios({ initial }: { initial: EnviosInitial }) {
               </div>
             )}
           </div>
+          </>) : (
+            <div className="pt-4 grid gap-1" data-testid="us-shipping">
+              <p className="text-sm font-medium" style={{ margin: 0 }}>{US_SHIPPING_COPY.title}</p>
+              <p className="text-xs text-[var(--color-muted)]" style={{ margin: 0 }}>{US_SHIPPING_COPY.body}</p>
+            </div>
+          )}
         </div>
       </section>
 

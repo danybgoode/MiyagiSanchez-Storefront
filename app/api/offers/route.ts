@@ -9,6 +9,7 @@ import { checkRateLimit, getClientIp } from '@/lib/ratelimit'
 import { tg, escapeHtml } from '@/lib/telegram'
 import { dispatchToSeller } from '@/lib/notifications/dispatch'
 import { isShopClaimed } from '@/lib/claim'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 interface CreateOfferBody {
   listingId: string
@@ -328,6 +329,8 @@ export async function POST(req: NextRequest) {
   tg.offerMade(emailCtx.offerAmount, emailCtx.askingPrice ?? '', emailCtx.listingTitle, buyerEmail)
 
   // Buyer confirmation
+  // us-board S3.2: every email this request sends is about this listing's country.
+  setEmailMarketFromCurrency(listing.currency)
   sendOfferConfirmed(emailCtx).catch(e => console.error('[email] offer confirmed:', e))
 
   // Seller alert — through the preference seam (offers group: email + push).

@@ -27,6 +27,7 @@ import { dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { tg } from '@/lib/telegram'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 const MEDUSA_BASE    = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -95,7 +96,6 @@ export async function POST(
 
     // Fire email + Telegram (backend handles commerce; Next.js handles notifications)
     const trackingNumber = data?.trackingNumber as string | null ?? null
-    const labelUrl       = data?.labelUrl as string | null ?? null
     const carrier        = data?.carrier as string ?? 'envia'
 
     // Fetch minimal order info for notifications
@@ -105,6 +105,7 @@ export async function POST(
       })
       if (orderRes.ok) {
         const { order } = await orderRes.json() as { order: Record<string, unknown> }
+        setEmailMarketFromCurrency(order.currency as string | null | undefined)
         const buyerEmail = (order.buyer_email as string | null) ?? null
         const buyerName  = (order.buyer_name as string | null) ?? null
         const listingTitle = ((order.marketplace_listings as Record<string, unknown> | null)?.title as string) ?? 'Producto'
@@ -156,7 +157,7 @@ export async function POST(
   const { data: order } = await db
     .from('marketplace_orders')
     .select(`
-      id, status, shipping_address, buyer_name, buyer_email, buyer_clerk_user_id,
+      id, status, currency, shipping_address, buyer_name, buyer_email, buyer_clerk_user_id,
       marketplace_shops!inner(id, clerk_user_id, name, metadata),
       marketplace_listings!inner(id, title)
     `)
@@ -164,6 +165,7 @@ export async function POST(
     .maybeSingle()
 
   if (!order) return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 })
+  setEmailMarketFromCurrency(order.currency)
 
   const shop    = order.marketplace_shops as unknown as { id: string; clerk_user_id: string | null; name: string; metadata: Record<string, unknown> | null }
   const listing = order.marketplace_listings as unknown as { id: string; title: string }

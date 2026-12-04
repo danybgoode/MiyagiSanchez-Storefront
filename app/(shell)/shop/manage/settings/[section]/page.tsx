@@ -62,7 +62,8 @@ export default async function SettingsSectionPage({
   if (!user) redirect('/sign-in')
 
   // The market from the seller, never the mirror row: our own first US shop predates the mirrored market field.
-  const mySeller = section === 'agentes' ? await getMySeller() : null
+  const mySeller = await getMySeller()
+  const market = mySeller?.market ?? 'mx'
 
   const { data: shop } = await db
     .from('marketplace_shops')
@@ -162,7 +163,7 @@ export default async function SettingsSectionPage({
       case 'negociacion':
         return <Negociacion initial={(st.offers ?? null) as OffersSettings | null} />
       case 'envios':
-        return <Envios initial={{
+        return <Envios market={market} initial={{
           checkout: st.checkout
             ? { show_phone: st.checkout.show_phone, phone: st.checkout.phone, whatsapp_cta: st.checkout.whatsapp_cta, show_email: st.checkout.show_email }
             : null,
@@ -187,6 +188,7 @@ export default async function SettingsSectionPage({
         return <Notificaciones initial={(st.notifications ?? null) as NotificationsSettings | null} />
       case 'pagos':
         return <Pagos
+          market={market}
           stripeError={stripeError}
           mpError={mpError}
           initial={{
@@ -207,7 +209,7 @@ export default async function SettingsSectionPage({
           ucp_webhook_secret: (shopData as unknown as { ucp_webhook_secret: string | null }).ucp_webhook_secret ?? null,
           agent_token_set: agentTokenSet,
           // Only a US shop has the choice; Mexico's shops stay readable as they are today.
-          ai_access: mySeller?.market === 'us' ? { assistants: assistantsMayRead('us', shopData) } : null,
+          ai_access: market === 'us' ? { assistants: assistantsMayRead('us', shopData) } : null,
         }} />
       default:
         return null

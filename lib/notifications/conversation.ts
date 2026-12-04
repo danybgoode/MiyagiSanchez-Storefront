@@ -22,6 +22,7 @@ import { db } from '@/lib/supabase'
 import { dispatchToSeller, dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { sendConversationMessage } from '@/lib/email'
 import { escapeHtml } from '@/lib/telegram'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://miyagisanchez.com'
 
@@ -63,6 +64,11 @@ export async function notifyConversationMessage(notice: ConversationMessageNotic
     console.error('[conversation-notify] no recipient for conversation', conversationId)
     return
   }
+
+  // us-board S3.2: the email speaks the country of the listing the conversation is about.
+  const { data: conv } = await db.from('marketplace_conversations').select('marketplace_listings(currency)').eq('id', conversationId).maybeSingle()
+  const listing = (conv as { marketplace_listings?: { currency?: string | null } | Array<{ currency?: string | null }> } | null)?.marketplace_listings
+  setEmailMarketFromCurrency(Array.isArray(listing) ? listing[0]?.currency : listing?.currency)
 
   const url = `${SITE}/messages/${conversationId}`
   const push = {

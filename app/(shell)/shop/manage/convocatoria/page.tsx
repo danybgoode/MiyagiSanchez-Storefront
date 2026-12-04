@@ -1,3 +1,4 @@
+import { getMySeller } from '@/lib/get-my-seller'
 import { redirect, notFound } from 'next/navigation'
 import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
@@ -45,7 +46,7 @@ export default async function ConvocatoriaManagePage() {
           accepts_manuscripts: lp.accepts_manuscripts === true,
           guidelines: typeof lp.guidelines === 'string' ? lp.guidelines : null,
         }}
-        publicUrl={marketplaceUrl(SITE_ORIGIN, `/s/${shop.slug}/convocatoria`)}
+        publicUrl={marketplaceUrl(SITE_ORIGIN, `/s/${shop.slug}/convocatoria`, (await getMySeller())?.market)}
       />
 
       <div className="mt-8">

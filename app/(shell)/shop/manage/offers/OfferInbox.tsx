@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- offer thumbnails preserve arbitrary seller-hosted image URLs */
 
+import { useSellerFormat } from '@/app/components/SellerFormatProvider'
 import { useState } from 'react'
 import Link from 'next/link'
 import { SellerBreadcrumb } from '../SellerBreadcrumb'
@@ -171,6 +172,7 @@ function OfferCard({
   onRespond: (offerId: string, action: 'accept' | 'decline' | 'counter-open') => void
   conversationId?: string
 }) {
+  const { market } = useSellerFormat()
   const listing = offer.marketplace_listings
   const thumb = listing.images?.[0]?.url ?? null
   const expired = isExpired(offer)
@@ -208,7 +210,7 @@ function OfferCard({
 
           {/* Info */}
           <div className="flex-1 min-w-0">
-            <Link href={listingUrlFor(SITE_ORIGIN, listing.id)}
+            <Link href={listingUrlFor(SITE_ORIGIN, listing.id, market)}
               className="text-sm font-semibold text-[var(--color-text)] hover:text-[var(--color-accent)] truncate block no-underline">
               {listing.title}
             </Link>
@@ -310,6 +312,7 @@ function OfferCard({
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function OfferInbox({ shopSlug, initialOffers, convByOfferId = {} }: OfferInboxProps) {
+  const { market } = useSellerFormat()
   const [offers, setOffers] = useState<InboxOffer[]>(initialOffers)
   const { toast, showToast, dismissToast } = useToast()
   const [counterOffer, setCounterOffer] = useState<InboxOffer | null>(null)
@@ -438,7 +441,7 @@ export default function OfferInbox({ shopSlug, initialOffers, convByOfferId = {}
               <p className="text-sm text-[var(--color-muted)] mb-4">
                 Cuando los compradores hagan ofertas en tus anuncios, aparecerán aquí.
               </p>
-              <Link href={shopUrlFor(SITE_ORIGIN, shopSlug)}
+              <Link href={shopUrlFor(SITE_ORIGIN, shopSlug, market)}
                 className="text-sm text-[var(--color-accent)] no-underline hover:underline">
                 Ver tu tienda →
               </Link>

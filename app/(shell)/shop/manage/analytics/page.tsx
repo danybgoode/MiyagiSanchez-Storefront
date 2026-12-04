@@ -1,3 +1,4 @@
+import { getMySeller } from '@/lib/get-my-seller'
 import { redirect } from 'next/navigation'
 import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
@@ -67,7 +68,7 @@ export default async function AnalyticsPage() {
 
   const mrr = active.reduce((sum, s) => sum + getMonthlyAmount(s), 0)
   const arr = mrr * 12
-  const currency = 'MXN'
+  const currency = (await getMySeller())?.currency.toUpperCase() ?? 'MXN'
 
   // Plan breakdown — group active subs by listing
   const planMap = new Map<string, { title: string; activeCount: number; mrr: number; currency: string }>()
@@ -75,7 +76,7 @@ export default async function AnalyticsPage() {
     const listing = (s.marketplace_listings as unknown as { id: string; title: string; price_cents: number | null; currency: string; metadata: unknown })
     if (!listing) continue
     const key = listing.id
-    const existing = planMap.get(key) ?? { title: listing.title, activeCount: 0, mrr: 0, currency: listing.currency ?? 'MXN' }
+    const existing = planMap.get(key) ?? { title: listing.title, activeCount: 0, mrr: 0, currency: listing.currency ?? currency }
     planMap.set(key, {
       ...existing,
       activeCount: existing.activeCount + 1,

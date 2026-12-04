@@ -37,6 +37,10 @@ const ALLOWED_PATH_PREFIXES: Array<{ prefix: string; reason: string }> = [
   { prefix: 'sellerAcquisition.anchor.benchmark.', reason: 'competitor figures and the worked "$1,000 MXN product" example' },
   { prefix: 'partnersRecruiting.landing.benchmark.', reason: 'competitor plan prices' },
   { prefix: 'partnersRecruiting.landing.heroLead', reason: "Shopify's monthly fee (en: \"$39 a month\"; es spells it in dollars)" },
+  // Generated from the seller portal's own source: the limits of a tip a buyer chooses, not a price of ours.
+  { prefix: 'sellerCopy.s_a08d39308d2871fd', reason: 'the smallest support amount a shop may set ($1 MXN)' },
+  { prefix: 'sellerCopy.s_b5b730d85d31a792', reason: 'the largest support amount a shop may set ($5,000 MXN)' },
+  { prefix: 'sellerCopy.s_e22cf77967803f33', reason: 'the same limit, as the form says it' },
 ]
 
 // `$199 MXN`, `$1,499 MXN`, `$25/mes`, `$499/año`, `$17/mo`, `$199 al año` — a typed MXN price.
