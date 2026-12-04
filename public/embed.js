@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-this-alias -- plain script pasted on other people's sites; its callbacks are old-style functions on purpose */
 /*!
  * Miyagi Sánchez — Embeddable Widget loader (07 · Embeddable Widget, Sprint 2).
  *
