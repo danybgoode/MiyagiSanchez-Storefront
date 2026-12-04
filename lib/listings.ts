@@ -884,6 +884,12 @@ const getCuratedPoolCached = unstable_cache(
   { revalidate: CACHE.LISTING, tags: ['listings'] },
 )
 
+/**
+ * Everything the US home draws from (`lib/us-board-home.ts`): the newest 100 plus any pins, board rule applied.
+ * ponytail: past 100 US items the oldest stop rotating in; read every page (`boardPage`) when the board gets there.
+ */
+export const getBoardPool = (market: unknown) => getCuratedPool(market)
+
 async function getCuratedPool(market?: unknown): Promise<Listing[]> {
   const decision = planMarketCatalogRead(market)
   if (isMarketUnavailable(decision)) return []
