@@ -139,7 +139,7 @@ test('US is an English marketplace home, not the former recruiting surface', asy
   expect(response?.status()).toBe(200)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
   await expect(page.getByTestId('us-invitation')).toHaveCount(0)
-  await expect(page.locator('body')).toContainText('What your neighborhood sells, buys, and recommends')
+  await expect(page.locator('body')).toContainText('Made by somebody.')
   await expect(page.locator('body')).not.toContainText('Working hypothesis')
 })
 
