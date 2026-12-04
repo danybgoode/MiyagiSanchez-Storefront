@@ -1,4 +1,8 @@
-/* A picture of a corkboard: its colours are the picture's, fixed in both themes. */
+/*
+ * A picture of a real corkboard (us-board, Daniel 2026-12-04: "grain, like an actual corkboard and sheet of paper").
+ * Its colours are the picture's, fixed in both themes. Every texture is a small SVG noise tile drawn by the browser:
+ * no image file to load, and nothing anyone else owns.
+ */
 .cork {
   container-type: inline-size;
   position: relative;
@@ -8,45 +12,78 @@
   margin: 0 auto;
   overflow: hidden;
   border-radius: var(--r-3, 12px);
-  color: rgb(27 27 27);
-  background-color: rgb(191 141 87);
-  background-image: radial-gradient(rgb(143 98 52) 1.1px, transparent 1.6px), radial-gradient(rgb(220 178 124) 1.3px, transparent 1.9px);
-  background-size: 13px 17px, 19px 13px;
-  background-position: 0 0, 5px 7px;
+  background-color: rgb(184 132 79);
+  /* fine dark grain, light granules, broad mottling */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .18 0 0 0 0 .07 0 0 0 3 -1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .76 0 0 0 0 .52 0 0 0 2.2 -1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .27 0 0 0 0 .11 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  /* the wooden frame and the board's own depth */
+  box-shadow: inset 0 0 0 6px rgb(107 74 43), inset 0 0 0 8px rgb(138 98 57), inset 0 6px 28px rgb(0 0 0 / 0.45);
 }
+/* The sheet casts the shadow of its real outline, torn tabs included. */
 .sheet {
   position: absolute;
   inset: 7% 11% 6%;
   display: flex;
   flex-direction: column;
+  transform: rotate(-1.4deg);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)) drop-shadow(2px 8px 7px rgb(40 20 0 / 0.45));
+}
+.paper,
+.tabs > span {
+  color: rgb(38 36 32);
+  background-color: rgb(246 241 228);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+/* Paper: fibre grain, light from the top left, one soft fold. */
+.paper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   padding: 9cqw 5cqw 0;
-  background: rgb(252 251 244);
-  box-shadow: 0 1.2cqw 2.4cqw rgb(0 0 0 / 0.4);
-  transform: rotate(-1.2deg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"), radial-gradient(120% 90% at 30% 15%, rgb(255 255 255 / 0.6), transparent 60%),
+    linear-gradient(176deg, transparent 56%, rgb(120 90 40 / 0.07) 57%, rgb(255 255 255 / 0.25) 58.5%, transparent 61%);
 }
-.sheet::before {
-  content: '';
+/* A glossy pushpin, its shadow falling down-right. */
+.pin {
   position: absolute;
-  top: 2cqw;
+  top: 1.6cqw;
   left: 50%;
-  width: 5cqw;
-  height: 5cqw;
-  margin-left: -2.5cqw;
+  z-index: 2;
+  width: 5.4cqw;
+  height: 5.4cqw;
+  margin-left: -2.7cqw;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgb(255 157 143), rgb(208 42 30) 45%, rgb(140 19 11));
+  background: radial-gradient(circle at 34% 30%, rgb(255 255 255) 0 6%, rgb(255 141 122) 10%, rgb(212 38 26) 45%, rgb(125 15 8) 92%);
+  box-shadow: 1.4cqw 2.2cqw 2cqw -0.4cqw rgb(0 0 0 / 0.45);
 }
-.heading { display: block; line-height: 0.95; text-align: center; }
+/* Marker ink, a little worn. */
+.heading {
+  display: block;
+  line-height: 0.95;
+  text-align: center;
+  color: rgb(28 28 28);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+}
 .body { display: block; margin: auto 0; font-size: 4cqw; line-height: 1.35; text-align: center; white-space: pre-line; }
-.tabs { display: flex; flex: none; height: 24cqw; margin: 2cqw -5cqw 0; border-top: 1px dashed rgb(119 119 119); }
+.tabs { display: flex; flex: none; height: 24cqw; }
 .tabs > span {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-right: 1px dashed rgb(119 119 119);
+  border-top: 1px dashed rgb(138 133 120);
+  border-right: 1px dashed rgb(138 133 120);
   font-size: 2.2cqw;
   white-space: nowrap;
   writing-mode: vertical-rl;
 }
 .tabs > span:last-child { border-right: 0; }
-.tabs > .torn { color: transparent; background: rgb(185 135 81); box-shadow: inset 0 1cqw 1cqw rgb(0 0 0 / 0.2); }
+/* A torn-off tab: a ragged stub at the top, and the cork showing through. */
+.tabs > .torn {
+  align-self: flex-start;
+  height: 12%;
+  border: 0;
+  color: transparent;
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 88% 78%, 74% 46%, 60% 88%, 46% 56%, 30% 96%, 16% 60%, 0 84%);
+}
