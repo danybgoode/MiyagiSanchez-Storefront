@@ -18,6 +18,11 @@ test.describe('Embed widget — loader script', () => {
     expect(res.headers()['access-control-allow-origin']).toBe('*')
   })
 
+  test('a browser may send the widget its key: the preflight allows the header', async ({ request }) => {
+    const res = await request.fetch('/api/ucp/catalog/prod_x', { method: 'OPTIONS' })
+    expect(res.headers()['access-control-allow-headers']).toContain('x-miyagi-embed-key')
+  })
+
   test('loader registers <miyagi-buy-button> and hands off to hosted checkout', async ({ request }) => {
     const body = await (await request.get('/embed.js')).text()
     // Registers the custom element …

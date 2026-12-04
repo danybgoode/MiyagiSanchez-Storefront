@@ -77,6 +77,8 @@ export default async function EmbedShopPage({
   // The shop's OWN market: a US shop's products live under /us (its shop-scoped
   // URL there forwards to /us/l/<id>), never under the default /mx.
   const embedMarket = readPublicSellerMarket(shop)?.market_code ?? 'mx'
+  // Same language as the layout around it.
+  const english = resolveMarketPresentation(embedMarket).language === 'en'
   const listingHref = (id: string) =>
     `${shopUrlFor(SITE_ORIGIN, shop.slug, embedMarket)}/l/${id}?channel=embed${key ? `&ref_key=${encodeURIComponent(key)}` : ''}`
 
@@ -106,12 +108,12 @@ export default async function EmbedShopPage({
               <h1 className="text-lg font-bold leading-tight" style={{ color: 'var(--embed-fg)' }}>{shop.name}</h1>
               {shop.verified && (
                 <span className="text-xs px-2 py-0.5 rounded-full text-white font-medium inline-flex items-center gap-1" style={{ backgroundColor: accent }}>
-                  <i className="iconoir-badge-check" aria-hidden /> Verificado
+                  <i className="iconoir-badge-check" aria-hidden /> {english ? 'Verified' : 'Verificado'}
                 </span>
               )}
             </div>
             {theme.tagline && <p className="text-sm text-[var(--embed-fg-muted)] mt-0.5 italic">&ldquo;{theme.tagline}&rdquo;</p>}
-            <p className="text-xs text-[var(--embed-fg-subtle)] mt-1">{listings.length} anuncios</p>
+            <p className="text-xs text-[var(--embed-fg-subtle)] mt-1">{listings.length} {english ? (listings.length === 1 ? 'item' : 'items') : 'anuncios'}</p>
           </div>
 
           {/* Trust parity (D.1): payment / returns / pickup signals — Epic C's <TrustSignals>. */}
@@ -122,7 +124,7 @@ export default async function EmbedShopPage({
           {listings.length === 0 ? (
             <div className="text-center py-16 text-[var(--embed-fg-subtle)]">
               <div className="text-4xl mb-3"><i className="iconoir-package" aria-hidden /></div>
-              <p className="font-medium">Esta tienda aún no tiene anuncios.</p>
+              <p className="font-medium">{english ? 'Nothing here yet.' : 'Esta tienda aún no tiene anuncios.'}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -146,7 +148,7 @@ export default async function EmbedShopPage({
                     </div>
                     <div className="p-2.5">
                       <p className="text-[13px] font-semibold text-[var(--embed-fg)] line-clamp-2 leading-snug">{listing.title}</p>
-                      <p className="text-[15px] font-extrabold mt-1" style={{ color: 'var(--embed-fg)' }}>{formatPrice(listing)}</p>
+                      <p className="text-[15px] font-extrabold mt-1" style={{ color: 'var(--embed-fg)' }}>{formatPrice(listing, resolveMarketPresentation(embedMarket).htmlLang)}</p>
                     </div>
                   </a>
                 )

@@ -130,12 +130,19 @@
   // Hand off to the HOSTED checkout in a popup, tagged channel=embed so the sale
   // is attributed to the embed channel. Falls back to a same-tab nav if the popup
   // is blocked. Never renders payment on the host origin.
-  function openCheckout(listingId, buyable) {
+  function openCheckout(listingId, buyable, pageUrl) {
     // If the item isn't directly buyable, send the visitor to the full listing.
     var path = buyable
       ? '/checkout?listingId=' + encodeURIComponent(listingId) + '&channel=embed'
       : '/l/' + encodeURIComponent(listingId) + '?channel=embed'
     var url = API + path
+    // The listing's own address, which carries its country (a US item is not at /l/<id>).
+    if (!buyable && pageUrl) {
+      try {
+        var page = new URL(pageUrl, API)
+        url = API + page.pathname + '?channel=embed'
+      } catch (e) { /* keep the short address */ }
+    }
     // NB: do NOT pass `noopener` in the feature string — it makes window.open()
     // return null even on success, which would defeat the popup-blocked check
     // below and double-open. Instead sever the opener on the returned handle.
@@ -586,7 +593,7 @@
 
           var btn = root.querySelector('button')
           if (btn && inStock) {
-            btn.addEventListener('click', function () { openCheckout(listingId, buyable) })
+            btn.addEventListener('click', function () { openCheckout(listingId, buyable, listing.url) })
           }
         }).catch(function () {
           root.innerHTML = '<style>' + baseStyle(accent) + '</style>' +
@@ -669,7 +676,7 @@
 
           var btn = root.querySelector('button')
           if (btn && inStock) {
-            btn.addEventListener('click', function () { openCheckout(listingId, buyable) })
+            btn.addEventListener('click', function () { openCheckout(listingId, buyable, listing.url) })
           }
         }).catch(function () {
           root.innerHTML = '<style>' + cardStyle(accent) + '</style>' +

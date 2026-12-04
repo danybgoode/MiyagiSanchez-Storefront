@@ -34,7 +34,7 @@ test('each public catalog reader goes through the rule', () => {
   const uses = (file: string) => (readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').match(/(?:withoutHiddenUsShops|hiddenFromUsBoard|forAssistants|hiddenFromAssistants|offUsBoard)\(/g) ?? []).length
   expect(uses('lib/listings.ts')).toBe(4) // search (+ sitemap), recent, front-page pool, category counts
   expect(uses('app/api/ucp/catalog/route.ts')).toBe(1)
-  expect(uses('app/api/ucp/catalog/[id]/route.ts')).toBe(1)
+  expect(uses('app/api/ucp/catalog/[id]/route.ts')).toBe(2) // an assistant, and a maker's own widget
   expect(uses('app/api/ucp/mcp/route.ts')).toBe(3) // search, one listing, one shop
 })
 

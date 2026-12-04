@@ -5,12 +5,12 @@
  * Data source: Medusa headless backend via /store/listings/:id.
  */
 
-import { hiddenFromAssistants } from '@/lib/us-board'
+import { hiddenFromAssistants, hiddenFromUsBoard } from '@/lib/us-board'
 import { NextRequest, NextResponse } from 'next/server'
 import { toUcpListing } from '@/lib/ucp/schema'
-import { isEmbedRequest } from '@/lib/embed-auth'
+import { embedKeyFromRequest, isEmbedRequest, resolveEmbedShop } from '@/lib/embed-auth'
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit'
-import { getPriceGrid } from '@/lib/listings'
+import { getPriceGrid, getShop } from '@/lib/listings'
 import { isEnabled } from '@/lib/flags'
 import type { Listing } from '@/lib/types'
 import { isMarketUnavailable, planMarketCatalogRead, verifyMarketFilter } from '@/lib/market-catalog'
@@ -21,7 +21,8 @@ const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  // The widget sends its key in a header: a browser asks first, and a header missing here blocks the whole widget.
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-miyagi-embed-key',
 }
 
 export async function OPTIONS() {
@@ -34,7 +35,11 @@ export async function GET(
 ) {
   const { id } = await params
   const baseUrl = req.headers.get('origin') ?? 'https://miyagisanchez.com'
-  const marketDecision = planMarketCatalogRead(req.nextUrl.searchParams.get('market'))
+  // us-board S4.2: the widget on a maker's own site sends its shop's key and no market, and the default market is Mexico,
+  // so every US widget answered "not found". The key names one shop; that shop's market is the one to read.
+  const embedSlug = (await resolveEmbedShop(embedKeyFromRequest(req)))?.slug ?? null
+  const embedMarket = embedSlug ? (await getShop(embedSlug))?.market_code : undefined
+  const marketDecision = planMarketCatalogRead(req.nextUrl.searchParams.get('market') ?? embedMarket ?? null)
   if (isMarketUnavailable(marketDecision)) {
     return NextResponse.json(marketDecision, { headers: CORS })
   }
@@ -78,7 +83,10 @@ export async function GET(
     return NextResponse.json(unconfirmedMarket, { headers: CORS })
   }
   const listing = data.listing as Listing
-  if (hiddenFromAssistants(marketDecision.market.code, listing?.shop)) {
+  // The AI switch is about assistants. A maker's own widget, showing that maker's own item, is not one.
+  const ownWidget = embedSlug !== null && embedSlug === listing?.shop?.slug
+  const code = marketDecision.market.code
+  if (ownWidget ? hiddenFromUsBoard(code, listing?.shop) : hiddenFromAssistants(code, listing?.shop)) {
     return NextResponse.json({ error: 'Listing not found' }, { status: 404, headers: CORS })
   }
   const priceGrid = await getPriceGrid(

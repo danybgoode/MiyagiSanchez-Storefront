@@ -15,6 +15,7 @@
  */
 
 import { createElement, useEffect, useRef, useState } from 'react'
+import { useSellerFormat } from '@/app/components/SellerFormatProvider'
 
 // Canonical production origin — the snippet is pasted on third-party sites, so it
 // must always point at prod, never a preview/localhost.
@@ -28,7 +29,7 @@ export default function EmbedSnippetSection({ slug, accent }: { slug: string; ac
   const [error, setError] = useState(false)
   const [rotating, setRotating] = useState(false)
   const [listingId, setListingId] = useState('')
-  const [locale, setLocale] = useState<'es' | 'en'>('es')
+  const [locale, setLocale] = useState<'es' | 'en'>(useSellerFormat().market === 'us' ? 'en' : 'es')
   const [copied, setCopied] = useState<Surface | null>(null)
   const scriptLoaded = useRef(false)
 

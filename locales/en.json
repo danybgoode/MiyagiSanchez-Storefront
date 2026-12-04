@@ -6516,7 +6516,8 @@
     "s_fc7fdb975beb9c04": "Connect your own domain (yourshop.com). It comes with Negocio, along with Mercado Libre and more help from the AI.",
     "s_fce4e714eca4e074": "Set $0 if the event is free: people register and get their ticket by email.",
     "s_fef12c38e9cee1a0": "The payment couldn't start. Try again.",
-    "s_ffe16d46910d58f4": "Save as a frequently asked question (the chat answers it next time)"
+    "s_ffe16d46910d58f4": "Save as a frequently asked question (the chat answers it next time)",
+    "s_42a4354b1bb2507f": "Subscriptions aren’t available for US shops yet."
   },
   "promotorPanel": {
     "header": {
