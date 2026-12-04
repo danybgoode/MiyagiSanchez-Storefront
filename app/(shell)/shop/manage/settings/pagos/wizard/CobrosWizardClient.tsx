@@ -1,5 +1,6 @@
 'use client'
 
+import { useSellerFormat } from '@/app/components/SellerFormatProvider'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { SellerBreadcrumb } from '../../../SellerBreadcrumb'
@@ -57,6 +58,7 @@ export default function CobrosWizardClient({
   reason: string | null
   shopSlug: string
 }) {
+  const { market } = useSellerFormat()
   const { step: initialStep, banner, errorReason } = resolveCobrosWizardStep({ mp, reason, mpConnected })
   const [step, setStep] = useState<1 | 2 | 3>(initialStep)
 
@@ -145,7 +147,7 @@ export default function CobrosWizardClient({
             <Link href="/shop/manage" className="btn btn-primary flex-1 text-center no-underline">
               Volver a mi Resumen
             </Link>
-            <a href={shopUrlFor(SITE_ORIGIN, shopSlug)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary flex-1 text-center no-underline">
+            <a href={shopUrlFor(SITE_ORIGIN, shopSlug, market)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary flex-1 text-center no-underline">
               Probar un pago de $10
             </a>
           </div>

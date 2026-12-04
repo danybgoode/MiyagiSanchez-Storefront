@@ -15,6 +15,7 @@
  * renders.
  */
 
+import { isUsShop } from './plan'
 import { EXISTING_CHANNELS, type TenantIntake } from './onboarding-personalization'
 import { canCollect, ownerShopFacts } from './listing-readiness'
 
@@ -63,7 +64,8 @@ export function computeShopCompletion(shop: ShopRow): ShopCompletionFlags {
   const hasSocial = !!themeSettings?.social && Object.values(themeSettings.social).some(Boolean)
   const diseno_ok = !!(themeSettings && (themeSettings.banner_url || themeSettings.tagline || hasSocial || (themeSettings.accent_color && themeSettings.accent_color !== '#1d6f42')))
   const hasOrigin = !!shippingSettings?.origin_address && Object.values(shippingSettings.origin_address).some(Boolean)
-  const envios_ok = !!(shippingSettings && (shippingSettings.local_pickup || shippingSettings.envia_enabled || hasOrigin || (Array.isArray(shippingSettings.pickup_spots) && shippingSettings.pickup_spots.length > 0)))
+  // A US shop ships with its own carrier from the first day (us-board S3.1): nothing to set up.
+  const envios_ok = isUsShop(shop.metadata) || !!(shippingSettings && (shippingSettings.local_pickup || shippingSettings.envia_enabled || hasOrigin || (Array.isArray(shippingSettings.pickup_spots) && shippingSettings.pickup_spots.length > 0)))
   const negociacion_ok = !!(offersSettings && ((offersSettings.min_buyer_trust_level && offersSettings.min_buyer_trust_level !== 'unverified') || offersSettings.negotiation?.enabled))
   const notificaciones_ok = !!(notifSettings && (notifSettings.email_new_view || notifSettings.email_new_message))
   const calcom_ok = !!calcomSettings?.connected
@@ -173,6 +175,12 @@ const STEP_META: StepMeta[] = [
   },
 ]
 
+/** What a US shop reads instead: the rail and the delivery it really has (us-board S3.1). */
+const US_STEP_COPY: Partial<Record<SetupStepId, Pick<StepMeta, 'body'>>> = {
+  pagos: { body: 'Conecta Stripe para cobrar con tarjeta. Sin esto tus compradores no pueden pagarte.' },
+  envios: { body: 'Tú envías con la paquetería que prefieras. Incluye el envío en tu precio.' },
+}
+
 export interface GetSetupStepsInput {
   shop: ShopRow
   productCount: number
@@ -206,8 +214,10 @@ export function getSetupSteps({ shop, productCount, shareDone }: GetSetupStepsIn
     ? 'pagos'
     : (STEP_META.find((step) => !doneById[step.id])?.id ?? null)
 
+  const us = isUsShop(shop.metadata)
   return STEP_META.map((step) => ({
     ...step,
+    ...(us ? US_STEP_COPY[step.id] : undefined),
     done: doneById[step.id],
     open: step.id === openId,
   }))

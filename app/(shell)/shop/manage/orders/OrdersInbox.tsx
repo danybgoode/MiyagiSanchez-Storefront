@@ -312,6 +312,7 @@ export default function OrdersInbox({
   shop: Shop
   initialOrders: Order[]
 }) {
+  const { market } = useSellerFormat()
   const router = useRouter()
   const [filter, setFilter] = useState<FilterTab>('pending')
   const [tagFilter, setTagFilter] = useState<string | null>(null)
@@ -628,7 +629,7 @@ export default function OrdersInbox({
               <p className="text-sm text-[var(--color-muted)] mb-4 max-w-xs mx-auto">
                 Cuando los compradores paguen tus productos, aparecerán aquí.
               </p>
-              <Link href={shopUrlFor(SITE_ORIGIN, shop.slug)}
+              <Link href={shopUrlFor(SITE_ORIGIN, shop.slug, market)}
                 className="text-sm text-[var(--color-accent)] no-underline hover:underline">
                 Ver tu tienda →
               </Link>

@@ -61,6 +61,8 @@ export interface SellerFormatContext {
   readonly currency: SellerCurrency
   /** IANA zone the shop operates in, for operator-facing clock times. */
   readonly timeZone: string
+  /** The shop's country, for its public addresses. A fact of the shop like the two above, never of the language. */
+  readonly market: MarketCode
 }
 
 /**
@@ -76,6 +78,7 @@ export const DEFAULT_SELLER_FORMAT_CONTEXT: SellerFormatContext = Object.freeze(
   locale: 'es',
   currency: 'MXN',
   timeZone: MARKETS.mx.timezone,
+  market: 'mx',
 })
 
 /** Presentation facts that follow the shop's MARKET — currency and clock, never language. */
@@ -87,6 +90,7 @@ export function sellerFormatContextForMarket(
     locale,
     currency: MARKETS[market].currency_code.toUpperCase() as SellerCurrency,
     timeZone: MARKETS[market].timezone,
+    market,
   })
 }
 
@@ -97,6 +101,8 @@ export interface SellerFormat {
   readonly currency: SellerCurrency
   /** The shop's IANA zone — pass into `date()` for operator-facing clock times. */
   readonly timeZone: string
+  /** The shop's country — pass into `shopUrlFor()`/`listingUrlFor()`. */
+  readonly market: MarketCode
   /**
    * Centavos/cents → a currency string.
    *
@@ -171,6 +177,7 @@ export function createSellerFormat(
     locale: context.locale,
     currency: context.currency,
     timeZone: context.timeZone,
+    market: context.market,
     money(cents, currency, options) {
       return new Intl.NumberFormat(tag, {
         style: 'currency',

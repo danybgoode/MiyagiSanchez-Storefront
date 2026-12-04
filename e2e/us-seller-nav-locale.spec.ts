@@ -85,17 +85,19 @@ test.describe('the language reaches the rail from Medusa, through the seller pre
     expect(chrome).toMatch(/const seller = await getMySeller\(\)/)
     expect(chrome).toMatch(/const market = seller\?\.market \?\? 'mx'/)
 
-    // The market now DEFAULTS the locale rather than being passed down as the
-    // language itself; the rail receives the resolved locale.
+    // The market DEFAULTS the locale; the rail receives the resolved locale. It also receives the market, for which tools
+    // exist and the shop's address (us-board S3.1) — so the rule is now stated on the rail: no language from a market.
     expect(chrome).toMatch(/resolveSellerLocale\(\{/)
     expect(chrome).toMatch(/preference: await getLanguagePreference\(\)/)
     expect(chrome).toMatch(/locale=\{locale\}/)
-    expect(chrome).not.toMatch(/market=\{market\}/)
+    const rail = source('app/(shell)/shop/manage/SellerNav.tsx')
+    expect(rail).not.toMatch(/resolveSellerLocale|market === '(?:us|mx)' \? '/)
+    expect(rail.match(/\bmarket\b(?=[,)])/g)!.length).toBe(3) // two filters and one address
   })
 
   test('the rail localizes what it renders, not a separate tree', () => {
     const nav = source('app/(shell)/shop/manage/SellerNav.tsx')
-    expect(nav).toMatch(/localizeSellerNav\(filterNavByEnabledFlags\(SELLER_NAV, enabledFlags\), locale\)/)
+    expect(nav).toMatch(/localizeSellerNav\(filterNavByMarket\(filterNavByEnabledFlags\(SELLER_NAV, enabledFlags\), market\), locale\)/)
     // The aria-label is chrome too — a screen-reader user gets their own language.
     expect(nav).toMatch(/locale === 'en' \? 'Seller navigation' : 'Navegación de vendedor'/)
   })

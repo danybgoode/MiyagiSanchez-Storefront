@@ -187,7 +187,7 @@ export default async function SellerShellChrome({ children }: { children: React.
           paddingTop: 20,
         }}
       >
-        <SellerNav enabledFlags={enabledFlags} badges={badges} configIncomplete={configIncomplete} shopSlug={shopSlug} locale={locale} />
+        <SellerNav enabledFlags={enabledFlags} badges={badges} configIncomplete={configIncomplete} shopSlug={shopSlug} locale={locale} market={market} />
         <main
           style={{
             flex: 1,

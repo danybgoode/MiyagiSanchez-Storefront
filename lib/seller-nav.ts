@@ -114,6 +114,8 @@ export interface SellerNavEntry {
   icon: string
   /** When set, the entry only renders while this flag is ON (server-resolved via `isEnabled()`). */
   flag?: FlagKey
+  /** Only a Mexican shop can use it: hidden, not shown to be refused (us-board S3.1). */
+  mxOnly?: boolean
   /** Overrides `label` in the mobile primary bar only (rail + "Más" keep `label`). */
   mobileLabel?: string
 }
@@ -144,8 +146,8 @@ export const SELLER_NAV: SellerNavGroup[] = [
       { key: 'preguntas', label: 'Preguntas', href: '/shop/manage/preguntas', icon: 'iconoir-chat-bubble' },
       // In-person sales S1.3: the counter. Appended LAST so the indices the mobile bar and
       // the "Más" sheet slice by (Resumen 0, Pedidos 1, Ofertas 2) do not move.
-      { key: 'vender', label: 'Vender en persona', href: '/shop/manage/en-persona', icon: 'iconoir-smartphone-device' },
-      { key: 'cobros', label: 'Cobrar con un link', href: '/shop/manage/cobros', icon: 'iconoir-link' },
+      { key: 'vender', label: 'Vender en persona', href: '/shop/manage/en-persona', icon: 'iconoir-smartphone-device', mxOnly: true },
+      { key: 'cobros', label: 'Cobrar con un link', href: '/shop/manage/cobros', icon: 'iconoir-link', mxOnly: true },
     ],
   },
   {
@@ -160,7 +162,7 @@ export const SELLER_NAV: SellerNavGroup[] = [
       // rename); that page now has its own distinct entry below instead of
       // sharing this label.
       { key: 'canales', label: 'Canales', href: '/shop/manage/canal-propio', icon: 'iconoir-internet' },
-      { key: 'mercadolibre', label: 'Mercado Libre', href: '/shop/manage/mercadolibre', icon: 'iconoir-shop' },
+      { key: 'mercadolibre', label: 'Mercado Libre', href: '/shop/manage/mercadolibre', icon: 'iconoir-shop', mxOnly: true },
       { key: 'importar', label: 'Importar catálogo', href: '/shop/manage/import', icon: 'iconoir-cloud-upload' },
     ],
   },
@@ -171,7 +173,7 @@ export const SELLER_NAV: SellerNavGroup[] = [
       { key: 'promociones', label: 'Cupones', href: '/shop/manage/promotions', icon: 'iconoir-percentage-circle' },
       { key: 'suscripciones', label: 'Suscripciones', href: '/shop/manage/subscriptions', icon: 'iconoir-refresh-double' },
       { key: 'contenido', label: 'Contenido', href: '/shop/manage/content', icon: 'iconoir-book' },
-      { key: 'sorteos', label: 'Sorteos', href: '/shop/manage/sweepstakes', icon: 'iconoir-gift' },
+      { key: 'sorteos', label: 'Sorteos', href: '/shop/manage/sweepstakes', icon: 'iconoir-gift', mxOnly: true },
       { key: 'analitica', label: 'Analíticas', href: '/shop/manage/analytics', icon: 'iconoir-graph-up' },
       // Gated on ops.profit_enabled: the page itself still notFound()s while the
       // flag is OFF (profit-analyzer S1 · US-3), but the entry is now ALSO hidden
@@ -180,10 +182,10 @@ export const SELLER_NAV: SellerNavGroup[] = [
       { key: 'ganancias', label: 'Ganancias', href: '/shop/manage/profit', icon: 'iconoir-coins', flag: 'ops.profit_enabled' },
       // business-infrastructure S2/S3: the shop's numbers and the plan built on them. Not flagged (WAYS-OF-WORKING:
       // no new flags); it reads the profit ledger but works without it, naming what it could not read.
-      { key: 'plan', label: 'Tu plan', href: '/shop/manage/plan', icon: 'iconoir-stats-report' },
+      { key: 'plan', label: 'Tu plan', href: '/shop/manage/plan', icon: 'iconoir-stats-report', mxOnly: true },
       // plans-gratis-negocio S3.2 (D15): the billing page. «Tu plan» above is the business plan; this one is the
       // shop's Gratis / Negocio subscription. Not flagged.
-      { key: 'suscripcion', label: 'Tu suscripción', href: '/shop/manage/negocio', icon: 'iconoir-credit-card' },
+      { key: 'suscripcion', label: 'Tu suscripción', href: '/shop/manage/negocio', icon: 'iconoir-credit-card', mxOnly: true },
     ],
   },
   {
@@ -255,6 +257,17 @@ export function filterNavByEnabledFlags<G extends { entries: SellerNavEntry[] }>
       entries: group.entries.filter(entry => !entry.flag || enabledFlags.has(entry.flag)),
     }))
     .filter(group => group.entries.length > 0)
+}
+
+/**
+ * Drop what only a Mexican shop can use: the counter and pay links (the backend refuses other countries), Mercado Libre,
+ * sweepstakes (SEGOB permits), the plan in pesos and the paid plans. The pages themselves still answer for an old link.
+ */
+export function filterNavByMarket<G extends { entries: SellerNavEntry[] }>(groups: G[], market: string): G[] {
+  if (market === 'mx') return groups
+  return groups
+    .map((group) => ({ ...group, entries: group.entries.filter((entry) => !entry.mxOnly) }))
+    .filter((group) => group.entries.length > 0)
 }
 
 /** Same filter as {@link filterNavByEnabledFlags}, for a flat entry list (e.g. the mobile primary bar). */

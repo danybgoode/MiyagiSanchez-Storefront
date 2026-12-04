@@ -27,7 +27,10 @@ function compileTemplate(source: string): RegExp {
   let pattern = '^'
   for (const match of source.matchAll(PLACEHOLDER)) {
     pattern += escapeRegExp(source.slice(cursor, match.index))
-    pattern += '(.+?)'
+    // A placeholder glued to the end of a word is a plural ending («producto{1}»), and the singular's ending is EMPTY. With
+    // `.+?` there, «2 productos» was translated and «1 producto» stayed Spanish.
+    const before = source[(match.index ?? 0) - 1] ?? ''
+    pattern += /\p{L}/u.test(before) ? '(.*?)' : '(.+?)'
     cursor = (match.index ?? 0) + match[0].length
   }
   pattern += `${escapeRegExp(source.slice(cursor))}$`

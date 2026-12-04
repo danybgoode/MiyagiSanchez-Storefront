@@ -136,11 +136,17 @@ function digits(v: unknown): string {
   return typeof v === 'string' ? v.replace(/\D/g, '') : ''
 }
 
-/** Delivery from the `shipping` settings block — identical for the owner and the public view (the block is public). */
-function deliveryFacts(shipping: Record<string, unknown>): DeliveryFacts {
+/**
+ * Delivery from the `shipping` settings block — identical for the owner and the public view (the block is public).
+ *
+ * A US shop always delivers (us-board S3.1): its checkout offers `manual_carrier` — the maker ships with their own
+ * carrier, shipping is in the price — with no origin address and no switch (backend `delivery-catalog.ts`). Asking a US
+ * shop for Envia or pickup marked every one of its products «Solo catálogo» while checkout was ready to sell them.
+ */
+function deliveryFacts(shipping: Record<string, unknown>, market?: string | null): DeliveryFacts {
   const origin = objectValue(shipping.origin_address)
   return {
-    liveShipping: shipping.envia_enabled !== false &&
+    liveShipping: market === 'us' || shipping.envia_enabled !== false &&
       !!(origin.street && origin.city && origin.postal_code && (origin.state_code || origin.state)),
     localPickup: !!shipping.local_pickup,
   }
@@ -153,7 +159,7 @@ export function ownerShopFacts(metadata: Record<string, unknown> | null | undefi
   const shipping = objectValue(settings.shipping)
   const checkout = objectValue(settings.checkout)
 
-  const { liveShipping, localPickup } = deliveryFacts(shipping)
+  const { liveShipping, localPickup } = deliveryFacts(shipping, typeof meta.operating_market === 'string' ? meta.operating_market : null)
 
   // Inline (not lib/stripe's getShopStripe): that module loads the Stripe SDK, and this seam is client-importable.
   const stripe = objectValue(settings.stripe)
@@ -182,7 +188,7 @@ export function ownerShopFacts(metadata: Record<string, unknown> | null | undefi
  * (backend toSellerShape allowlist), so delivery IS knowable here — computed exactly like the owner side (cross-family
  * review on PR 497: treating it as unknown let an offer through on a product checkout could not deliver).
  */
-export function publicShopFacts(metadata: Record<string, unknown> | null | undefined): ShopFacts {
+export function publicShopFacts(metadata: Record<string, unknown> | null | undefined, market?: string | null): ShopFacts {
   const p = publicShopPaymentAvailability(metadata)
   // The public projection carries `shipping` and `checkout.cash_pickup` (backend toSellerShape), so cash-at-pickup is
   // knowable here — needed for an arranged-delivery listing, which sells on SPEI OR cash. Same rule as the owner side.
@@ -191,7 +197,8 @@ export function publicShopFacts(metadata: Record<string, unknown> | null | undef
     objectValue(objectValue(settings.checkout).cash_pickup).enabled !== false
   return {
     payments: { stripe: p.stripe, mercadopago: p.mercadopago, bankTransfer: p.bankTransfer, dimo: p.dimo, cash },
-    delivery: deliveryFacts(objectValue(settings.shipping)),
+    // The public projection drops `operating_market` from the bag and carries it beside it, so the caller passes it.
+    delivery: deliveryFacts(objectValue(settings.shipping), market ?? (objectValue(metadata).operating_market as string | undefined)),
   }
 }
 

@@ -1,3 +1,4 @@
+import { getMySeller } from '@/lib/get-my-seller'
 import { redirect } from 'next/navigation'
 import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
@@ -17,7 +18,7 @@ export const metadata = { title: { absolute: 'Configuración — Miyagi Sánchez
 // differs from the focused-page heading). MANUAL_KEYS — sections needing a live
 // handshake (OAuth / money / domain / webhook) — also comes from the map.
 
-const SECTIONS = orderedSections().map((s) => ({
+const ALL_SECTIONS = orderedSections().map((s) => ({
   key: s.slug,
   icon: s.icon,
   title: s.cardTitle,
@@ -26,9 +27,20 @@ const SECTIONS = orderedSections().map((s) => ({
   bg: s.bg,
 }))
 
+/** The cards that name Mexican services, as a US shop should read them. */
+const US_SECTION_DESC: Readonly<Record<string, string>> = {
+  pagos: 'Cobra con tarjeta en tu propia cuenta de Stripe.',
+  envios: 'Cómo te contactan y cómo entregas.',
+}
+
 export default async function SettingsIndexPage() {
   const user = await currentUser()
   if (!user) redirect('/sign-in')
+  // «Apoyos» charges in pesos only, so a US shop is not offered it.
+  const market = (await getMySeller())?.market ?? 'mx'
+  const SECTIONS = market === 'mx' ? ALL_SECTIONS : ALL_SECTIONS
+    .filter((section) => section.key !== 'apoyo')
+    .map((section) => US_SECTION_DESC[section.key] ? { ...section, desc: US_SECTION_DESC[section.key] } : section)
 
   const { data: shop } = await db
     .from('marketplace_shops')
@@ -46,7 +58,7 @@ export default async function SettingsIndexPage() {
 
   // Mercado Libre connect is dark-shipped behind a flag (epic 03 · mercadolibre-sync).
   // The entry card appears only once `ml.connect_enabled` is flipped on.
-  const mlEnabled = await isEnabled('ml.connect_enabled')
+  const mlEnabled = market === 'mx' && await isEnabled('ml.connect_enabled')
 
   // Bookshop launchpad (epic 03 · bookshop-launchpad) — writer submissions. The
   // entry card appears only once `launchpad.enabled` is flipped on (fail-safe OFF).

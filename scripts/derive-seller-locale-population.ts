@@ -23,6 +23,68 @@ const SELLER_PORTAL_DIRS = [
   'components/seller',
 ] as const
 
+/**
+ * Modules outside the portal whose words the portal shows (us-board S3.1). They are not `.tsx` screens, so the directory
+ * walk never saw them, and a US maker read their readiness reasons, return states and setup steps in Spanish.
+ *
+ * Left out on purpose: modules only a Mexican shop can reach (the paid plans, Mercado Libre, the in-person counter, the
+ * monthly business plan), and `prompt-to-shop`, which carries its own English.
+ */
+export const SELLER_SHARED_COPY = [
+  'components/ConnectAgentPanel.tsx', 'components/SlugField.tsx', 'components/SuccessCard.tsx',
+  'app/components/AgentHandoff.tsx',
+  'lib/business-shape.ts', 'lib/catalog-import.ts', 'lib/ensure-shop.ts', 'lib/event-seats.ts', 'lib/evento-preset.ts',
+  'lib/listing-attributes.ts', 'lib/listing-readiness.ts', 'lib/manual-payment-state.ts', 'lib/notifications/preferences.ts',
+  'lib/offers.ts', 'lib/opciones.ts', 'lib/order-urgency.ts', 'lib/personalization.ts', 'lib/pickup-appointment.ts',
+  'lib/publication-state.ts', 'lib/refund-state.ts', 'lib/seller-nav.ts', 'lib/settings-import.ts', 'lib/setup-apply.ts',
+  'lib/setup-guide.ts', 'lib/setup-spec.ts', 'lib/share-kit/copy.ts', 'lib/shop-presentation/sections.ts',
+  'lib/shop-settings/helpers.ts', 'lib/shop-settings/taxonomy.ts', 'lib/shop-settings/theme-presets.ts', 'lib/slug.ts',
+  'lib/support-widget.ts', 'lib/trust-inputs.ts', 'lib/wall/validate.ts',
+] as const
+
+/** Routes whose error sentence the portal shows as it arrives. `route.ts` files only. The counter (`api/shop`) is Mexico's. */
+export const SELLER_API_DIRS = ['app/api/sell', 'app/api/orders', 'app/api/offers', 'app/api/stripe', 'app/api/conversations'] as const
+
+const SPANISH_WORD = /(?:^|[\s«(¿¡])(?:a|al|aún|con|de|del|el|en|es|esta?|la|las|lo|los|más|no|para|por|que|se|si|sin|su|sus|te|tu|tus|un|una|y|ya)(?=[\s.,:;»)?!]|$)/giu
+
+/**
+ * Does this literal read as a Spanish sentence or label? Used on every string in the portal, so it must not need a list of
+ * the places copy can hide: a switch's `label=`, `errs.title = '…'`, a reason returned by a helper. Over-collecting is
+ * harmless (an entry nothing renders never matches); under-collecting is a Spanish phrase in an English dashboard.
+ */
+export function readsAsSpanish(value: string): boolean {
+  const text = value.trim()
+  if (!/\p{L}{2}/u.test(text) || /^(?:https?:|[/.#@]|[\w-]+\()/.test(text)) return false
+  // Accents and Spanish punctuation settle it, unless it is one lowercase token (a key like `categoría`).
+  if (/[áéíóúñ¿¡«»]/iu.test(text)) return /\s/.test(text) || /^\p{Lu}/u.test(text)
+  const words = text.match(SPANISH_WORD)?.length ?? 0
+  if (words === 0) return false
+  // A style-class list, a column list or an event name: lowercase tokens joined by `-`, `:`, `_` or commas.
+  if (/^\p{Ll}/u.test(text) && (/[\w]+[-:_][\w]/.test(text) || words < 2)) return false
+  return /\s/.test(text)
+}
+
+/** Every literal in a file that reads as Spanish copy, wherever it sits; import paths and object keys are not copy. */
+export function spanishCopyCandidates(source: string, file = 'fixture.tsx'): string[] {
+  const found = new Set<string>()
+  const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+  function visit(node: ts.Node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node)) {
+      const isKey = ts.isPropertyAssignment(node.parent) && node.parent.name === node
+      // Multi-line templates are prompts for the merchant's own AI and file formats, not screen text.
+      const value = normalizedTemplate(node)
+      if (!isKey && value !== null && !value.includes('\n')) {
+        const text = value.replace(/&apos;/g, "'").replace(/\s+/g, ' ').trim()
+        if (readsAsSpanish(text)) found.add(text)
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(parsed)
+  return [...found].sort()
+}
+
 export interface SellerLocalePopulation {
   readonly generatedBy: 'scripts/derive-seller-locale-population.ts'
   readonly direct: string[]
@@ -154,14 +216,18 @@ export function deriveSellerLocalePopulation(root: string): SellerLocalePopulati
     .flatMap((dir) => filesBelow(path.join(root, dir)))
     .filter((file) => file.endsWith('.tsx'))
     .map((file) => relative(root, file))
+    .concat(SELLER_SHARED_COPY)
+    .concat(SELLER_API_DIRS.flatMap((dir) => filesBelow(path.join(root, dir))).filter((file) => file.endsWith('route.ts')).map((file) => relative(root, file)))
     .sort()
 
   const sourceByKey = new Map<string, string>()
   const files = direct.flatMap((file) => {
     const source = readFileSync(path.join(root, file), 'utf8')
     const candidates = [...new Set([
-      ...literalUiCandidates(source, file),
-      ...indirectSellerUiCandidates(source, file),
+      // The older collectors take every string in a JSX or config position, whatever its language: that is how one-word
+      // labels («Pagos») are found on a screen or in a shared module. In a route they would collect column and event names.
+      ...(!file.startsWith('app/api/') ? [...literalUiCandidates(source, file), ...indirectSellerUiCandidates(source, file)] : []),
+      ...spanishCopyCandidates(source, file),
     ])].sort()
     if (candidates.length === 0) return []
     const keys = candidates.map((source) => {

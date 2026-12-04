@@ -173,7 +173,7 @@ test.describe('seller format · the language moves, the money does not', () => {
 
   test('the fallback context is the authored identity, not a fresh guess', () => {
     expect(DEFAULT_SELLER_FORMAT_CONTEXT).toEqual({
-      locale: 'es', currency: 'MXN', timeZone: 'America/Mexico_City',
+      locale: 'es', currency: 'MXN', timeZone: 'America/Mexico_City', market: 'mx',
     })
     expect(createSellerFormat().date('2026-08-15T18:30:00Z', { day: 'numeric', month: 'short' }))
       .toBe('15 ago')

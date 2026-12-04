@@ -32,7 +32,7 @@ export default function PromotionsClient({ shopName, initialCoupons }: { shopNam
   // it names the CURRENCY, which follows the shop's market, not the reader's
   // language. Only the thousands grouping is localized.
   const formatDiscount = (c: Coupon) =>
-    c.type === 'percentage' ? `${c.value}%` : `$${fmt.number(c.value)} MXN`
+    c.type === 'percentage' ? `${c.value}%` : `$${fmt.number(c.value)} ${fmt.currency}`
   const formatExpiry = (iso: string | null) =>
     iso
       ? fmt.date(iso, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -161,7 +161,8 @@ export default function PromotionsClient({ shopName, initialCoupons }: { shopNam
               className="w-full border border-[var(--color-border)] rounded-[var(--r-md)] px-3 py-2 text-sm bg-[var(--color-background)]"
             >
               <option value="percentage">Porcentaje (%)</option>
-              <option value="fixed">Monto fijo (MXN)</option>
+              {/* A fixed amount is created in pesos by the backend (coupons.ts), so only a peso shop may make one. */}
+              {fmt.currency === 'MXN' ? <option value="fixed">Monto fijo (MXN)</option> : null}
             </select>
           </div>
 

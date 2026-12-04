@@ -28,6 +28,8 @@ import { SectionTitle } from '../_components/SectionTitle'
 import { ToggleSwitch } from '../_components/ToggleSwitch'
 import { CopyPromptButton } from '../_components/CopyPromptButton'
 import type { ShopStripe, CheckoutSettings } from '@/lib/shop-settings/types'
+import type { MarketCode } from '@/lib/markets'
+import { stripeIsAvailable } from '@/lib/public-shop-commerce'
 
 // The CLABE rule and the bank list live in `lib/clabe.ts`, shared with the prompt-to-shop cobros chooser.
 import { CLABE_LENGTH, MX_BANKS, OTHER_BANK, clabeComplete, initialBankPick, normalizeClabeInput, pickBank } from '@/lib/clabe'
@@ -49,15 +51,22 @@ export interface PagosInitial {
 
 export default function Pagos({
   initial,
+  market = 'mx',
   stripeError,
   mpError,
 }: {
   initial: PagosInitial
+  /** Outside Mexico the only online rail is Stripe, plus cash in person: the rest is hidden, and its saved values kept. */
+  market?: MarketCode
   stripeError?: string | null
   mpError?: string | null
 }) {
   const { save, saving, toast, dismissToast, isDirty, markDirty } = useSettingsSave()
   const mark = markDirty
+  const mexico = market === 'mx'
+  // US accounts are Stripe Accounts v2, which have no `charges_enabled`: ask the one rule checkout asks,
+  // minus the merchant's own switch: an account they turned off is still connected.
+  const stripeConnected = !!initial.stripe?.charges_enabled || stripeIsAvailable({ ...initial.stripe, enabled: true })
 
   async function handleMpDisconnect() {
     if (!confirm('¿Desconectar Mercado Pago? Dejarás de aceptar pagos con Mercado Pago hasta que lo reconectes.')) return
@@ -127,6 +136,7 @@ export default function Pagos({
       {/* ════════════════════════════════════════════════════════════════════
           Compra Protegida (escrow)
       ════════════════════════════════════════════════════════════════════ */}
+      {mexico ? (
       <section id="proteccion" className="border border-[var(--color-border)] rounded-[var(--r-lg)] p-5 mb-5">
         <div className="flex items-center justify-between mb-3">
           <SectionTitle>Compra Protegida</SectionTitle>
@@ -205,6 +215,7 @@ export default function Pagos({
           </Banner>
         )}
       </section>
+      ) : null}
 
       {/* ════════════════════════════════════════════════════════════════════
           Pagos con tarjeta (Stripe)
@@ -226,7 +237,7 @@ export default function Pagos({
           </Banner>
         )}
 
-        {initial.stripe?.charges_enabled ? (
+        {stripeConnected ? (
           <div className="space-y-3">
             <div className="flex items-center gap-3 bg-[var(--success-soft)] border border-[var(--success)] rounded-[var(--r-md)] px-4 py-3">
               <div className="w-8 h-8 rounded-[var(--r-pill)] bg-[var(--success-soft)] flex items-center justify-center flex-shrink-0">
@@ -310,6 +321,7 @@ export default function Pagos({
       {/* ════════════════════════════════════════════════════════════════════
           MercadoPago
       ════════════════════════════════════════════════════════════════════ */}
+      {mexico ? (
       <section id="mercadopago" className="border border-[var(--color-border)] rounded-[var(--r-lg)] p-5 mb-5">
         <div className="flex items-center justify-between mb-1">
           <SectionTitle>Mercado Pago</SectionTitle>
@@ -384,6 +396,7 @@ export default function Pagos({
           </div>
         )}
       </section>
+      ) : null}
 
       {/* ════════════════════════════════════════════════════════════════════
           Transferencia bancaria (SPEI) — pago directo al vendedor
@@ -392,12 +405,13 @@ export default function Pagos({
         <div className="flex items-center justify-between mb-1">
           <SectionTitle>Pago directo al vendedor</SectionTitle>
           <div className="-mt-3">
-            <CopyPromptButton prompt="¿Es seguro compartir mi CLABE interbancaria con compradores en línea en México? ¿Qué puede hacer alguien con mi CLABE? Verifica con información oficial del sistema SPEI del Banco de México: https://www.banxico.org.mx/sistemas-de-pago/spei.html — ¿Es reversible una transferencia SPEI? ¿Qué riesgos tiene este método de pago para el vendedor?" />
+            {mexico ? <CopyPromptButton prompt="¿Es seguro compartir mi CLABE interbancaria con compradores en línea en México? ¿Qué puede hacer alguien con mi CLABE? Verifica con información oficial del sistema SPEI del Banco de México: https://www.banxico.org.mx/sistemas-de-pago/spei.html — ¿Es reversible una transferencia SPEI? ¿Qué riesgos tiene este método de pago para el vendedor?" /> : null}
           </div>
         </div>
         <p className="text-xs text-[var(--color-muted)] mb-4">
           El comprador te paga directamente (sin protección de Miyagi). Tú confirmas el pago manualmente antes de entregar. Elige los métodos que aceptas.
         </p>
+        {mexico ? (<>
         <div className="divide-y divide-[var(--color-border)]">
           <ToggleSwitch
             checked={bankTransferEnabled}
@@ -503,6 +517,7 @@ export default function Pagos({
             )}
           </div>
         )}
+        </>) : null}
 
         {/* Efectivo al recoger — only meaningful with local pickup */}
         <div className="divide-y divide-[var(--color-border)] mt-2">

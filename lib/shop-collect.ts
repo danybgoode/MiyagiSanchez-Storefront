@@ -33,7 +33,9 @@ const defaultDeps: ShopCollectDeps = {
     const { readShopFresh } = await import('@/lib/listings')
     const read = await readShopFresh(slug)
     if (read.state === 'unavailable') throw new Error(read.reason)
-    return read.state === 'resolved' ? ((read.shop.metadata ?? {}) as Record<string, unknown>) : null
+    if (read.state !== 'resolved') return null
+    // The projection carries the market beside the bag; the delivery rule needs it (a US shop always ships itself).
+    return { ...((read.shop.metadata ?? {}) as Record<string, unknown>), operating_market: read.shop.market_code }
   },
   // FRESH (security lens on PR 497): the cached read could serve a stale `carrier` for a minute after a switch to arranged.
   productSaleFacts: async (slug, productId) => {

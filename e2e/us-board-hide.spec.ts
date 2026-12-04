@@ -66,7 +66,7 @@ test('a US shop is closed to AI assistants until it says exactly yes; Mexico is 
 test('the shop chat answers an agent only for a shop that opted in, and the switch exists only in the US', () => {
   expect(readFileSync(new URL('../app/api/ucp/mcp/route.ts', import.meta.url), 'utf8')).toContain('readShop: readChatShopForAssistants')
   expect(readFileSync(new URL('../lib/shop-chat/server.ts', import.meta.url), 'utf8')).toContain('if (forAssistant && !assistantsMayRead(')
-  expect(readFileSync(new URL('../app/(shell)/shop/manage/settings/[section]/page.tsx', import.meta.url), 'utf8')).toContain("ai_access: mySeller?.market === 'us' ?")
+  expect(readFileSync(new URL('../app/(shell)/shop/manage/settings/[section]/page.tsx', import.meta.url), 'utf8')).toContain("ai_access: market === 'us' ?")
 })
 
 // us-board S2.5 — the maker confirms the board's one rule once. One gate on the board, whatever way an item was published.
