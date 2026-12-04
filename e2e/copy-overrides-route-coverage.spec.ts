@@ -111,7 +111,10 @@ test.describe('sellerCopy sections come from the source file, not the hashed key
     expect(sections).toContain('shop/manage/settings/pagos/wizard')
     // Route groups and private folders are NOT pages and must never become groups.
     expect(sections.some((s) => s.includes('(') || s.includes('_'))).toBe(false)
-    expect(group.sections.every((s) => s.route?.path.startsWith('/'))).toBe(true)
+    // Error sentences and shared words show on many pages: one group each, and neither pretends to be an address.
+    const shared = ['api', 'lib']
+    for (const s of group.sections) expect(s.route?.path.startsWith('/'), s.section).toBe(!shared.includes(s.section))
+    expect(sections).toEqual(expect.arrayContaining(shared))
   })
 })
 

@@ -181,7 +181,7 @@ function sellerCopyRoute(section: string): RouteInfo | null {
   }
   if (!section) return null
   if (section === 'api') return { label: 'Mensajes de error', path: '(aparecen en la página donde ocurren)' }
-  if (section === 'lib' || section.startsWith('lib/')) return { label: 'Textos compartidos', path: '(aparecen en varias páginas del panel)' }
+  if (section === 'lib') return { label: 'Textos compartidos', path: '(aparecen en varias páginas del panel)' }
   return { label: sellerPageLabel(section), path: `/${section}` }
 }
 

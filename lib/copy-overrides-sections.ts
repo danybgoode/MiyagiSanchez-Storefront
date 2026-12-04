@@ -61,10 +61,11 @@ const FILE_DERIVED_NAMESPACES = new Set(['sellerCopy'])
  * it rather than becoming a phantom destination the merchant cannot visit.
  *
  * A route's error sentences (`app/api/sell/…`) show on whichever page called it, so they are ONE group, not one per
- * endpoint: us-board S3.1 added them and the nav went from 33 entries to 126.
+ * endpoint; the words kept in `lib/` likewise: us-board S3.1 added them and the nav went from 33 entries to 126.
  */
 export function pageDirForSourceFile(file: string): string {
   if (file.startsWith('app/api/')) return 'api'
+  if (file.startsWith('lib/')) return 'lib'
   const withoutFile = file.replace(/\/[^/]+$/, '')
   const segments = withoutFile
     .split('/')
