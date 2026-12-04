@@ -39,7 +39,7 @@ test('the setup guide does not ask a US shop to set up shipping', () => {
 
 test('the rail hides what only a Mexican shop can use, and changes nothing in Mexico', () => {
   const keys = (groups: ReadonlyArray<{ entries: ReadonlyArray<{ key: string }> }>) => groups.flatMap((g) => g.entries.map((e) => e.key))
-  const mexican = ['vender', 'cobros', 'mercadolibre', 'sorteos', 'plan', 'suscripcion']
+  const mexican = ['vender', 'cobros', 'mercadolibre', 'sorteos', 'plan', 'suscripcion', 'suscripciones', 'contenido']
   for (const tree of [SELLER_NAV, SELLER_NAV_MOBILE_OVERFLOW_GROUPS]) {
     expect(filterNavByMarket(tree as typeof SELLER_NAV, 'mx')).toBe(tree)
     const us = keys(filterNavByMarket(tree as typeof SELLER_NAV, 'us'))

@@ -180,6 +180,8 @@ function sellerCopyRoute(section: string): RouteInfo | null {
     return { label: 'Sin página asignada (revisar seller-population.json)', path: '(no derivado de un archivo fuente)' }
   }
   if (!section) return null
+  if (section === 'api') return { label: 'Mensajes de error', path: '(aparecen en la página donde ocurren)' }
+  if (section === 'lib') return { label: 'Textos compartidos', path: '(aparecen en varias páginas del panel)' }
   return { label: sellerPageLabel(section), path: `/${section}` }
 }
 

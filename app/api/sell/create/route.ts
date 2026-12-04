@@ -238,6 +238,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `La moneda de esta tienda es ${listingCurrency}.`, field: 'currency' }, { status: 422 })
   }
 
+  // us-board S4.2: a subscription is charged on the PLATFORM account and paid out to a v1 Stripe account, which a US shop
+  // does not have — publishing one put up a listing nobody could ever pay for.
+  if (isSubscription && listingCurrency !== 'MXN') {
+    return NextResponse.json({ error: 'Las suscripciones todavía no están disponibles para tiendas de Estados Unidos.', field: 'listing_type' }, { status: 422 })
+  }
+
   // ── Can a buyer pay for this online? (listing-readiness S1.2) ─────────────
   // The new-listing form was the one door that never asked: a product went live on a shop with no payment method, a
   // buyer made an offer, the seller accepted it, and nobody could pay (miel-verduras, 2026-11-11). The SAME rule as

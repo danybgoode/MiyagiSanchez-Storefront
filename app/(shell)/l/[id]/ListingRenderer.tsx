@@ -362,7 +362,7 @@ export async function ListingPage({
   const hasBuyablePrice = !!(listing.price_cents && listing.price_cents > 0)
   const repuve = listing.metadata?.repuve as { status?: string; folio?: string; verified_at?: string } | undefined
   const showRepuve = listing.category === 'autos' && !!repuve?.status
-  const eventDetails = readEventDetails(listing)
+  const eventDetails = readEventDetails(listing, presentation.htmlLang)
   const shopSettings = (shopMeta?.settings ?? {}) as Record<string, unknown>
   const calcomSettings = shopSettings.calcom as { connected?: boolean; booking_url?: string; event_type_title?: string } | undefined
   const ordersSettings = shopSettings.orders as { processing_time?: string } | undefined

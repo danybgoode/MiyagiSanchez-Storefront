@@ -270,7 +270,7 @@ export function toUcpListing(
 
   // ── Trust ───────────────────────────────────────────────────────────────────
   const listingMeta = listing.metadata ?? {}
-  const event = readEventDetails(listing)
+  const event = readEventDetails(listing, resolveMarketPresentation(marketCode).htmlLang)
   // Rental pricing semantics — rate period + refundable deposit (pesos → cents),
   // read from the same metadata.attrs the PDP date picker uses (S4.2).
   const rentalAttrs = (listingMeta.attrs ?? {}) as Record<string, unknown>

@@ -171,8 +171,8 @@ export const SELLER_NAV: SellerNavGroup[] = [
     label: 'Crecer',
     entries: [
       { key: 'promociones', label: 'Cupones', href: '/shop/manage/promotions', icon: 'iconoir-percentage-circle' },
-      { key: 'suscripciones', label: 'Suscripciones', href: '/shop/manage/subscriptions', icon: 'iconoir-refresh-double' },
-      { key: 'contenido', label: 'Contenido', href: '/shop/manage/content', icon: 'iconoir-book' },
+      { key: 'suscripciones', label: 'Suscripciones', href: '/shop/manage/subscriptions', icon: 'iconoir-refresh-double', mxOnly: true },
+      { key: 'contenido', label: 'Contenido', href: '/shop/manage/content', icon: 'iconoir-book', mxOnly: true },
       { key: 'sorteos', label: 'Sorteos', href: '/shop/manage/sweepstakes', icon: 'iconoir-gift', mxOnly: true },
       { key: 'analitica', label: 'Analíticas', href: '/shop/manage/analytics', icon: 'iconoir-graph-up' },
       // Gated on ops.profit_enabled: the page itself still notFound()s while the
@@ -261,7 +261,7 @@ export function filterNavByEnabledFlags<G extends { entries: SellerNavEntry[] }>
 
 /**
  * Drop what only a Mexican shop can use: the counter and pay links (the backend refuses other countries), Mercado Libre,
- * sweepstakes (SEGOB permits), the plan in pesos and the paid plans. The pages themselves still answer for an old link.
+ * sweepstakes (SEGOB permits), subscriptions and their content library (charged on the platform account, v1 Stripe only), the plan in pesos and the paid plans. The pages themselves still answer for an old link.
  */
 export function filterNavByMarket<G extends { entries: SellerNavEntry[] }>(groups: G[], market: string): G[] {
   if (market === 'mx') return groups

@@ -772,7 +772,7 @@ function StepListing({
         <FieldError msg={errors.category} />
       </div>
 
-      {/* Listing type */}
+      {/* Listing type. A subscription is charged on the platform's own account, so only a peso shop can sell one. */}
       <div>
         <Label>Tipo de anuncio</Label>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -783,7 +783,7 @@ function StepListing({
             { key: 'rental',       label: '🔑 Renta',        hint: 'Alquiler por tiempo' },
             { key: 'digital',      label: '💻 Digital',      hint: 'PDF, ZIP, MP3, video, plantillas…' },
             { key: 'subscription', label: '🔔 Suscripción',  hint: 'Contenido mensual / acceso recurrente' },
-          ] as const).map(t => {
+          ] as const).filter(t => t.key !== 'subscription' || currency === 'MXN').map(t => {
             const isEventoChoice = t.key === 'evento'
             const active = isEventoChoice ? evento : listingType === t.key && !evento
             return (
