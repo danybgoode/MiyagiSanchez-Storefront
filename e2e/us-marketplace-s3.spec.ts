@@ -7,12 +7,12 @@ const ROOT = process.cwd()
 const source = (relative: string) => readFileSync(path.join(ROOT, relative), 'utf8')
 
 test.describe('US marketplace Sprint 3 contract', () => {
-  test('the literal US landing is a thin adapter over the shared marketplace home', () => {
+  test('the US landing is the board, and Mexico keeps the shared marketplace home', () => {
     const us = source('app/(us-site)/us/page.tsx')
     const shared = source('app/(mx-site)/mx/page.tsx')
 
-    expect(us).toContain("import { MarketHomePage } from '@/app/(mx-site)/mx/page'")
-    expect(us).toContain("MarketHomePage({ market: 'us' })")
+    expect(us).toContain('<UsBoardHome />')
+    expect(us).not.toContain('MarketHomePage')
     expect(us).not.toContain('OperatorApplication')
     expect(shared).toContain('export async function MarketHomePage')
     expect(shared).toContain('getRecentListings(RECIEN_LLEGADO_FETCH_LIMIT, market)')

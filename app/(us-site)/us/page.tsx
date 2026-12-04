@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { MarketHomePage } from '@/app/(mx-site)/mx/page'
+import UsBoardHome from '@/components/us-board/UsBoardHome'
 import { marketLandingMetadata } from '@/lib/market-seo'
 
 // 2026-11-13: per request, not ISR. The chrome follows the visitor's stored ES/EN choice (`lib/site-language.ts`),
@@ -8,12 +8,12 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: { absolute: 'Miyagi Sánchez United States — Marketplace' },
-  description: 'Browse independent US shops and listings in the Miyagi Sánchez marketplace.',
+  description: 'A board of things made, designed or found by a person. Meet the maker, then buy from them directly.',
   robots: { index: true, follow: true },
   ...marketLandingMetadata('us'),
 }
 
-/** Literal US landing adapter; the implementation is shared with Mexico. */
+/** The US home is the board (us-board S4.1). Mexico keeps its own home. */
 export default function UnitedStatesMarketplacePage() {
-  return MarketHomePage({ market: 'us' })
+  return <UsBoardHome />
 }

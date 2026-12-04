@@ -1,0 +1,42 @@
+/* The US home as a corkboard (us-board S4.1). Like the poster, the picture keeps its own colours in both themes. */
+.cork {
+  composes: corkTexture from './texture.module.css';
+  padding: 34px 20px 30px;
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 7px rgb(107 74 43), inset 0 0 0 9px rgb(138 98 57), inset 0 6px 28px rgb(0 0 0 / 0.45);
+}
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 16px; margin: 0 auto; padding: 0; list-style: none; }
+@media (min-width: 720px) { .cork { padding: 44px 36px 40px; } .notes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 28px; } }
+/* Few notes sit together in the middle, instead of one lonely column at the left. */
+.few { grid-template-columns: repeat(auto-fit, minmax(0, 250px)); justify-content: center; }
+@media (max-width: 719px) { .few { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); } }
+.note { position: relative; transform: rotate(-1.2deg); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)) drop-shadow(2px 7px 6px rgb(40 20 0 / 0.4)); }
+.note:nth-child(3n + 2) { transform: rotate(1.5deg); }
+.note:nth-child(4n + 3) { transform: rotate(-0.4deg) translateY(5px); }
+.note::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  z-index: 2;
+  width: 17px;
+  height: 17px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgb(255 255 255) 0 6%, rgb(255 141 122) 10%, rgb(212 38 26) 45%, rgb(125 15 8) 92%);
+  box-shadow: 4px 7px 6px -1px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+.paper { composes: paperTexture from './texture.module.css'; display: block; height: 100%; box-sizing: border-box; padding: 9px 9px 11px; text-decoration: none; }
+.paper:focus-visible { outline: 3px solid rgb(255 255 255); outline-offset: 2px; }
+.photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: rgb(226 218 200); }
+.by { display: block; margin-top: 9px; font-size: 15px; line-height: 1.2; color: rgb(28 28 28); overflow-wrap: anywhere; }
+.title { display: -webkit-box; margin-top: 5px; overflow: hidden; font-size: 12.5px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.price { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; }
+.spot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 190px; padding-top: 24px; text-align: center; }
+.spotTitle { font-size: 22px; line-height: 1; color: rgb(28 28 28); }
+.spotBody { font-size: 13px; line-height: 1.4; white-space: pre-line; }
+.spotCta { padding-top: 8px; border-top: 1px dashed rgb(138 133 120); font-size: 13px; text-decoration: underline; }
+.heart { position: absolute; top: 13px; right: 13px; z-index: 3; }
+.shelf { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 190px); gap: 12px; margin: 0; padding: 0 0 8px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; }
+.shelf > li { position: relative; min-width: 0; scroll-snap-align: start; }
