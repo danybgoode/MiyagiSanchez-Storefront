@@ -2,7 +2,8 @@
 
 /* eslint-disable react-hooks/set-state-in-effect, react-hooks/immutability, react-hooks/exhaustive-deps -- S2 mechanically localizes this pre-existing checkout state machine; changing its sequencing belongs to a dedicated money-path change. */
 
-import { BuyerCopyText, useBuyerCopy, useBuyerFormatters } from '@/app/components/BuyerPresentationContext'
+import { BuyerCopyText, useBuyerCopy, useBuyerFormatters, useBuyerPresentation } from '@/app/components/BuyerPresentationContext'
+import { couponErrorText } from '@/lib/coupon-errors'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import CheckoutPayButton from '@/app/components/CheckoutPayButton'
@@ -107,6 +108,7 @@ export default function CheckoutExperience({
   market?: MarketCode
 }) {
   const formatters = useBuyerFormatters()
+  const { language } = useBuyerPresentation()
   const formatCents = (cents: number, currency: string) => formatters.currency(cents, currency, { maximumFractionDigits: 0 })
   const copy = useBuyerCopy()
   // Single-item event admissions can be N units; the bundle path keeps quantity 1
@@ -187,16 +189,16 @@ export default function CheckoutExperience({
     try {
       const qs = new URLSearchParams({ sellerId, code, itemsCents: String(itemsCents) })
       const res = await fetch(`/api/checkout/validate-coupon?${qs}`)
-      const data = await res.json() as { valid?: boolean; code?: string; discount_cents?: number; message?: string }
+      const data = await res.json() as { valid?: boolean; code?: string; discount_cents?: number; message?: string; reason?: string }
       if (!res.ok || !data.valid) {
         setAppliedCoupon(null)
-        setCouponError(data.message ?? 'Cupón no válido.')
+        setCouponError(couponErrorText(language, data))
         return
       }
       setAppliedCoupon({ code: data.code ?? code, discountCents: data.discount_cents ?? 0 })
       setCouponInput(data.code ?? code)
     } catch {
-      setCouponError('No se pudo validar el cupón. Intenta de nuevo.')
+      setCouponError(couponErrorText(language))
     } finally {
       setCouponValidating(false)
     }

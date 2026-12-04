@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { readEventDetails } from '../lib/event-listing'
+import { couponErrorText } from '../lib/coupon-errors'
 import { toUcpListing } from '../lib/ucp/schema'
 import type { Listing } from '../lib/types'
 
@@ -32,4 +33,12 @@ test('the widget on a maker\'s own site: the browser lets its key through, and t
   // The AI switch does not close a maker's own widget; another shop's key does not open it either.
   expect(route).toContain('embedSlug !== null && embedSlug === listing?.shop?.slug')
   expect(route).toContain('ownWidget ? hiddenFromUsBoard(code, listing?.shop) : hiddenFromAssistants(code, listing?.shop)')
+})
+
+test('a refused discount code says why in the buyer\'s language', () => {
+  const refusal = { reason: 'expired', message: 'Este cupón ya expiró.' }
+  expect(couponErrorText('en', refusal)).toBe('This code has expired.')
+  expect(couponErrorText('es', refusal)).toBe('Este cupón ya expiró.')
+  for (const reason of [undefined, 'not_found', 'constructor']) expect(couponErrorText('en', { reason, message: 'Cupón no válido.' })).toBe('That code isn’t valid.')
+  expect(couponErrorText('en')).toMatch(/Try again/)
 })
