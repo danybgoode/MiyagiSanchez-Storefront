@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias -- plain script pasted on other people's sites; its callbacks are old-style functions on purpose */
+/* eslint-disable @typescript-eslint/no-this-alias, @typescript-eslint/no-unused-vars -- plain script for other sites, in old syntax on purpose: function callbacks, and catch always names its error */
 /*!
  * Miyagi Sánchez — Embeddable Widget loader (07 · Embeddable Widget, Sprint 2).
  *
