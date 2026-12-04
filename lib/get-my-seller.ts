@@ -21,6 +21,7 @@ import { cache } from 'react'
 import { currentUser, auth } from '@clerk/nextjs/server'
 import { DEFAULT_MARKET, isMarketCode, type MarketCode } from '@/lib/markets'
 import { resolveMarketPresentation } from '@/lib/market-presentation'
+import { boardRuleAcceptedAt } from './us-board'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -44,6 +45,8 @@ export interface MySeller {
    * every seller on the platform today is explicitly stamped with.
    */
   market: MarketCode
+  /** The US board rule (lib/us-board.ts): confirmed already? Read from the seller, which is what the board reads. */
+  boardRuleAccepted: boolean
   locale: string
   currency: string
 }
@@ -74,7 +77,7 @@ export const getMySeller = cache(async (): Promise<MySeller | null> => {
   const { seller } = await res.json() as {
     seller: {
       id: string; slug: string; name: string; location: string | null
-      metadata?: { operating_market?: unknown } | null
+      metadata?: ({ operating_market?: unknown } & Record<string, unknown>) | null
     }
   }
   const market = isMarketCode(seller.metadata?.operating_market)
@@ -87,6 +90,7 @@ export const getMySeller = cache(async (): Promise<MySeller | null> => {
     name: seller.name,
     location: seller.location ?? null,
     market,
+    boardRuleAccepted: boardRuleAcceptedAt(seller.metadata) !== null,
     locale: presentation.htmlLang,
     currency: presentation.currency,
   }

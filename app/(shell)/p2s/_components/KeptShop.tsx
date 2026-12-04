@@ -8,6 +8,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { Banner } from '@/components/feedback/Banner'
+import { BoardRuleCheckbox } from '@/components/seller/BoardRule'
+import { saveBoardRule } from '@/lib/board-rule-client'
 import { patchShop, publishShop } from '@/lib/prompt-to-shop/client'
 import { READINESS_COPY } from '@/lib/listing-readiness'
 import type { ChooserState } from '@/lib/prompt-to-shop/cobros'
@@ -57,6 +59,7 @@ export default function KeptShop({
   correosAvailable,
   shape,
   seedRows,
+  askBoardRule = false,
 }: {
   view: CanvasView
   shopSlug: string | null
@@ -76,6 +79,8 @@ export default function KeptShop({
   shape: BusinessShape
   /** one-front-door-both-markets D9 — the merchant's own rows still to upload (none once their titles are products). */
   seedRows?: SeedRow[]
+  /** A US shop that has not confirmed the board rule yet (us-board S2.5). */
+  askBoardRule?: boolean
 }) {
   const { ARMAR: ARMAR_COPY, CHECKLIST: CHECKLIST_COPY, CHECKLIST_LABELS, PHOTO: PHOTO_COPY, PUBLISH: PUBLISH_COPY } = useBuilderCopy()
   const router = useRouter()
@@ -85,6 +90,7 @@ export default function KeptShop({
   const publicPath = shopSlug ? `${marketBasePath(market === 'us' ? 'us' : 'mx')}/s/${shopSlug}` : null
   const [publishing, setPublishing] = useState<{ kind: 'idle' | 'busy' } | { kind: 'error'; message: string; notReady?: boolean }>({ kind: 'idle' })
   const [justPublished, setJustPublished] = useState(false)
+  const [boardRule, setBoardRule] = useState(false)
 
   const draftId = view.shop.id
   const publishedCards = (ownCards ?? []).filter((c) => c.published)
@@ -99,6 +105,9 @@ export default function KeptShop({
   async function runPublish(opts: { asCatalog?: boolean } = {}) {
     if (publishing.kind === 'busy') return
     setPublishing({ kind: 'busy' })
+    // Before publishing, so the items reach the board at once. If it cannot be saved the items still publish to the booth,
+    // and the dashboard asks again.
+    if (askBoardRule && boardRule) await saveBoardRule()
     const result = await publishShop(undefined, opts)
     if (!result.ok) {
       setPublishing({ kind: 'error', message: result.message, notReady: result.notReady })
@@ -161,8 +170,9 @@ export default function KeptShop({
           ) : null}
           {publish.enabled && unpublished > 0 ? (
             <>
+              {askBoardRule ? <BoardRuleCheckbox checked={boardRule} onChange={setBoardRule} label={PUBLISH_COPY.boardRule} /> : null}
               <div>
-                <Button type="button" variant="primary" onClick={() => runPublish()} disabled={publishing.kind === 'busy'} data-testid="p2s-publish">
+                <Button type="button" variant="primary" onClick={() => runPublish()} disabled={publishing.kind === 'busy' || (askBoardRule && !boardRule)} data-testid="p2s-publish">
                   {publishing.kind === 'busy' ? PUBLISH_COPY.publishing : PHOTO_COPY.publish}
                 </Button>
               </div>

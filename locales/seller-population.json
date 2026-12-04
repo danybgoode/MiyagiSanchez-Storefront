@@ -141,6 +141,7 @@
     "app/(shell)/shop/manage/tienda/WallComposer.tsx",
     "app/(shell)/shop/manage/tienda/WallTab.tsx",
     "app/(shell)/shop/manage/tienda/page.tsx",
+    "components/seller/BoardRule.tsx",
     "components/seller/PendingListingDeleteProvider.tsx",
     "components/seller/SellerPageHeader.tsx",
     "components/seller/SellerPageSkeleton.tsx"
@@ -3127,6 +3128,16 @@
       ]
     },
     {
+      "file": "components/seller/BoardRule.tsx",
+      "keys": [
+        "s_717bedea36fcffd9",
+        "s_ca61fc6b467cc1ac",
+        "s_f60e053dad83b00e",
+        "s_21467ce944e08e64",
+        "s_9f0c33796b4dcce5"
+      ]
+    },
+    {
       "file": "components/seller/PendingListingDeleteProvider.tsx",
       "keys": [
         "s_29fa864fd744397e",
@@ -4148,6 +4159,10 @@
     {
       "key": "s_213216bd2f922f27",
       "source": "Mercado Libre — Configuración"
+    },
+    {
+      "key": "s_21467ce944e08e64",
+      "source": "Todo lo que vendo aquí lo hizo, lo diseñó o lo encontró una persona. Nada de arte hecho con IA ni dropshipping."
     },
     {
       "key": "s_214cb22a18b368e2",
@@ -6626,6 +6641,10 @@
       "source": "¿Quién paga el envío de regreso?"
     },
     {
+      "key": "s_717bedea36fcffd9",
+      "source": "Confirmar"
+    },
+    {
       "key": "s_719d0bc02d1e9775",
       "source": "Toda tu tienda dentro de un iframe."
     },
@@ -8044,6 +8063,10 @@
     {
       "key": "s_9efa7b54d06f20c5",
       "source": "Ej: iPhone 14 Pro 256 GB negro espacial, Toyota Corolla 2021, Clases de guitarra..."
+    },
+    {
+      "key": "s_9f0c33796b4dcce5",
+      "source": "Tus productos ya se ven en tu Booth. Para que también salgan en el tablero, junto a los de otros creadores, confirma esto:"
     },
     {
       "key": "s_9f23189c380045a5",
@@ -9566,6 +9589,10 @@
       "source": "Botón de compra"
     },
     {
+      "key": "s_ca61fc6b467cc1ac",
+      "source": "Falta un paso para salir en el tablero de Estados Unidos"
+    },
+    {
       "key": "s_ca7531336c2c1640",
       "source": "Monto:"
     },
@@ -11004,6 +11031,10 @@
     {
       "key": "s_f6074511ae1947f3",
       "source": "se piden datos de pago en tu página."
+    },
+    {
+      "key": "s_f60e053dad83b00e",
+      "source": "No se pudo guardar. Inténtalo de nuevo."
     },
     {
       "key": "s_f615e73451c9224b",

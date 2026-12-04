@@ -1,5 +1,6 @@
 import { satisfactionAnswered } from '@/lib/growth-track'
 import { redirect } from 'next/navigation'
+import { getMySeller } from '@/lib/get-my-seller'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { ensureSupabaseShopMirror, syncSupabaseListingMirror, type MedusaSellerForMirror } from '@/lib/provisioning'
@@ -171,6 +172,8 @@ export default async function ManagePage() {
   })
   const catalogOnly = catalogReason !== null
 
+  const mySeller = await getMySeller()
+
   return (
     <ManageDashboard
       shop={{
@@ -183,6 +186,8 @@ export default async function ManagePage() {
       pendingOffersCount={pendingOffersCount ?? 0}
       pendingOrdersCount={pendingOrdersCount ?? 0}
       setupSteps={setupSteps}
+      askBoardRule={mySeller?.market === 'us' && !mySeller.boardRuleAccepted}
+      market={mySeller?.market}
       catalogOnly={catalogOnly}
       catalogReason={catalogReason ?? 'payment'}
       guideDismissed={guideDismissed}

@@ -323,6 +323,7 @@ export const COBROS_COPY_EN = {
 } satisfies Widen<typeof COBROS_COPY>
 
 export const PUBLISH_COPY_EN = {
+  boardRule: 'Everything I sell here was made, designed or found by a person. No AI-made art and no dropshipping.',
   publishing: 'Publishing…',
   done: (live: number) => (live === 1 ? 'Done: your product is now live.' : `Done: your ${live} products are now live.`),
   partial: (ok: number, failed: number) => `We published ${ok}. ${failed === 1 ? 'One could not be published' : `${failed} could not be published`}: try again.`,

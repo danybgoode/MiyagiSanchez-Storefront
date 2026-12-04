@@ -676,13 +676,18 @@ test.describe('population guard · a shop page shows the shop\'s OWN catalog, an
     // lines. Now that a shop page reads its own catalog, the shop's operating market
     // is the one thing keeping /us/s/<mx-shop> and /mx/s/<us-shop> apart.
     const MARKET_404 = 'if (market && readPublicSellerMarket(shop)?.market_code !== market) notFound()'
-    for (const file of [
-      ['app', '(shell)', 's', '[slug]', 'ShopRenderer.tsx'],
-      ['app', '(shell)', 's', '[slug]', 'c', '[collection]', 'page.tsx'],
-    ]) {
-      const stripped = stripComments(readFileSync(join(ROOT, ...file), 'utf8'))
-      expect(stripped, file.join('/')).toContain(MARKET_404)
-    }
+    const collection = ['app', '(shell)', 's', '[slug]', 'c', '[collection]', 'page.tsx']
+    expect(stripComments(readFileSync(join(ROOT, ...collection), 'utf8')), collection.join('/')).toContain(MARKET_404)
+
+    // The shop home forwards a wrong-country address to the shop's own country (us-board S2.5). The boundary is the same:
+    // inside the mismatch block the ONLY two exits are that redirect, built from the shop's own market, and the 404.
+    const renderer = stripComments(readFileSync(join(ROOT, 'app', '(shell)', 's', '[slug]', 'ShopRenderer.tsx'), 'utf8'))
+    const block = /const shopMarket = readPublicSellerMarket\(shop\)\s*if \(market && shopMarket\?\.market_code !== market\) \{([\s\S]*?)\n  \}/.exec(renderer)?.[1]
+    expect(block, 'the mismatch block').toBeTruthy()
+    expect(block!.trim().endsWith('notFound()')).toBe(true)
+    expect(block!.match(/permanentRedirect\([^)]*\)/g)).toEqual(['permanentRedirect(`/${shopMarket.market_code}/s/${shop.slug}`)'])
+    expect(block).toContain('isShopPreviewPrivateBySlug(')
+    expect(block).not.toContain('return')
   })
 
   test('no surface reads a marketplace-filtered single-shop catalog any more', () => {

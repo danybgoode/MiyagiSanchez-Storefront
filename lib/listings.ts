@@ -28,7 +28,7 @@ import {
   type OwnedShopPriceGridResult,
   type SellerPrice,
 } from './owned-market'
-import { hiddenFromUsBoard, withoutHiddenUsShops } from './us-board'
+import { boardPage, offUsBoard, withoutHiddenUsShops } from './us-board'
 import {
   pickFeatured,
   curateGrid,
@@ -175,6 +175,25 @@ export async function searchListings(
   if (unconfigured) {
     return { listings: [], total: 0, page, ...marketMetaUnavailable(unconfigured) }
   }
+  if (decision.market.code === 'us') {
+    // The US board filters after the backend pages (lib/us-board.ts `boardPage`), so it reads whole and cuts here.
+    try {
+      const board = await boardPage<Listing>(async (p, limit) => {
+        const pageRes = await marketCatalogFetch(decision.query, `/store/listings${buildQuery({ ...params, page: String(p), limit })}`, {
+          next: { revalidate: CACHE.CATALOG, tags: ['listings'] },
+        } as RequestInit)
+        if (!pageRes.ok) throw new MarketFilterUnconfirmedError(await unavailableResponseOrThrow(pageRes, decision.market, 'searchListings'))
+        const { value, unavailable } = takeMarketScopedField<Listing[]>(decision.market, await pageRes.json(), 'listings', [])
+        if (unavailable) throw new MarketFilterUnconfirmedError(unavailable)
+        return value
+      }, (rows) => withoutHiddenUsShops('us', rows).listings, page, 24)
+      return { ...board, page, ...marketMetaFor(decision.market) }
+    } catch (error) {
+      const state = unavailableStateOrRethrow(error)
+      console.error('[listings] searchListings market filter unconfirmed', state.reason)
+      return { listings: [], total: 0, page, ...marketMetaUnavailable(state) }
+    }
+  }
   const qs = buildQuery({ ...params, page: String(page), limit: 24 })
 
   const res = await marketCatalogFetch(decision.query, `/store/listings${qs}`, {
@@ -192,11 +211,9 @@ export async function searchListings(
     console.error('[listings] searchListings market filter unconfirmed', unavailable.reason)
     return { listings, total: 0, page, ...marketMetaUnavailable(unavailable) }
   }
-  // us-board decision 4: unclaimed imported US shops leave the board on 9 Dec (lib/us-board.ts).
-  const visible = withoutHiddenUsShops(decision.market.code, listings)
   return {
-    listings: visible.listings,
-    total: Math.max(0, (data.total ?? 0) - visible.removed),
+    listings,
+    total: data.total ?? 0,
     page: data.page ?? page,
     ...marketMetaFor(decision.market),
   }
@@ -219,6 +236,13 @@ export async function countListings(
   }
   const unconfigured = marketCredentialUnavailable(decision.market)
   if (unconfigured) return { total: 0, ...marketMetaUnavailable(unconfigured) }
+  // The board's own total, for the same reason as above.
+  if (decision.market.code === 'us') {
+    const board = await searchListings({ ...params, page: '1' }, 'us')
+    return board.market_unavailable
+      ? { total: 0, ...marketMetaUnavailable(board.market_unavailable) }
+      : { total: board.total, ...marketMetaFor(decision.market) }
+  }
   const qs = buildQuery({ ...params, page: '1', limit: 1 })
 
   const res = await marketCatalogFetch(decision.query, `/store/listings${qs}`, {
@@ -911,7 +935,7 @@ const getCategoryCountsCached = unstable_cache(
       const { value, unavailable } = takeMarketScopedField<Listing[]>(market, await res.json(), 'listings', [])
       if (unavailable) throw new MarketFilterUnconfirmedError(unavailable)
       return value
-    }, (l) => !hiddenFromUsBoard(market.code, l.shop))
+    }, (l) => !offUsBoard(market.code, l.shop))
     return liveCategoryCounts(counts)
   },
   ['category-counts'],

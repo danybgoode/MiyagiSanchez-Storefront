@@ -408,6 +408,8 @@
     "l.id.page.edf5a7c6": "You will receive the file upon completing payment.",
     "l.id.page.df30f883": "Return policy",
     "l.id.page.1b48b9a5": "Returns accepted for",
+    "l.id.page.boardRule": "Everything on the US board should be made, designed or found by a person.",
+    "l.id.page.reportItem": "Report this item",
     "l.id.page.93d35159": "View original listing",
     "l.page.heading": "Everything for sale here",
     "l.page.9a0dd489": "results",
@@ -3449,6 +3451,11 @@
     }
   },
   "sellerCopy": {
+    "s_21467ce944e08e64": "Everything I sell here was made, designed or found by a person. No AI-made art and no dropshipping.",
+    "s_717bedea36fcffd9": "Confirm",
+    "s_9f0c33796b4dcce5": "Your items already show in your booth. To put them on the board too, beside other makers, confirm this:",
+    "s_ca61fc6b467cc1ac": "One step left to get on the US board",
+    "s_f60e053dad83b00e": "We couldn’t save that. Try again.",
     "s_9e145afdcd0ca2f1": "AI assistants",
     "s_b2944de170ce37dd": "Let AI assistants read my shop",
     "s_b3cb9efd01c372fb": "When this is on, assistants like Claude or ChatGPT can find your items and show them to people who are looking. When it is off, they don’t get them from us.",
