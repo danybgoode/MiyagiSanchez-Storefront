@@ -188,7 +188,8 @@ ${puestoLlmsSection(base)}
 A separate US marketplace, in English and US dollars, for things made, designed or found by a person.
 - [US marketplace](${base}/us): independent US shops; the front page rotates daily, one item per shop.
 - [Browse US listings](${base}/us/l)
-- [Sell in the US](${base}/us/sell): open a free shop; payments go to the seller's own Stripe account.
+- [Get a free booth](${base}/us/booth): no listing fee, no monthly fee, no cut of the sale, unlimited items; payments go to the maker's own Stripe account.
+- [The promise](${base}/us/promise): makers own their work, and we do not train AI on it.
 Mexico and the US never mix: a US listing is priced in USD, a Mexican one in MXN.
 
 ## How to start

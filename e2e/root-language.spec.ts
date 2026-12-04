@@ -103,7 +103,7 @@ test.describe('rootLanguageRedirect · one hop, never a loop', () => {
 test.describe('the front door wires language to destination', () => {
   test('each document sends a seller to the landing in its own language', () => {
     expect(sellerLandingPath('mx')).toBe('/')
-    expect(sellerLandingPath('us')).toBe('/us/sell')
+    expect(sellerLandingPath('us')).toBe('/us/booth')
   })
 
   test('language decides the document; region still only RECOMMENDS a market', () => {

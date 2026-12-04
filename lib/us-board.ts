@@ -22,3 +22,30 @@ export function withoutHiddenUsShops<T extends { shop?: ShopLike }>(market: stri
   const kept = listings.filter((l) => !hiddenFromUsBoard(market, l.shop, now))
   return { listings: kept, removed: listings.length - kept.length }
 }
+
+// ── AI assistants (us-board decision 5) ───────────────────────────────────────
+
+/** `settings.ai_access.assistants` on the shop. The Backend's public projection passes only this one key through. */
+export const AI_ACCESS_KEY = 'ai_access'
+
+/**
+ * May an AI assistant read this shop? In the US each shop chooses, and the answer is no until it says yes: only the
+ * exact boolean `true` opens it, so a missing, malformed or not-yet-synced setting stays closed. Mexico is unchanged.
+ */
+export function assistantsMayRead(market: string | null | undefined, shop: { metadata?: unknown } | null | undefined): boolean {
+  if (market !== 'us') return true
+  const meta = shop?.metadata as { settings?: { ai_access?: { assistants?: unknown } | null } | null } | null | undefined
+  return meta?.settings?.[AI_ACCESS_KEY]?.assistants === true
+}
+
+type AgentShop = { clerk_user_id?: string | null; metadata?: unknown } | null | undefined
+
+/** What an agent surface (UCP, MCP) must not show: a shop off the US board, or one that has not opted in. */
+export function hiddenFromAssistants(market: string | null | undefined, shop: AgentShop, now: number = Date.now()): boolean {
+  return hiddenFromUsBoard(market, shop, now) || !assistantsMayRead(market, shop)
+}
+
+export function forAssistants<T extends { shop?: AgentShop }>(market: string | null | undefined, listings: T[], now: number = Date.now()): { listings: T[]; removed: number } {
+  const kept = listings.filter((l) => !hiddenFromAssistants(market, l.shop, now))
+  return { listings: kept, removed: listings.length - kept.length }
+}

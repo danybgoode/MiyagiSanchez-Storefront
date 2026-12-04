@@ -2,7 +2,6 @@ import { unstable_cache } from 'next/cache'
 import type { Listing, Shop, SearchParams } from './types'
 import { formatPrice } from './format-price'
 import { readAllSellerProducts } from './seller-product-pages'
-import { CATEGORIES } from './types'
 import { CACHE } from './cache-policy'
 import { buildQuery, isPrintPlacementListing } from './listing-query'
 import { deriveCarFacets, type CarFacets, type CarFacetInput } from './car-facets'
@@ -29,7 +28,7 @@ import {
   type OwnedShopPriceGridResult,
   type SellerPrice,
 } from './owned-market'
-import { withoutHiddenUsShops } from './us-board'
+import { hiddenFromUsBoard, withoutHiddenUsShops } from './us-board'
 import {
   pickFeatured,
   curateGrid,
@@ -37,6 +36,8 @@ import {
   liveCategoryCounts,
   windowSeed,
   daySeed,
+  countByCategory,
+  COUNT_PAGE_SIZE,
   unionById,
   type CategoryCount,
 } from './home-curation'
@@ -899,12 +900,18 @@ export async function getCuratedListings(now = Date.now(), market?: unknown): Pr
  * Cached ~5 min behind the listings tag.
  */
 const getCategoryCountsCached = unstable_cache(
-  async (market: string): Promise<CategoryCount[]> => {
-    const totals = await Promise.all(
-      CATEGORIES.map(c => countListings({ category: c.key }, market)),
-    )
-    const counts: Record<string, number> = {}
-    CATEGORIES.forEach((c, i) => { counts[c.key] = totals[i].total })
+  async (marketCode: string, marketQuery: string): Promise<CategoryCount[]> => {
+    // us-board: one pass over the catalog instead of one request PER category. The backend reads the whole catalog (and
+    // one query per shop) for every request, so 17 counts in parallel made the first visit after a deploy take about 20 s.
+    const market = requireMarket(marketCode)
+    const counts = await countByCategory(async (page) => {
+      // NOT `fetchListings`: that one answers [] when the backend fails, and an empty count would be cached as the truth.
+      const res = await marketCatalogFetch(marketQuery, `/store/listings?limit=${COUNT_PAGE_SIZE}&page=${page}`, { cache: 'no-store' })
+      if (!res.ok) throw new Error(`category counts failed (${res.status})`)
+      const { value, unavailable } = takeMarketScopedField<Listing[]>(market, await res.json(), 'listings', [])
+      if (unavailable) throw new MarketFilterUnconfirmedError(unavailable)
+      return value
+    }, (l) => !hiddenFromUsBoard(market.code, l.shop))
     return liveCategoryCounts(counts)
   },
   ['category-counts'],
@@ -914,7 +921,13 @@ const getCategoryCountsCached = unstable_cache(
 export async function getCategoryCounts(market?: unknown): Promise<CategoryCount[]> {
   const decision = planMarketCatalogRead(market)
   if (isMarketUnavailable(decision)) return []
-  return getCategoryCountsCached(decision.market.code)
+  try {
+    return await getCategoryCountsCached(decision.market.code, decision.query)
+  } catch (error) {
+    const state = unavailableStateOrRethrow(error)
+    console.error('[listings] category counts market filter unconfirmed', state.reason)
+    return []
+  }
 }
 
 export { formatPrice }

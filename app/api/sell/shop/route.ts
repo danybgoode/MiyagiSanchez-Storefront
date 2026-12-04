@@ -78,6 +78,8 @@ interface ShopUpdatePayload {
   // metadata.settings fields
   settings?: {
     preset?: string
+    /** us-board decision 5: a US shop's choice to let AI assistants read it. Absent = no. */
+    ai_access?: { assistants?: boolean }
     checkout?: {
       escrow_mode?: 'off' | 'optional' | 'required'
       payment_methods?: string[]

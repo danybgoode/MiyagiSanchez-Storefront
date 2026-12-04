@@ -75,6 +75,12 @@ export const LANDING_EXAMPLES: Readonly<Record<string, readonly LandingExample[]
     { label: 'Candles', text: 'I hand-pour soy candles and ship nationwide' },
     { label: 'Services', text: 'I do house cleaning and organizing in Phoenix, by appointment' },
   ],
+  'us-booth': [
+    { label: 'Pottery', text: 'I throw stoneware mugs and bowls in Ohio and ship them anywhere in the US' },
+    { label: 'Prints', text: 'I carve and print linocuts, small editions, signed and numbered' },
+    { label: 'Quilts', text: 'I make quilts to order from cotton scraps, baby to queen size' },
+    { label: 'Vintage', text: 'I find and restore mid-century lamps and sell them one at a time' },
+  ],
   'us-vende': [
     { label: 'Panadería', text: 'Hago pan dulce y pasteles en Houston, con entrega local' },
     { label: 'Comida', text: 'Vendo tamales y comida mexicana por pedido en Los Ángeles' },

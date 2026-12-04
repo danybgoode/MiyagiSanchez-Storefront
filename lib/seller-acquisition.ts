@@ -31,7 +31,7 @@ export type SellerAcquisitionVariant = 'a' | 'b'
  */
 export const SELLER_LANDING_PATHS: Readonly<Record<MarketCode, string>> = Object.freeze({
   mx: '/',
-  us: '/us/sell',
+  us: '/us/booth',
 })
 
 /**

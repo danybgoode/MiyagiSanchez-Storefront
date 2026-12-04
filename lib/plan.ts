@@ -62,7 +62,7 @@ export type PlanGrantKey = typeof NEGOCIO_GRANT_KEY | typeof TIENDA_GRANT_KEY
 // guess leaves the shops opened in between unmarked — and unmarked is what gets a shop paused.
 
 /** `gratis` is LEGACY Plan Gratis only. `unpaid` is a shop with no live plan and no legacy marker (README D1). */
-export type PlanName = 'gratis' | 'trial' | 'tienda' | 'negocio' | 'puesto' | 'unpaid'
+export type PlanName = 'gratis' | 'trial' | 'tienda' | 'negocio' | 'puesto' | 'booth' | 'unpaid'
 
 export type NegocioGrantType = 'comp' | 'one_time'
 
@@ -106,6 +106,7 @@ export type PlanReason =
   | 'trial_ended' // legacy Gratis, after a trial that has ended
   | 'legacy' // legacy Gratis, never trialed (this replaced `none`: Gratis with no marker no longer exists)
   | 'puesto' // the free Puesto (15 live listings), opened from the «Se vende» campaign: never paused
+  | 'booth' // the free Booth: every US shop with no paid plan. No trial, no item limit, never paused
   | 'unpaid' // no live plan and no legacy marker, with every fact read
   | 'unavailable' // Gratis for gating, but a subscription could not be read: "could not look" ≠ "none", and never `unpaid`
 
@@ -216,6 +217,17 @@ export function hasPuestoMarker(metadata: unknown): boolean {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return false
   const raw = (metadata as Record<string, unknown>)[PLAN_PUESTO_KEY]
   return raw !== undefined && raw !== null
+}
+
+/**
+ * Is this a United States shop? (us-board decision 9, Daniel 2026-12-03.) We sell no plan in the US, so a US shop is a
+ * free **Booth** by its market alone: no marker to write, lose or backfill. The mirror row carries the market the
+ * Backend created the seller with, and the Backend refuses to change it afterwards (409). A row with no market reads
+ * as Mexico, the platform's documented default.
+ */
+export function isUsShop(metadata: unknown): boolean {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return false
+  return (metadata as Record<string, unknown>).operating_market === 'us'
 }
 
 /** The marker the Puesto opening writes. */
@@ -539,13 +551,17 @@ export type DerivePlanInput = {
   tiendaSubscriptionUnavailable?: boolean
   /** The Puesto marker (`hasPuestoMarker`). Omitted reads as no marker; `derivePlanFromMetadata` always passes it. */
   puesto?: boolean
+  /** A US shop (`isUsShop`). Omitted reads as not; `derivePlanFromMetadata` always passes it. */
+  us?: boolean
   now?: Date
 }
 
 export function derivePlan(input: DerivePlanInput): PlanState {
   const nowDate = input.now ?? new Date()
   const now = nowDate.getTime()
-  const { grant, trial, tiendaGrant } = input
+  const { grant, tiendaGrant } = input
+  // The trial is Mexico's Plan Negocio. A US shop stamped with one before the Booth existed is simply a Booth.
+  const trial = input.us ? null : input.trial
 
   // Negocio: comp › live dated grant › subscription.
   if (grant?.type === 'comp') return { plan: 'negocio', reason: 'comp', endsAt: null }
@@ -556,6 +572,8 @@ export function derivePlan(input: DerivePlanInput): PlanState {
   // Tienda: live dated grant › subscription.
   if (isLiveDatedGrant(tiendaGrant, nowDate)) return { plan: 'tienda', reason: 'tienda_one_time', endsAt: tiendaGrant.expires_at }
   if (input.hasActiveTiendaSubscription === true) return { plan: 'tienda', reason: 'tienda_subscription', endsAt: null }
+  // The free Booth needs no lookup to be true: there is no US plan a failed read could be hiding.
+  if (input.us) return { plan: 'booth', reason: 'booth', endsAt: null }
   // Nothing that was read is live. If either lookup FAILED we do not know that nothing is — say so, under `gratis`,
   // BEFORE the legacy question: never `unpaid` (see the file header), and never a confident "legacy" either.
   if (input.subscriptionUnavailable || input.tiendaSubscriptionUnavailable) return { plan: 'gratis', reason: 'unavailable', endsAt: null }
@@ -598,6 +616,7 @@ export function derivePlanFromMetadata(metadata: unknown, sub: PlanSubscriptionF
     tiendaGrant: readTiendaGrant(metadata),
     legacy: readPlanLegacyState(metadata),
     puesto: hasPuestoMarker(metadata),
+    us: isUsShop(metadata),
     ...sub,
     now,
   })
@@ -615,6 +634,8 @@ export function canStartTrial(metadata: unknown): boolean {
   // A Puesto is free and limited on purpose; the panel must not hand it the 90-day trial (which, unpaid at the end,
   // would PAUSE it). Its way up is the Tienda prompt at the 16th listing.
   if (meta[PLAN_PUESTO_KEY] != null) return false
+  // Mexico's trial of a plan the US does not sell (us-board S2.2).
+  if (isUsShop(metadata)) return false
   return true
 }
 
@@ -644,6 +665,7 @@ const PLAN_OPENS: Readonly<Record<PlanName, { customDomain: boolean; mlSync: boo
   tienda: { customDomain: false, mlSync: false, checkin: false, badge: true },
   gratis: { customDomain: false, mlSync: false, checkin: false, badge: true },
   puesto: { customDomain: false, mlSync: false, checkin: false, badge: true },
+  booth: { customDomain: false, mlSync: false, checkin: false, badge: true },
   unpaid: { customDomain: false, mlSync: false, checkin: false, badge: true },
 })
 

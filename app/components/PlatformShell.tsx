@@ -76,7 +76,7 @@ export default async function PlatformShell({
             minHeight: 56,
             display: 'flex',
             alignItems: 'center',
-            padding: '0 18px',
+            padding: market === 'us' ? '8px 18px' : '0 18px',
           }}
         >
           <div
@@ -93,7 +93,9 @@ export default async function PlatformShell({
             {/* ── MOBILE LAYOUT: logo + search + actions ── */}
             <div
               className="flex md:hidden"
-              style={{ alignItems: 'center', gap: 8, width: '100%', minWidth: 0 }}
+              // The US row also carries Shop, which left the search one letter wide at 390px: there the search takes a
+              // full second row (`order` + a 100% basis). Mexico keeps its single row.
+              style={{ alignItems: 'center', gap: 8, width: '100%', minWidth: 0, flexWrap: market === 'us' ? 'wrap' : undefined }}
             >
               <PlatformBrand variant="mobile" market={market} ariaLabel={copy.brandHome} />
 
@@ -105,7 +107,7 @@ export default async function PlatformShell({
                 action={browsePath}
                 method="GET"
                 className="pwa-hidden"
-                style={{ flex: 1, minWidth: 0 }}
+                style={market === 'us' ? { order: 1, flex: '1 0 100%', minWidth: 0 } : { flex: 1, minWidth: 0 }}
               >
                 <div style={{ position: 'relative' }}>
                   <i
@@ -154,7 +156,7 @@ export default async function PlatformShell({
 
               {/* us-board S1.3: in the US the marketplace IS the pitch, so Shop sits in the header (MX keeps D3: footer). */}
               {market === 'us' && (
-                <Link href={browsePath} data-testid="header-shop" style={{ fontSize: 13, fontWeight: 600, color: 'var(--fg)', textDecoration: 'none', flexShrink: 0 }}>
+                <Link href={browsePath} data-testid="header-shop" style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 600, color: 'var(--fg)', textDecoration: 'none', flexShrink: 0 }}>
                   {copy.shop}
                 </Link>
               )}

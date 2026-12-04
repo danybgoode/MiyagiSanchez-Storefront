@@ -145,7 +145,8 @@ export async function MarketHomePage({ market }: { market: MarketCode }) {
           </h1>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
             {[
-              { icon: 'shield-check', label: home.hero.badges[0] },
+              // «Protected purchase» is only planned in the US (us-board): say what is true there, the direct payment.
+              market === 'us' ? { icon: 'credit-card', label: home.hero.payDirect } : { icon: 'shield-check', label: home.hero.badges[0] },
               { icon: 'chat-bubble', label: home.hero.badges[1] },
               { icon: 'percentage', label: home.hero.badges[2] },
             ].map(badge => (

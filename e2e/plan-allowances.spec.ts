@@ -106,7 +106,7 @@ test('Gratis, the trial and Negocio are exactly what they were', () => {
 })
 
 test('every plan name has its own row, and a value that is not a plan name gets the lower amount', () => {
-  const names: PlanName[] = ['gratis', 'trial', 'tienda', 'negocio', 'puesto', 'unpaid']
+  const names: PlanName[] = ['gratis', 'trial', 'tienda', 'negocio', 'puesto', 'booth', 'unpaid']
   expect(Object.keys(PLAN_ALLOWANCES).sort()).toEqual([...names].sort())
   for (const name of names) expect(allowanceFor(name)).toBe(PLAN_ALLOWANCES[name])
   for (const junk of ['constructor', 'toString', '__proto__', 'paid', '']) {

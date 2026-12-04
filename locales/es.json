@@ -2794,7 +2794,7 @@
       "eyebrow": "Estados Unidos",
       "heroTitle": "Vende en Estados Unidos. Quédate con la venta completa.",
       "heroLead": "Abre tu tienda, publica lo que vendes y cobra en USD directo a tu propia cuenta de Stripe. La plataforma se queda con 0% de la venta.",
-      "trustLine": "Compruébalo tú: copia el prompt y pídele a Claude, Gemini o ChatGPT que lea miyagisanchez.com y te diga si la oferta se sostiene.",
+      "trustLine": "Tus fotos, tus textos y tus diseños siguen siendo tuyos. No entrenamos IA con ellos.",
       "primaryCta": "Abrir mi tienda",
       "secondaryCta": "Cómo funciona",
       "heroStats": [
@@ -2823,8 +2823,8 @@
           "icon": "iconoir-credit-card"
         },
         {
-          "value": "IA",
-          "label": "tu tienda es legible por Claude, Gemini y ChatGPT",
+          "value": "Tuyo",
+          "label": "no entrenamos IA con tu trabajo",
           "icon": "iconoir-sparks"
         }
       ],
@@ -2848,8 +2848,8 @@
         },
         {
           "icon": "iconoir-brain",
-          "title": "Hecho para agentes",
-          "body": "Tu catálogo es legible por Claude, Gemini y ChatGPT, así que un comprador puede encontrarte y comprarte desde el asistente que ya usa."
+          "title": "Asistentes de IA, solo si tú quieres",
+          "body": "Tú decides si los asistentes de IA pueden leer tu tienda. Está apagado hasta que lo prendas."
         }
       ],
       "stepsTitle": "Tres pasos hasta tu primer anuncio",
@@ -2890,7 +2890,7 @@
         },
         {
           "title": "¿Y si no es para mí?",
-          "body": "Copia el prompt de arriba y pide a tu propia IA que compare esto con lo que pagas hoy. Abrir una tienda es gratis y no hay nada que cancelar."
+          "body": "Compáralo con lo que pagas hoy. Tu Puesto es gratis y no hay nada que cancelar."
         }
       ],
       "closingTitle": "Abre tu tienda hoy",
@@ -3150,6 +3150,7 @@
   "home": {
     "hero": {
       "heading": "Lo que tu barrio vende, compra y recomienda",
+      "payDirect": "Pagas directo a quien lo hace",
       "badges": [
         "Compra protegida",
         "Haz tu oferta",
@@ -3448,6 +3449,9 @@
     }
   },
   "sellerCopy": {
+    "s_9e145afdcd0ca2f1": "Asistentes de IA",
+    "s_b2944de170ce37dd": "Permitir que asistentes de IA lean mi tienda",
+    "s_b3cb9efd01c372fb": "Si lo activas, asistentes como Claude o ChatGPT pueden encontrar tus productos y enseñarlos a quien busca. Si está apagado, no los reciben de nosotros.",
     "s_000d3724675e94fa": "Margen (esta página)",
     "s_003eaeb84959eda1": "Entre 3 y 5 días hábiles dentro de la República.",
     "s_006dd728bc9efdea": "Robo u otro reporte",

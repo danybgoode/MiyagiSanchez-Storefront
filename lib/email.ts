@@ -486,24 +486,29 @@ export async function sendShopCreatedWelcome(ctx: {
   plan?: 'puesto' | 'shop' | 'unknown'
 }): Promise<EmailSendResult> {
   const shopUrl = `${SITE}/${ctx.market}/s/${encodeURIComponent(ctx.shopSlug)}`
+  // us-board S2.4: each welcome names what the person opened (Booth, Puesto or tienda) and gives ONE next step. The
+  // six bullets it replaces opened with "Your AI agents…", the last thing a maker leaving another site wants to read.
   if (ctx.market === 'us') {
-    return sendWithResult(ctx.to, `Your shop ${ctx.shopName} is ready on Miyagi Sánchez`, [
-      h1(`${ctx.shopName}, your shop is ready`),
-      p('Here is what you can do now:'),
-      p('• Your AI agents can help manage your shop end to end: set it up, publish products, respond to offers, and review orders.<br>• Other agents can discover your products and show them to shoppers.<br>• Add listings for your products or services.<br>• Set up payments and delivery in your shop dashboard.<br>• Manage orders, offers, and messages in one place.<br>• Share your shop link with customers.'),
-      cta('Set up my shop', `${SITE}/shop/manage`),
-      p(`Your shop: <a href="${shopUrl}">${esc(shopUrl)}</a>`),
-      p('Opening a basic shop is free. Reply to this email if you need a hand.'),
+    return sendWithResult(ctx.to, `Your booth ${ctx.shopName} is open on Miyagi Sánchez`, [
+      h1(`${ctx.shopName}, your booth is open`),
+      p('Next: add the first thing you want to sell. A photo, a price and a few words are enough.'),
+      cta('Add my first item', `${SITE}/sell`),
+      p(`Your booth: <a href="${shopUrl}">${esc(shopUrl)}</a>`),
+      p('Before your first sale, connect your own Stripe account in your dashboard. Buyers pay you there, and Miyagi Sánchez takes no cut.'),
+      p('Your booth is free: no listing fee, no monthly fee and no limit on items. Stuck? Reply to this email.'),
     ].join(''), undefined, undefined, 'en', `shop-created/${ctx.sellerId}`)
   }
-  return sendWithResult(ctx.to, `Tu tienda ${ctx.shopName} ya está en Miyagi Sánchez`, [
-    h1(`${ctx.shopName}, tu tienda ya está lista`),
-    p('Esto es lo que puedes hacer ahora:'),
-    p('• Tus agentes de IA pueden ayudarte a gestionar tu tienda de principio a fin: configurarla, publicar productos, responder ofertas y revisar pedidos.<br>• Otros agentes pueden descubrir tus productos y mostrárselos a quienes buscan comprar.<br>• Agregar anuncios de tus productos o servicios.<br>• Configurar pagos y entregas desde tu panel.<br>• Administrar pedidos, ofertas y mensajes en un solo lugar.<br>• Compartir el enlace de tu tienda con tus clientes.'),
-    cta('Preparar mi tienda', `${SITE}/shop/manage`),
-    p(`Tu tienda: <a href="${shopUrl}">${esc(shopUrl)}</a>`),
+  const puesto = ctx.plan === 'puesto'
+  return sendWithResult(ctx.to, puesto ? `Tu Puesto ${ctx.shopName} ya está en Miyagi Sánchez` : `Tu tienda ${ctx.shopName} ya está en Miyagi Sánchez`, [
+    h1(puesto ? `${ctx.shopName}, tu Puesto ya está abierto` : `${ctx.shopName}, tu tienda ya está lista`),
+    p(puesto
+      ? 'Lo que sigue: comparte tu link donde ya vendes, y agrega otra cosa cuando quieras. Con una foto, un precio y unas palabras basta.'
+      : 'Lo que sigue: agrega lo primero que quieres vender. Con una foto, un precio y unas palabras basta.'),
+    cta(puesto ? 'Agregar otra cosa' : 'Agregar mi primer producto', `${SITE}/sell`),
+    p(`${puesto ? 'Tu Puesto' : 'Tu tienda'}: <a href="${shopUrl}">${esc(shopUrl)}</a>`),
+    p('En tu panel eliges cómo cobras y cómo entregas, y ahí mismo te llegan tus pedidos, ofertas y mensajes.'),
     // A shop opened now starts with the free months, then needs a plan (plan-tienda S3.2): «es gratis» is no longer true.
-    p(ctx.plan === 'puesto'
+    p(puesto
       ? 'Tu Puesto es gratis: hasta 15 cosas publicadas a la vez, y Miyagi Sánchez no te cobra comisión. Si necesitas ayuda, responde a este correo.'
       : ctx.plan === 'unknown'
         ? 'Si necesitas ayuda, responde a este correo.'
@@ -670,11 +675,13 @@ export async function sendAccountWelcome(ctx: { to: string; clerkUserId: string 
   return sendWithResult(ctx.to, 'Bienvenido a Miyagi Sánchez / Welcome', [
     h1('Bienvenido a Miyagi Sánchez'),
     p('Tu cuenta ya está lista. Puedes explorar tiendas y productos, guardar lo que te interese y hablar con quienes venden cuando encuentres algo para ti.'),
-    p(`Si tienes un negocio, también puedes crear una tienda o reclamar una ficha pública disponible desde su página. Una tienda nueva empieza con ${trialLengthLabel(NEGOCIO_TRIAL_DAYS, 'es')} gratis, sin tarjeta.`),
+    // No trial here (us-board S2.4): this goes to EVERY new account, and neither a Puesto nor a US booth ever gets one.
+    // The welcome that follows opening a shop says what THAT shop includes.
+    p('¿Vendes algo? También puedes abrir tu propio espacio, o reclamar la ficha pública de tu negocio desde su página.'),
     divider(),
     h1('Welcome to Miyagi Sánchez'),
     p('Your account is ready. Explore shops and products, save what interests you, and contact sellers when you find something you like.'),
-    p(`If you run a business, you can also create a shop or claim an available public listing from its page. A new shop starts with ${trialLengthLabel(NEGOCIO_TRIAL_DAYS, 'en')} free, no card.`),
+    p('Do you make or sell something? You can also open your own space, or claim your business’s public listing from its page.'),
     cta('Explorar / Explore', SITE),
     p('¿Dudas? Responde a este correo. Questions? Just reply.'),
   ].join(''), undefined, undefined, 'es', `account-welcome/${ctx.clerkUserId}`)

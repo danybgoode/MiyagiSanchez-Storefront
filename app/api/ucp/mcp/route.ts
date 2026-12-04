@@ -23,13 +23,13 @@
  *   get_shop              Seller profile + their listings
  */
 
-import { hiddenFromUsBoard, withoutHiddenUsShops } from '@/lib/us-board'
+import { forAssistants, hiddenFromAssistants } from '@/lib/us-board'
 import { readShopFresh } from '@/lib/listings'
 import { readInputs as readBusinessInputs } from '@/lib/business-plan/model'
 import { computePlan as computeBusinessPlan } from '@/lib/business-plan/engine'
 import { explainTemplate as explainPlanTemplate } from '@/lib/business-plan/explain'
 import { handleShopChat } from '@/lib/shop-chat/handler'
-import { chatDeps } from '@/lib/shop-chat/server'
+import { chatDeps, readChatShopForAssistants } from '@/lib/shop-chat/server'
 import { filterLinksByState, formatLinkForAgent, mapCancelLinkArgs, mapCreateLinkArgs, type AgentLinkView } from '@/lib/in-person/payment-link-mcp'
 import { internalLinkCall } from '@/lib/in-person/payment-link-backend'
 import { NextRequest, NextResponse } from 'next/server'
@@ -1051,7 +1051,7 @@ const TOOLS = [
   },
   {
     name: 'get_plan',
-    description: "SELLER TOOL. Read YOUR OWN shop's Miyagi Sánchez plan. `plan` is one of six: `negocio` (Plan Negocio), `trial` (the free Negocio trial, with its end date), `tienda` (Plan Tienda), `gratis` (Plan Gratis, kept only by shops that existed before Plan Tienda), `puesto` (the free Puesto: up to 15 live listings, never paused) or `unpaid` (no active plan). `reason` says why: comp, one_time, subscription, trial, tienda_one_time, tienda_subscription, trial_ended, legacy, puesto, unpaid, or unavailable (the subscription could not be read just now: retry, and do not treat it as Gratis or as unpaid). Requires the shop agent token (Authorization: Bearer ms_agent_…), scoped to one shop (a partner credential may read it too). Returns the plan, why, when it ends and days left, exactly what it includes (custom domain, Mercado Libre sync, the «Tienda impulsada por Miyagi Sánchez» badge, the monthly check-in, chat answers and photos per month), the prices of Plan Tienda and Plan Negocio (IVA included), and which checkout of each can be started now (`can_start_tienda`, `can_start`). Use before start_tienda or start_negocio.",
+    description: "SELLER TOOL. Read YOUR OWN shop's Miyagi Sánchez plan. `plan` is one of seven: `negocio` (Plan Negocio), `trial` (the free Negocio trial, with its end date), `tienda` (Plan Tienda), `gratis` (Plan Gratis, kept only by shops that existed before Plan Tienda), `puesto` (the free Puesto in Mexico: up to 15 live listings, never paused), `booth` (the free Booth, which is every United States shop: unlimited items, no trial, no paid plan to buy) or `unpaid` (no active plan). `reason` says why: comp, one_time, subscription, trial, tienda_one_time, tienda_subscription, trial_ended, legacy, puesto, booth, unpaid, or unavailable (the subscription could not be read just now: retry, and do not treat it as Gratis or as unpaid). Requires the shop agent token (Authorization: Bearer ms_agent_…), scoped to one shop (a partner credential may read it too). Returns the plan, why, when it ends and days left, exactly what it includes (custom domain, Mercado Libre sync, the «Tienda impulsada por Miyagi Sánchez» badge, the monthly check-in, chat answers and photos per month), the prices of Plan Tienda and Plan Negocio (IVA included), and which checkout of each can be started now (`can_start_tienda`, `can_start`). Use before start_tienda or start_negocio.",
     inputSchema: { type: 'object', properties: {} },
   },
   {
@@ -1242,7 +1242,7 @@ async function handleSearchListings(args: Record<string, unknown>, baseUrl: stri
   }
 
   const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
-  const items = await Promise.all(withoutHiddenUsShops(marketDecision.market.code, data.listings ?? []).listings.map(async (l: Listing) =>
+  const items = await Promise.all(forAssistants(marketDecision.market.code, data.listings ?? []).listings.map(async (l: Listing) =>
     toUcpListing(
       l,
       baseUrl,
@@ -1339,7 +1339,7 @@ async function handleGetListing(args: Record<string, unknown>, baseUrl: string) 
     return { isError: true, content: [{ type: 'text', text: `Network error: ${String(e)}` }] }
   }
 
-  if (!listing || hiddenFromUsBoard(marketDecision.market.code, listing.shop)) return { isError: true, content: [{ type: 'text', text: `Listing ${id} not found.` }] }
+  if (!listing || hiddenFromAssistants(marketDecision.market.code, listing.shop)) return { isError: true, content: [{ type: 'text', text: `Listing ${id} not found.` }] }
 
   const priceGrid = await getPriceGrid(
     listing.medusa_product_id ?? listing.id,
@@ -2009,6 +2009,7 @@ async function handleAskShop(args: Record<string, unknown>) {
     { slug, body: { messages: [{ role: 'user', text: question }] } },
     {
       ...base,
+      readShop: readChatShopForAssistants,
       // Agents get their own per-shop bucket key and their own budget subjects (`audience: 'agent'`), so a script can
       // never lock a shop's chat for its real buyers (PR #469 review).
       rateAllowed: async (s) => (await checkRateLimit('shop_chat_shop', `agent:${s}`)).allowed,
@@ -2045,6 +2046,9 @@ async function handleGetShop(args: Record<string, unknown>, baseUrl: string) {
   if (seller.market_code !== marketDecision.market.code) {
     return { isError: true, content: [{ type: 'text', text: `Shop "${slug}" not found in market "${marketDecision.market.code}".` }] }
   }
+  if (hiddenFromAssistants(marketDecision.market.code, seller)) {
+    return { isError: true, content: [{ type: 'text', text: `Shop "${slug}" does not let AI assistants read it. People can open it at ${baseUrl}/us/s/${slug}.` }] }
+  }
 
   let listings: ReturnType<typeof toUcpListing>[] = []
   try {
@@ -2063,7 +2067,7 @@ async function handleGetShop(args: Record<string, unknown>, baseUrl: string) {
       return { content: [{ type: 'text', text: JSON.stringify(unconfirmedMarket, null, 2) }] }
     }
     const inventoryChannelsEnabled = await isEnabled('catalog.inventory_channels_enabled')
-    listings = await Promise.all(withoutHiddenUsShops(marketDecision.market.code, data.listings ?? []).listings.map(async l =>
+    listings = await Promise.all(forAssistants(marketDecision.market.code, data.listings ?? []).listings.map(async l =>
       toUcpListing(
         l,
         baseUrl,

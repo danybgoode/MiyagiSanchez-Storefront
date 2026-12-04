@@ -14,6 +14,9 @@ import {
   windowSeed,
   daySeed,
   onePerShop,
+  countByCategory,
+  COUNT_PAGE_SIZE,
+  COUNT_MAX_PAGES,
   unionById,
   GRID_SIZE,
   GRID_CAP,
@@ -461,5 +464,27 @@ test.describe('the board rotates without an admin', () => {
     expect(new Set(shops).size).toBe(shops.length)
     expect(shops).not.toContain('maker0')
     expect(onePerShop(big).length).toBe(1)
+  })
+})
+
+test.describe('category counts come from one walk over the catalog, not a request per category', () => {
+  const rows = (n: number, from = 0) => Array.from({ length: n }, (_, i) => ({ id: `l${from + i}`, category: (from + i) % 2 ? 'arte' : 'moda' }))
+
+  test('two requests for 125 listings, every listing counted once', async () => {
+    const asked: number[] = []
+    const counts = await countByCategory(async (page) => { asked.push(page); return page === 1 ? rows(COUNT_PAGE_SIZE) : rows(25, 100) })
+    expect(asked).toEqual([1, 2])
+    expect(counts).toEqual({ moda: 63, arte: 62 })
+  })
+
+  test('a listing that repeats across pages counts once; one with no category is skipped; a runaway source stops', async () => {
+    expect(await countByCategory(async (page) => page === 1 ? rows(COUNT_PAGE_SIZE) : [{ id: 'l0', category: 'moda' }, { id: 'x', category: null }])).toEqual({ moda: 50, arte: 50 })
+    // A hidden listing is not counted, and does not end the walk by making a full page look short.
+    const pages: number[] = []
+    expect(await countByCategory(async (p) => { pages.push(p); return p === 1 ? rows(COUNT_PAGE_SIZE) : rows(2, 100) }, (l) => l.id !== 'l0')).toEqual({ moda: 50, arte: 51 })
+    expect(pages).toEqual([1, 2])
+    let n = 0
+    await countByCategory(async () => { n++; return rows(COUNT_PAGE_SIZE) })
+    expect(n).toBe(COUNT_MAX_PAGES)
   })
 })

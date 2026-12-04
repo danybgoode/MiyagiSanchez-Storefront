@@ -156,7 +156,7 @@ export function resolveAgentContext(
   // `generic`, and the page's own "ask your AI" button would hand a US merchant the
   // buyer prompt — which is what `/sell?market=us` used to avoid only by accident,
   // by having `sell` as its first segment.
-  if (rawSegments[0] === 'us' && rawSegments[1] === 'sell') return { kind: 'seller' }
+  if (rawSegments[0] === 'us' && (rawSegments[1] === 'sell' || rawSegments[1] === 'booth')) return { kind: 'seller' }
 
   return { kind: 'generic' }
 }
