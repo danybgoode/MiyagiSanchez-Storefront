@@ -25,6 +25,12 @@ test('a whole email turns English, with tags, links and the values the sender fi
   expect(englishBody(body)).toBe('<h1 style="x">Your order is on its way!</h1><p>Your package is coming soon. You can follow your shipment in your order history.</p>'
     + '<td>Tracking number</td><td><strong>1Z999</strong></td><a href="https://miyagisanchez.com/account/orders/o1">View order status →</a>'
     + '<div>The seller has up to <strong>24 hours</strong> to contact you. Keep this email as your receipt.</div>')
+  // A stranger's message made of `>` must not stall the send (CodeQL, PR 549): one linear pass.
+  const hostile = '<p>' + '>;'.repeat(200_000) + '</p>'
+  const started = Date.now()
+  expect(englishBody(hostile)).toBe(hostile)
+  expect(Date.now() - started).toBeLessThan(500)
+  expect(englishBody('sin etiquetas')).toBe('sin etiquetas')
   expect(englishLine('🚚 Tu pedido está en camino — Taza de barro')).toBe('🚚 Your order is on its way — Taza de barro')
   expect(englishLine('Nueva oferta de $40.00 — Taza')).toBe('New offer of $40.00 — Taza')
 })

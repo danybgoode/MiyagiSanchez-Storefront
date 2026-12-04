@@ -262,17 +262,32 @@ export function englishLine(text: string): string {
   return transform(text.replace(/\s+/g, ' ').trim(), 'en')
 }
 
-/** An email body in English: every text run between tags is swapped; tags, links and values stay as they were. */
+/**
+ * An email body in English: every text run between tags is swapped; tags, links and values stay as they were.
+ *
+ * One pass over the pieces between `<`, never a backtracking regex: message text is a stranger's, and `/>([^<]+)</g`
+ * took quadratic time on one made of `>` (CodeQL, PR 549).
+ */
 export function englishBody(html: string): string {
-  return html.replace(/>([^<]+)</g, (whole, text: string) => {
-    const lead = text.match(/^\s*/)![0]
-    const trail = text.match(/\s*$/)![0]
-    const core = text.slice(lead.length, text.length - trail.length)
-    if (!core) return whole
-    // A button is its label plus the arrow `cta()` adds after it.
-    const flat = core.replace(/\s+/g, ' ')
-    const arrow = flat.endsWith(' →') && !flat.slice(0, -2).endsWith('→') ? ' →' : ''
-    const english = transform(arrow ? flat.slice(0, -2) : flat, 'en') + arrow
-    return english === flat ? whole : `>${lead}${english}${trail}<`
-  })
+  const pieces = html.split('<')
+  for (let i = 1; i < pieces.length - 1; i++) {
+    const close = pieces[i].indexOf('>')
+    if (close === -1) continue
+    const text = pieces[i].slice(close + 1)
+    const english = englishRun(text)
+    if (english !== null) pieces[i] = pieces[i].slice(0, close + 1) + english
+  }
+  return pieces.join('<')
+}
+
+/** One text run in English, keeping its outer whitespace; null when it has no entry. */
+function englishRun(text: string): string | null {
+  const start = text.length - text.trimStart().length
+  const end = text.trimEnd().length
+  if (end <= start) return null
+  const flat = text.slice(start, end).split(/\s+/).join(' ')
+  // A button is its label plus the arrow `cta()` adds after it.
+  const arrow = flat.endsWith(' →') && !flat.slice(0, -2).endsWith('→') ? ' →' : ''
+  const english = transform(arrow ? flat.slice(0, -2) : flat, 'en') + arrow
+  return english === flat ? null : text.slice(0, start) + english + text.slice(end)
 }
