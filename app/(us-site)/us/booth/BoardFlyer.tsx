@@ -12,9 +12,12 @@ const TORN = new Set([1, 4])
 export default function BoardFlyer({ poster }: { poster: BoardPoster }) {
   return (
     <figure className={styles.cork} role="img" aria-label={`${poster.heading}. ${poster.body.replace(/\n/g, ' ')}`}>
+      <span className={styles.pin} aria-hidden="true" />
       <div className={styles.sheet} aria-hidden="true">
-        <span className={`${styles.heading} ${marker.className}`} style={{ fontSize: `${posterHeadingSize(poster.heading).toFixed(2)}cqw` }}>{poster.heading}</span>
-        <span className={`${styles.body} ${typewriter.className}`}>{poster.body}</span>
+        <span className={styles.paper}>
+          <span className={`${styles.heading} ${marker.className}`} style={{ fontSize: `${posterHeadingSize(poster.heading).toFixed(2)}cqw` }}>{poster.heading}</span>
+          <span className={`${styles.body} ${typewriter.className}`}>{poster.body}</span>
+        </span>
         <span className={`${styles.tabs} ${typewriter.className}`}>
           {TABS.map((n) => <span key={n} className={TORN.has(n) ? styles.torn : undefined}>{poster.tab}</span>)}
         </span>
