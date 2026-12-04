@@ -59,8 +59,12 @@ const FILE_DERIVED_NAMESPACES = new Set(['sellerCopy'])
  * `_components`/`_sections` directories are private co-location folders, not
  * routes: their contents render inside the parent page, so they collapse into
  * it rather than becoming a phantom destination the merchant cannot visit.
+ *
+ * A route's error sentences (`app/api/sell/…`) show on whichever page called it, so they are ONE group, not one per
+ * endpoint: us-board S3.1 added them and the nav went from 33 entries to 126.
  */
 export function pageDirForSourceFile(file: string): string {
+  if (file.startsWith('app/api/')) return 'api'
   const withoutFile = file.replace(/\/[^/]+$/, '')
   const segments = withoutFile
     .split('/')
