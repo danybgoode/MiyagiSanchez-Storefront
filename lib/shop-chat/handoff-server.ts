@@ -16,6 +16,7 @@ import { sendShopAnswerToBuyer, sendShopQuestionToOwner } from '@/lib/email'
 import { applyStoreConfig } from '@/lib/apply-config-manifest'
 import { chatTokenSecret } from './server'
 import { purgeCutoff, type ClaimedThread, type HandoffShop, type LeaveDeps, type ReplyDeps } from './handoff'
+import { withEmailMarket } from '@/lib/email-market'
 
 const escapeHtml = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string)
 
@@ -26,7 +27,7 @@ export async function readHandoffShop(slug: string): Promise<HandoffShop | null 
   const shop = read.shop
   if (!isShopClaimed(shop) || !shop.clerk_user_id) return null
   if (await isShopPreviewPrivateBySlug(shop.slug, shop.clerk_user_id)) return null
-  return { slug: shop.slug, name: shop.name, sellerId: shop.id, ownerClerkUserId: shop.clerk_user_id }
+  return { slug: shop.slug, name: shop.name, sellerId: shop.id, ownerClerkUserId: shop.clerk_user_id, market: shop.market_code }
 }
 
 export function leaveDeps(ip: string): LeaveDeps {
@@ -48,7 +49,7 @@ export function leaveDeps(ip: string): LeaveDeps {
     notifyOwner: async (shop, threadId, question, transcript) => {
       await dispatchToSeller(shop.ownerClerkUserId, {
         group: 'mensajes',
-        email: async (to) => { await sendShopQuestionToOwner({ to, shopName: shop.name, threadId, question, transcript }) },
+        email: async (to) => { await withEmailMarket(shop.market === 'us' ? 'us' : 'mx', () => sendShopQuestionToOwner({ to, shopName: shop.name, threadId, question, transcript })) },
         push: { kind: 'new_message', title: `${shop.name}: te dejaron una pregunta`, body: question.slice(0, 120), url: '/shop/manage/preguntas', tag: `shop-question-${threadId}` },
         telegram: `<b>${escapeHtml(shop.name)}: te dejaron una pregunta</b>\n${escapeHtml(question)}\nhttps://miyagisanchez.com/shop/manage/preguntas`,
       })
@@ -100,6 +101,7 @@ export function replyDeps(owner: { clerkUserId: string; clerkJwt: string | null 
       const thread: ClaimedThread = {
         id: row.id, question: row.question, buyerEmail: row.buyer_email, shopSlug: row.shop_slug,
         shopName: read.state === 'resolved' ? read.shop.name : row.shop_slug,
+        market: read.state === 'resolved' ? read.shop.market_code : null,
       }
       return thread
     },
@@ -113,8 +115,9 @@ export function replyDeps(owner: { clerkUserId: string; clerkJwt: string | null 
         .eq('reply', reply)
     },
     emailBuyer: async (thread, reply) => {
-      if (!thread.buyerEmail) return false
-      const r = await sendShopAnswerToBuyer({ to: thread.buyerEmail, shopName: thread.shopName, shopSlug: thread.shopSlug, threadId: thread.id, question: thread.question, reply })
+      const to = thread.buyerEmail
+      if (!to) return false
+      const r = await withEmailMarket(thread.market === 'us' ? 'us' : 'mx', () => sendShopAnswerToBuyer({ to, shopName: thread.shopName, shopSlug: thread.shopSlug, threadId: thread.id, question: thread.question, reply }))
       return r.ok
     },
     readFaq: async () => {

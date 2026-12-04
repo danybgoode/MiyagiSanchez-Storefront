@@ -1,3 +1,4 @@
+import { formatOrderCurrency } from './market-presentation'
 // ── Offer types & state machine ───────────────────────────────────────────────
 
 export type OfferStatus =
@@ -124,6 +125,8 @@ export function isDealExpired(
 // ── Formatting helpers ────────────────────────────────────────────────────────
 
 export function formatOfferAmount(cents: number, currency = 'MXN'): string {
+  // Dollars read "$40.00" and keep their cents (us-board S3.2); es-MX wrote "USD 40", rounded. Pesos are unchanged.
+  if (currency.toUpperCase() === 'USD') return formatOrderCurrency(cents, 'USD')
   return new Intl.NumberFormat('es-MX', {
     style: 'currency',
     currency,

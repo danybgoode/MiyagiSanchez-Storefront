@@ -15,6 +15,7 @@ import { dispatchToBuyer } from './notifications/dispatch'
 import { buildBuyerMessage } from './notifications/buyer-messages'
 import { offerQuality, formatOfferAmount, timeUntil, canAccept, canCounter, canDecline, offerPaymentDeadline, type OfferStatus } from './offers'
 import { listingUrlFor } from './market-url'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 import {
   sendOfferDeclined, sendOfferCountered, sendOfferAccepted,
   sendBuyerCounterExpiryWarning, sendBuyerPaymentExpiryWarning, cancelScheduledEmail,
@@ -137,6 +138,8 @@ export async function respondToOffer(p: RespondParams): Promise<RespondResult> {
     listing_type: string; images: Array<{ url: string }> | null; status: string
     marketplace_shops: { id: string; slug: string | null; clerk_user_id: string | null; metadata: Record<string, unknown> | null }
   }
+  // us-board S3.2: every email this request sends is about this listing's country.
+  setEmailMarketFromCurrency(listing.currency)
 
   if (listing.marketplace_shops.clerk_user_id !== authorizedClerkUserId) {
     return { ok: false, error: 'No autorizado.', httpStatus: 403 }

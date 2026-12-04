@@ -11,10 +11,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser, auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
-import { sendOrderDelivered, getSellerEmail } from '@/lib/email'
+import { sendOrderDelivered } from '@/lib/email'
 import { dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { tg } from '@/lib/telegram'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 
@@ -103,7 +104,7 @@ export async function GET(
       .maybeSingle()
     if (fullOrder) {
       enriched = fullOrder as unknown as Record<string, unknown>
-      const shop = (fullOrder as any).marketplace_shops as { clerk_user_id: string | null } | null
+      const shop = (fullOrder as unknown as { marketplace_shops?: unknown }).marketplace_shops as { clerk_user_id: string | null } | null
       if (shop && shop.clerk_user_id !== user.id && !isBuyer) {
         return NextResponse.json({ error: 'No autorizado.' }, { status: 403 })
       }
@@ -174,11 +175,12 @@ export async function PATCH(
   // ── Legacy Supabase order ─────────────────────────────────────────────────
   const { data: order } = await db
     .from('marketplace_orders')
-    .select('id, status, buyer_email, buyer_name, buyer_clerk_user_id, shop_id, listing_id, metadata')
+    .select('id, status, buyer_email, buyer_name, buyer_clerk_user_id, shop_id, listing_id, metadata, currency')
     .eq('id', id)
     .maybeSingle()
 
   if (!order) return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 })
+  setEmailMarketFromCurrency(order.currency)
 
   const meta = (order.metadata ?? {}) as Record<string, unknown>
   const medusaOrderId = meta.medusa_order_id as string | undefined

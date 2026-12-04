@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/supabase'
 import { getSellerEmail, sendSellerOfferReminder, sendSellerExpiryWarning, sendBuyerCounterExpiryWarning, sendBuyerPaymentExpiryWarning } from '@/lib/email'
 import { formatOfferAmount as fmt } from '@/lib/offers'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 export const runtime = 'nodejs'
 
@@ -77,6 +78,7 @@ export async function GET(req: NextRequest) {
     const listing = raw.marketplace_listings
     const shop = listing.marketplace_shops
     const currency = listing.currency
+    setEmailMarketFromCurrency(currency)
     const listingUrl = `https://miyagisanchez.com/mx/l/${listing.id}`
     const offerAmount = fmt(raw.offer_amount_cents, currency)
     const offerPct = Math.round((raw.offer_amount_cents / listing.price_cents) * 100)

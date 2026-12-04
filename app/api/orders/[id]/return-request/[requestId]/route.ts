@@ -17,6 +17,7 @@ import { stripe } from '@/lib/stripe'
 import { isEnabled } from '@/lib/flags'
 import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { formatOrderCurrency } from '@/lib/market-presentation'
+import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY    = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -80,6 +81,7 @@ export async function PATCH(
       if (orderRes.ok) {
         const orderData = await orderRes.json() as { order?: Record<string, unknown> }
         const order = orderData.order ?? {}
+        setEmailMarketFromCurrency(order.currency as string | null | undefined)
         const listings = order.marketplace_listings as Record<string, unknown> | undefined
         const listingTitle = (listings?.title as string) ?? 'Producto'
         const buyerEmail   = (order.buyer_email as string) ?? ''
@@ -177,6 +179,7 @@ export async function PATCH(
     .eq('id', id).maybeSingle()
 
   if (!order) return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 })
+  setEmailMarketFromCurrency(order.currency)
   const shop    = order.marketplace_shops as unknown as { id: string; name: string; clerk_user_id: string | null }
   const listing = order.marketplace_listings as unknown as { id: string; title: string }
   if (shop.clerk_user_id !== userId) return NextResponse.json({ error: 'Solo el vendedor puede gestionar devoluciones.' }, { status: 403 })
