@@ -58,3 +58,22 @@ export function shouldLoadAnalytics({
   // Anything else is a seller custom domain (own channel) → white-label → skip.
   return false
 }
+
+/**
+ * True when this document already loaded analytics and a client-side navigation has just landed on a path the gate
+ * excludes (a `/pagar` link, the embed widget). GTM and Clarity record soft navigations, and a running script cannot
+ * be unloaded, so the only honest exit is a full load: the fresh document asks the gate again and loads nothing. No
+ * in-app link reaches those paths today (2026-12-08 audit); this keeps a future `<Link>` or `router.push` from
+ * quietly sending a payment-link token or a CLABE to GA4 and Clarity.
+ */
+export function mustReloadToDropAnalytics({
+  loaded,
+  hostname,
+  pathname,
+}: {
+  loaded: boolean
+  hostname: string | null | undefined
+  pathname: string | null | undefined
+}): boolean {
+  return loaded && !shouldLoadAnalytics({ hostname, pathname })
+}

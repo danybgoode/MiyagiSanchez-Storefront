@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect } from 'react'
-import { shouldLoadAnalytics } from '@/lib/analytics-gating'
+import { usePathname } from 'next/navigation'
+import { mustReloadToDropAnalytics, shouldLoadAnalytics } from '@/lib/analytics-gating'
 
 /**
  * SiteAnalytics — the single, site-wide GTM container loader
@@ -75,6 +76,16 @@ export default function SiteAnalytics() {
     }
     injectGtm(GTM_ID)
   }, [])
+
+  // The gate above runs once per document. A soft navigation onto an excluded path (a `/pagar` link) would otherwise
+  // be recorded by the GTM and tally already running: reload so the fresh document asks the gate again.
+  const pathname = usePathname()
+  useEffect(() => {
+    const loaded = !!(document.getElementById(SCRIPT_ID) || document.getElementById(TALLY_ID))
+    if (mustReloadToDropAnalytics({ loaded, hostname: window.location.hostname, pathname: window.location.pathname })) {
+      window.location.replace(window.location.href)
+    }
+  }, [pathname])
 
   return <div data-site-analytics="mounted" hidden suppressHydrationWarning />
 }

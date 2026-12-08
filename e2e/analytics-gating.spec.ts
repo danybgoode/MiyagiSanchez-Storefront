@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { shouldLoadAnalytics } from '../lib/analytics-gating'
+import { mustReloadToDropAnalytics, shouldLoadAnalytics } from '../lib/analytics-gating'
 
 /**
  * Pure-logic gate for the site-wide GTM container (S1.1). No DOM / no network —
@@ -61,5 +61,22 @@ test.describe('analytics-gating · shouldLoadAnalytics', () => {
     expect(shouldLoadAnalytics({ hostname: '', pathname: '/' })).toBe(false)
     expect(shouldLoadAnalytics({ hostname: null, pathname: '/' })).toBe(false)
     expect(shouldLoadAnalytics({ hostname: undefined, pathname: undefined })).toBe(false)
+  })
+})
+
+test.describe('analytics-gating · mustReloadToDropAnalytics', () => {
+  const host = 'miyagisanchez.com'
+  test('reloads when a document that loaded analytics soft-navigates onto an excluded path', () => {
+    expect(mustReloadToDropAnalytics({ loaded: true, hostname: host, pathname: '/pagar/abc123' })).toBe(true)
+    expect(mustReloadToDropAnalytics({ loaded: true, hostname: host, pathname: '/pagar' })).toBe(true)
+    expect(mustReloadToDropAnalytics({ loaded: true, hostname: host, pathname: '/embed/s/una-tienda' })).toBe(true)
+  })
+
+  test('never reloads an eligible page, or a document that loaded nothing', () => {
+    expect(mustReloadToDropAnalytics({ loaded: true, hostname: host, pathname: '/shop/manage' })).toBe(false)
+    expect(mustReloadToDropAnalytics({ loaded: true, hostname: host, pathname: '/' })).toBe(false)
+    // A /pagar document never loaded analytics: reloading it would loop forever.
+    expect(mustReloadToDropAnalytics({ loaded: false, hostname: host, pathname: '/pagar/abc123' })).toBe(false)
+    expect(mustReloadToDropAnalytics({ loaded: false, hostname: host, pathname: '/' })).toBe(false)
   })
 })
