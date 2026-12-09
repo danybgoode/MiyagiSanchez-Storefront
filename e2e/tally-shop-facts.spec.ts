@@ -40,4 +40,10 @@ test.describe('tally shop facts', () => {
     expect(forwardToTally('catalog_order_whatsapp', { shop_slug: 'ylai-studio', product_id: 'prod_1' }, (n, p) => sent.push([n, p]))).toBe(true)
     expect(sent).toEqual([['catalog_order_whatsapp', { shop: 'ylai-studio' }]])
   })
+
+  test('a finished claim reaches tally with the shop it claimed (the outbound campaign\'s outcome)', () => {
+    const sent: unknown[] = []
+    expect(forwardToTally('shop_claimed', { shop_slug: 'heleh-ceramica', email: 'x@y.mx' }, (n, p) => sent.push([n, p]))).toBe(true)
+    expect(sent).toEqual([['shop_claimed', { shop: 'heleh-ceramica' }]])
+  })
 })

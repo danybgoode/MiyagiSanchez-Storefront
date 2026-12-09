@@ -22,6 +22,9 @@ const TALLY_EVENTS = new Set([
   'puesto_listing_published', // every listing after that
   'catalog_order_whatsapp', // a buyer tapped «Pedir por WhatsApp» on a shop's catalog: the only trace of a WhatsApp deal
   'catalog_order_buy', // a buyer tapped «Comprar» there
+  // A seller claimed a shop we set up for them (/claim finished). The outbound campaign's outcome (8 Dec 2026): before
+  // this, a claim left no trace in tally, so a «sí» that became a shop was invisible to the campaign it came from.
+  'shop_claimed',
 ])
 
 export type Tally = (name: string, props?: Record<string, unknown>) => void
