@@ -58,7 +58,11 @@ export type ImportHooks = {
 }
 
 
-export type ImportCounts = { imported: number; duplicate: number; failed: number }
+/**
+ * `shops`: the seller slugs that received a new listing in this run, so a machine caller (tally's outbound engine sets
+ * up a seller's shop just before writing to them) can link the exact shop without a second lookup.
+ */
+export type ImportCounts = { imported: number; duplicate: number; failed: number; shops: string[] }
 
 /** Default dedupe: an existing listing with the same source_url (admin scrape path). */
 async function defaultCheckDuplicate(item: SupplyItem) {
@@ -82,6 +86,7 @@ export async function importApprovedItems(items: SupplyItem[], hooks: ImportHook
   let imported = 0
   let duplicate = 0
   let failed = 0
+  const shops = new Set<string>()
   const prohibited = await prohibitedItemIds(items, hooks.screen ?? ((text) => screenText(text, screenDeps())))
 
   for (const item of items) {
@@ -161,6 +166,7 @@ export async function importApprovedItems(items: SupplyItem[], hooks: ImportHook
       if (hooks.afterCreate) await hooks.afterCreate(productData.product_id, item, sellerSlug)
 
       imported++
+      shops.add(sellerSlug)
       await db.from('supply_items').update({
         status: 'imported',
         imported_shop_id: mirrorId,
@@ -177,5 +183,5 @@ export async function importApprovedItems(items: SupplyItem[], hooks: ImportHook
     }
   }
 
-  return { imported, duplicate, failed }
+  return { imported, duplicate, failed, shops: [...shops] }
 }
