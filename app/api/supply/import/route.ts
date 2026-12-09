@@ -87,7 +87,7 @@ export const POST = withSupplyAdmin(async (req: NextRequest) => {
     return NextResponse.json({ error: itemsErr.message }, { status: 500 })
   }
 
-  const { imported, duplicate, failed } = await importApprovedItems((items ?? []) as SupplyItem[], {
+  const { imported, duplicate, failed, shops } = await importApprovedItems((items ?? []) as SupplyItem[], {
     targetStatus,
     resolveSeller: resolveUnclaimedSeller,
   })
@@ -106,5 +106,5 @@ export const POST = withSupplyAdmin(async (req: NextRequest) => {
     error_message: failed > 0 ? `${failed} row(s) failed during import` : null,
   }).eq('id', batch.id)
 
-  return NextResponse.json({ imported, duplicate, failed, counts })
+  return NextResponse.json({ imported, duplicate, failed, shops, counts })
 })
