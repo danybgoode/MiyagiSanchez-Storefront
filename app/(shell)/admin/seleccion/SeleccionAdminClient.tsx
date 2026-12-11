@@ -50,6 +50,9 @@ export default function SeleccionAdminClient() {
       setLoading(false)
     }
   }, [])
+  // The first fetch on mount. `load` is also re-run after every save, so its `setLoading(true)` stays; the rule's
+  // concern (a cascading render) is one extra render on an admin-only screen.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load() }, [load])
 
   // Pinned first (by rank asc, then fresh), then the unpinned candidate pool.
