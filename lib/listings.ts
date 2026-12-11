@@ -905,17 +905,17 @@ async function getCuratedPool(market?: unknown): Promise<Listing[]> {
 // `now` is injectable so the page can pass ONE timestamp to both featured + grid:
 // computing it independently in each could, at the exact 14-day cutoff, let a
 // listing be the featured pick in one call yet not be excluded by the other.
-/** The Selección featured pick (pinned-first, else freshest qualifying); null when none. */
+/** The Selección featured pick: a daily pick among the pins, else among everything qualifying; null when none. */
 export async function getFeaturedListing(now = Date.now(), market?: unknown): Promise<Listing | null> {
   const pool = await getCuratedPool(market)
   return pickFeatured(pool, now, daySeed(now))
 }
 
 /**
- * The Selección grid — every remaining qualifying pin (so the admin's full curation
- * renders, S1.2) plus auto-fill up to GRID_SIZE, capped at GRID_CAP; excludes the
+ * The Selección grid — every remaining qualifying pin, reshuffled daily (so the admin's
+ * curation renders and still moves) plus auto-fill up to GRID_SIZE, capped at GRID_CAP; excludes the
  * featured card. The unpinned remainder is shuffled per ISR window (`windowSeed(now)`,
- * S3.1) so it visibly rotates across revalidations; pinned/admin-ordered items stay fixed.
+ * S3.1) so it visibly rotates across revalidations.
  */
 export async function getCuratedListings(now = Date.now(), market?: unknown): Promise<Listing[]> {
   const pool = await getCuratedPool(market)

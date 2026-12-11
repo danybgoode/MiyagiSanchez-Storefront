@@ -12,8 +12,11 @@ import { CACHE } from './cache-policy'
  * Sprint 3 (S3.1) adds a deterministic per-ISR-window shuffle of the UNPINNED grid
  * remainder (`windowSeed` + `seededShuffle`, threaded into `curateGrid`): the order
  * is stable within a revalidate window (so the static `/` HTML serves everyone with
- * no hydration mismatch) yet rotates across windows. Pinned/admin-ordered items and
- * the featured pick stay fixed.
+ * no hydration mismatch) yet rotates across windows.
+ *
+ * 2026-12-11 (Daniel): pins rotate too. Pins decide WHICH items are in the Selección; the order and the Destacado
+ * change once a day (`daySeed`). Before this, 15 pins set in August filled all 12 slots and outranked the daily
+ * rotation from us-board S1.2, so the Mexico home never moved. Without a seed the legacy rank order is kept.
  */
 
 /**
@@ -158,15 +161,24 @@ function byPinnedThenFresh(a: Listing, b: Listing): number {
 }
 
 /**
- * The featured pick: the freshest pinned qualifying listing if any, otherwise the
- * freshest qualifying listing. `null` when nothing qualifies.
+ * Sort by id before a seeded shuffle, so the permutation depends on the seed alone and not on the order the
+ * catalog happened to return (a reordered fetch would otherwise reshuffle the page mid-window).
+ */
+function byId(a: Listing, b: Listing): number {
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+}
+
+/**
+ * The featured pick. Without a `seed`: the lowest-rank pin, else the freshest qualifying listing (legacy order).
+ * With a `seed` (the page passes `daySeed(now)`): a daily pick among the pins when there are any, otherwise among
+ * everything qualifying. A pin still beats an unpinned listing; it no longer holds the spot forever.
+ * `null` when nothing qualifies.
  */
 export function pickFeatured(listings: Listing[], now: number, seed?: number): Listing | null {
   const qualifying = listings.filter(l => isQualifying(l, now)).sort(byPinnedThenFresh)
-  // us-board S1.2: an admin pin still wins (a deliberate choice). With no pin and a `seed` (the page passes
-  // `daySeed(now)`), the pick rotates daily through everything qualifying instead of always the newest.
-  if (seed === undefined || qualifying.length === 0 || isPinned(qualifying[0])) return qualifying[0] ?? null
-  return seededShuffle(qualifying, seed)[0] ?? null
+  if (seed === undefined || qualifying.length === 0) return qualifying[0] ?? null
+  const pins = qualifying.filter(isPinned)
+  return seededShuffle((pins.length > 0 ? pins : qualifying).sort(byId), seed)[0] ?? null
 }
 
 /** Keep the first listing of each shop (us-board S1.2: one item per shop, so one big import can't fill the board). */
@@ -198,11 +210,10 @@ export function curatedGridSize(listings: Listing[], now: number, excludeId?: st
  * The curated grid: qualifying listings, pinned-first then freshest, excluding the
  * featured card (`excludeId`) so it never appears twice, sliced to `n`.
  *
- * When `seed` is given (S3.1), the **pinned** items keep their admin order at the
- * front, but the **unpinned remainder is shuffled by `seed`** instead of sorted by
- * freshness — so the auto-filled slots rotate per ISR window (the page passes
- * `windowSeed(now)`) while pins stay fixed. Without a `seed`, the legacy
- * freshest-first order is preserved unchanged.
+ * When `seed` is given, the **pins still lead**, but in an order reshuffled once a day (`daySeed(now)`, the same
+ * bucket as the Destacado), so when there are more pins than slots a different set shows each day. The **unpinned
+ * remainder is shuffled by `seed`** (the page passes `windowSeed(now)`), one item per shop. Without a `seed`, the
+ * legacy rank-then-freshest order is preserved unchanged.
  */
 export function curateGrid(
   listings: Listing[],
@@ -216,10 +227,10 @@ export function curateGrid(
   if (seed === undefined) {
     return qualifying.sort(byPinnedThenFresh).slice(0, n)
   }
-  const pinned = qualifying.filter(isPinned).sort(byPinnedThenFresh)
+  const pinned = seededShuffle(qualifying.filter(isPinned).sort(byId), daySeed(now))
   // One per shop among the auto-filled slots, never repeating a shop a pin or the featured card already shows.
   const taken = [...pinned.map(l => l.shop_id), ...(featuredShopId ? [featuredShopId] : [])].filter(Boolean) as string[]
-  const unpinned = onePerShop(seededShuffle(qualifying.filter(l => !isPinned(l)), seed), taken)
+  const unpinned = onePerShop(seededShuffle(qualifying.filter(l => !isPinned(l)).sort(byId), seed), taken)
   return [...pinned, ...unpinned].slice(0, n)
 }
 
