@@ -8,8 +8,9 @@ import type { SeleccionCandidate } from '@/app/api/admin/seleccion/route'
 
 /**
  * Homepage Selección curation (S2.2). Lists the freshest candidate products with
- * a pin toggle; pinned rows are drag-reorderable (the order = `featured_rank`,
- * asc → the lowest-rank pin becomes the homepage "Destacado"). Saves through
+ * a pin toggle; pinned rows are drag-reorderable (the order = `featured_rank`). Since 2026-12-11 the homepage
+ * reshuffles the pins once a day and picks the Destacado among them (`lib/home-curation.ts`), so the order here is
+ * kept for agents and old readers but no longer fixes the homepage. Saves through
  * `PATCH /api/admin/seleccion/[id]`; the homepage reflects changes within its ISR
  * window (~60s). Same-origin fetches carry the Clerk session cookie (no secret).
  */
@@ -49,6 +50,9 @@ export default function SeleccionAdminClient() {
       setLoading(false)
     }
   }, [])
+  // The first fetch on mount. `load` is also re-run after every save, so its `setLoading(true)` stays; the rule's
+  // concern (a cascading render) is one extra render on an admin-only screen.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load() }, [load])
 
   // Pinned first (by rank asc, then fresh), then the unpinned candidate pool.
@@ -129,8 +133,9 @@ export default function SeleccionAdminClient() {
       <div>
         <h1 className="text-2xl font-bold">Selección de la semana</h1>
         <p className="text-sm text-[var(--color-muted)] mt-1">
-          Fija productos en la “Selección de la semana” de la página de inicio y ordénalos
-          arrastrándolos. El de menor orden es el <strong>Destacado</strong>. Los cambios se reflejan
+          Fija productos en la “Selección de la semana” de la página de inicio. Cada día se
+          reacomodan solos y uno de ellos sale como <strong>Destacado</strong>, para que la portada
+          nunca se vea igual. Si fijas más de 12, cada día se ven 12 distintos. Los cambios se reflejan
           en la página de inicio en ~1 minuto.
         </p>
       </div>
@@ -152,7 +157,7 @@ export default function SeleccionAdminClient() {
         <DndContext sensors={sensors} onDragEnd={onDragEnd}>
           <ul className="space-y-2">
             {pinned.map((c, i) => (
-              <PinnedRow key={c.id} c={c} order={i + 1} featured={i === 0}
+              <PinnedRow key={c.id} c={c} order={i + 1}
                 onTogglePin={() => togglePin(c)} disabled={busy} />
             ))}
           </ul>
@@ -185,8 +190,8 @@ export default function SeleccionAdminClient() {
   )
 }
 
-function PinnedRow({ c, order, featured, onTogglePin, disabled }: {
-  c: Candidate; order: number; featured: boolean; onTogglePin: () => void; disabled: boolean
+function PinnedRow({ c, order, onTogglePin, disabled }: {
+  c: Candidate; order: number; onTogglePin: () => void; disabled: boolean
 }) {
   const { setNodeRef: setDropRef } = useDroppable({ id: c.id })
   const { setNodeRef: setDragRef, listeners, attributes, transform, isDragging } = useDraggable({ id: c.id })
@@ -205,11 +210,6 @@ function PinnedRow({ c, order, featured, onTogglePin, disabled }: {
         <span className="text-xs font-mono w-5 text-center shrink-0">{order}</span>
         <Thumb c={c} />
         <CardText c={c} />
-        {featured && (
-          <span className="text-[10px] uppercase tracking-wide bg-[var(--color-accent)] text-white rounded px-1.5 py-0.5 shrink-0">
-            Destacado
-          </span>
-        )}
         <button onClick={onTogglePin} disabled={disabled || isDragging}
           className="text-xs font-semibold text-red-600 disabled:opacity-50 shrink-0">
           Quitar

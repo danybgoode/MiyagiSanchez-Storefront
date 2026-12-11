@@ -168,13 +168,13 @@ test.describe('home-curation · grid grows to all pins (S1.2)', () => {
     expect(curatedGridSize(pool, NOW, featured?.id)).toBe(7) // 8 pins − Destacado
   })
 
-  test('6 pins ⇒ Destacado + all 5 remaining in featured_rank order', () => {
+  test('6 pins ⇒ Destacado + all 5 remaining (daily order, 2026-12-11)', () => {
     const pool = makePins(6)
-    const featured = pickFeatured(pool, NOW)
+    const featured = pickFeatured(pool, NOW, daySeed(NOW))
     const n = curatedGridSize(pool, NOW, featured?.id)
     const grid = curateGrid(pool, NOW, n, featured?.id, SEED)
-    expect(grid.map(l => l.id)).toEqual(['pin-2', 'pin-3', 'pin-4', 'pin-5', 'pin-6'])
-    expect(grid.map(l => l.id)).not.toContain('pin-1') // Destacado never repeats
+    expect([featured!.id, ...grid.map(l => l.id)].sort()).toEqual(makePins(6).map(l => l.id).sort()) // every pin shows once
+    expect(grid.map(l => l.id)).not.toContain(featured!.id) // Destacado never repeats
   })
 
   test('fewer pins ⇒ auto-fill brings the grid up to GRID_SIZE, pin leads', () => {
@@ -199,9 +199,8 @@ test.describe('home-curation · grid grows to all pins (S1.2)', () => {
     expect(n).toBe(GRID_CAP) // 12 remaining, capped at 11
     const grid = curateGrid(pool, NOW, n, featured?.id, SEED)
     expect(grid.length).toBe(GRID_CAP)
-    expect(grid.map(l => l.id)).toEqual(
-      Array.from({ length: 11 }, (_, i) => `pin-${i + 2}`)) // pins 2..12 in rank order
-    expect(grid.map(l => l.id)).not.toContain('pin-13') // 13th pin dropped by the cap
+    expect(grid.every(isPinned)).toBe(true)
+    expect(new Set([featured!.id, ...grid.map(l => l.id)]).size).toBe(12) // one pin waits for another day
   })
 
   test('the unpinned remainder still rotates across windows (shuffle unchanged)', () => {
@@ -390,10 +389,12 @@ test.describe('home-curation · per-window shuffle (S3.1)', () => {
     expect(seeded).toEqual(plain)
   })
 
-  test('pinned items stay fixed (leading, in featured_rank order) across every window', () => {
+  test('pinned items lead across every window; their order holds within the day', () => {
+    const day = curateGrid(pool, NOW, BIG, undefined, 0).slice(0, 2).map(l => l.id)
     for (let bucket = 0; bucket < 12; bucket++) {
       const ids = curateGrid(pool, NOW, BIG, undefined, bucket).map(l => l.id)
-      expect(ids.slice(0, 2)).toEqual(['pin-a', 'pin-b']) // pins lead, rank order
+      expect(ids.slice(0, 2)).toEqual(day) // pins lead, same order all day
+      expect(ids.slice(0, 2).sort()).toEqual(['pin-a', 'pin-b'])
       expect(ids.slice(2).sort()).toEqual([...unpinnedIds].sort()) // only the tail is the unpinned set
     }
   })
@@ -447,7 +448,7 @@ test.describe('the board rotates without an admin', () => {
     expect(pickFeatured(pool, NOW, daySeed(NOW))?.id).toBe(pickFeatured(pool, NOW + HOUR, daySeed(NOW + HOUR))?.id)
   })
 
-  test('a pin still wins the featured pick over the rotation', () => {
+  test('a pin still wins the featured pick over unpinned listings', () => {
     const pin = makeListing({ id: 'pin', metadata: { featured: true }, created_at: new Date(NOW - 40 * DAY).toISOString() })
     for (let d = 0; d < 5; d++) expect(pickFeatured([...pool, pin], NOW, daySeed(NOW + d * DAY))?.id).toBe('pin')
   })
@@ -486,5 +487,44 @@ test.describe('category counts come from one walk over the catalog, not a reques
     let n = 0
     await countByCategory(async () => { n++; return rows(COUNT_PAGE_SIZE) })
     expect(n).toBe(COUNT_MAX_PAGES)
+  })
+})
+
+// 2026-12-11 (Daniel): pins rotate too. 15 pins set in August filled all 12 slots and never moved.
+test.describe('pins rotate daily', () => {
+  const pins = Array.from({ length: 15 }, (_, i) =>
+    makeListing({ id: `p${i}`, metadata: { featured: true, featured_rank: i + 1 }, created_at: new Date(NOW - (i + 1) * DAY).toISOString() }))
+  const filler = Array.from({ length: 6 }, (_, i) => makeListing({ id: `u${i}` }))
+  const pool = [...pins, ...filler]
+  const board = (now: number) => {
+    const featured = pickFeatured(pool, now, daySeed(now))
+    const grid = curateGrid(pool, now, curatedGridSize(pool, now, featured?.id), featured?.id, windowSeed(now), featured?.shop_id)
+    return { featured: featured!.id, ids: [featured!.id, ...grid.map(l => l.id)] }
+  }
+
+  test('the Destacado is always a pin, and it changes across days', () => {
+    const picks = Array.from({ length: 7 }, (_, d) => board(NOW + d * DAY).featured)
+    expect(picks.every(id => id.startsWith('p'))).toBe(true)
+    expect(new Set(picks).size).toBeGreaterThan(1)
+  })
+
+  test('with more pins than slots, a different set of pins shows across days', () => {
+    const sets = new Set(Array.from({ length: 7 }, (_, d) => [...board(NOW + d * DAY).ids].sort().join(',')))
+    expect(sets.size).toBeGreaterThan(1)
+  })
+
+  test('within one day the Destacado and the pin order hold, even across ISR windows', () => {
+    const start = daySeed(NOW) * DAY
+    const a = board(start + HOUR)
+    const b = board(start + 5 * HOUR)
+    expect(b.featured).toBe(a.featured)
+    expect(b.ids.slice(0, 12)).toEqual(a.ids.slice(0, 12))
+  })
+
+  test('the order depends on the day, not on the order the catalog returned', () => {
+    const seed = daySeed(NOW)
+    expect(pickFeatured([...pool].reverse(), NOW, seed)?.id).toBe(pickFeatured(pool, NOW, seed)?.id)
+    expect(curateGrid([...pool].reverse(), NOW, 11, undefined, 3).map(l => l.id))
+      .toEqual(curateGrid(pool, NOW, 11, undefined, 3).map(l => l.id))
   })
 })
