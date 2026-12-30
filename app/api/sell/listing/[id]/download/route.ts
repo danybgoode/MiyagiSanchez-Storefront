@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { getListing } from '@/lib/listings'
+import { getSellableListing } from '@/lib/sellable-listing'
 import { paidOrderFor, type BuyerOrder } from '@/lib/digital-download-access'
 import { readDigitalFile, signDigitalFile } from '@/lib/digital-file'
 
@@ -12,7 +12,7 @@ const LINK_SECONDS = 3600
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const { userId, getToken } = await auth()
-  const listing = await getListing(id, 'mx')
+  const listing = await getSellableListing(id)
   if (!listing) return NextResponse.json({ error: 'Anuncio no encontrado.' }, { status: 404 })
   if (listing.listing_type !== 'digital') return NextResponse.json({ error: 'Este anuncio no tiene archivo digital.' }, { status: 400 })
 

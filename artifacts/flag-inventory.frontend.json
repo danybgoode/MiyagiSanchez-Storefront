@@ -290,7 +290,7 @@
         "app/api/orders/[id]/return-request/[requestId]/route.ts:98",
         "app/api/orders/[id]/ship-manual/route.ts:57",
         "app/api/orders/[id]/ship/route.ts:116",
-        "lib/announce-sale.ts:125",
+        "lib/announce-sale.ts:124",
         "lib/orders/manual-order-emails.ts:160"
       ]
     },

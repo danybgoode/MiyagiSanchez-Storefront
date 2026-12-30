@@ -26,16 +26,17 @@ import { escapeHtml, tg } from '@/lib/telegram'
 import { telegramBuyerLabel } from '@/lib/in-person/notify-policy'
 import { isVerifiedCustomDomain } from '@/lib/custom-domain'
 import { listingUrlFor } from '@/lib/market-url'
+import { getSellableListing } from '@/lib/sellable-listing'
+import { orderMarket } from '@/lib/order-market'
+import type { MarketCode } from '@/lib/markets'
 import { readDigitalFile, signDigitalFile, type StoredDigitalFile } from '@/lib/digital-file'
 import type { CompletedCart } from '@/lib/complete-cart'
 import type { EventTicket } from '@/lib/event-ticket-state'
 import type { RentalBookingLike } from '@/lib/rental-booking'
 import { claimFromInsert, planSaleAnnouncement, type AnnouncementClaim } from '@/lib/sale-announcement'
 
-const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 /** The emailed download link; after it, the buyer downloads from their order. */
 const DOWNLOAD_LINK_SECONDS = 48 * 60 * 60
-const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 
 export type PaidSale = {
   order: CompletedCart
@@ -77,25 +78,23 @@ type ListingInfo = {
   digital_file: StoredDigitalFile | null
 }
 
-async function getMedusaListing(productId: string): Promise<ListingInfo | null> {
+async function getSoldListing(productId: string, market: MarketCode): Promise<ListingInfo | null> {
   try {
-    const res = await fetch(`${MEDUSA_BASE}/store/listings/${productId}`, {
-      headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY },
-    })
-    if (!res.ok) return null
-    const { listing } = await res.json()
-    const shopMeta = (listing?.shop?.metadata ?? listing?.seller?.metadata ?? {}) as Record<string, unknown>
+    const listing = await getSellableListing(productId, market)
+    if (!listing) return null
+    const shop = listing.shop
+    const shopMeta = (shop?.metadata ?? {}) as Record<string, unknown>
     const settings = (shopMeta.settings ?? {}) as Record<string, unknown>
     const checkout = (settings.checkout ?? {}) as Record<string, unknown>
     const theme    = (settings.theme    ?? {}) as Record<string, unknown>
     const social   = (theme.social      ?? {}) as Record<string, unknown>
     const shipping = (settings.shipping ?? {}) as Record<string, unknown>
     return {
-      title: listing?.title ?? listing?.name ?? 'Producto',
-      digital_file: readDigitalFile(listing?.metadata),
-      seller_name: listing?.seller?.name ?? listing?.shop?.name ?? '',
-      seller_id: listing?.seller?.id ?? listing?.shop?.id ?? null,
-      seller_clerk_id: listing?.seller?.clerk_user_id ?? listing?.shop?.clerk_user_id ?? undefined,
+      title: listing.title || 'Producto',
+      digital_file: readDigitalFile(listing.metadata),
+      seller_name: shop?.name ?? '',
+      seller_id: shop?.id ?? null,
+      seller_clerk_id: shop?.clerk_user_id ?? undefined,
       seller_phone: checkout.show_phone && checkout.phone ? String(checkout.phone) : null,
       seller_whatsapp: typeof social.whatsapp === 'string'
         ? social.whatsapp
@@ -135,7 +134,7 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
     if (error) console.error('[sale] could not link the chat to its order:', orderId, error.message)
   }
 
-  const listing = await getMedusaListing(productId)
+  const listing = await getSoldListing(productId, orderMarket(order.metadata.market_code, currency))
   if (!listing) {
     console.error('[sale] listing unreadable, nobody was emailed:', orderId, productId)
     tg.alert(`⚠️ Pedido ${orderId} pagado, pero no se pudo leer el producto: no se avisó por correo.`)
