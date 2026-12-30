@@ -204,7 +204,7 @@ export const SELLER_NAV: SellerNavGroup[] = [
  * Pages that are real seller routes but deliberately NOT in the rail (merchant-panel-gaps S2.1, D7).
  *
  * «Eventos» left the rail because a merchant now creates an event from the same wizard as everything
- * else (`/sell?tipo=evento`); what remains of `/shop/manage/eventos` is the per-event roster and
+ * else (`/sell?tipo=evento`); what remains is `/shop/manage/eventos/<product id>`, the ticket list and
  * check-in, reached from the event listing's row in the catalog. So the page still has a canonical
  * breadcrumb label (kept here, never retyped per page) and the rail still highlights the section it
  * is reached from (`parentHref`) instead of falling back to Resumen.

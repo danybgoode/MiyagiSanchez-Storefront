@@ -60,10 +60,8 @@
     "app/(shell)/shop/manage/content/page.tsx",
     "app/(shell)/shop/manage/en-persona/CounterClient.tsx",
     "app/(shell)/shop/manage/en-persona/page.tsx",
-    "app/(shell)/shop/manage/eventos/EventsManager.tsx",
     "app/(shell)/shop/manage/eventos/[id]/EventRosterClient.tsx",
     "app/(shell)/shop/manage/eventos/[id]/page.tsx",
-    "app/(shell)/shop/manage/eventos/page.tsx",
     "app/(shell)/shop/manage/import/ImportClient.tsx",
     "app/(shell)/shop/manage/import/page.tsx",
     "app/(shell)/shop/manage/layout.tsx",
@@ -176,10 +174,7 @@
     "app/api/sell/create/route.ts",
     "app/api/sell/digital-upload/route.ts",
     "app/api/sell/embed-key/route.ts",
-    "app/api/sell/events/[id]/qr/route.ts",
     "app/api/sell/events/[id]/roster/route.ts",
-    "app/api/sell/events/[id]/route.ts",
-    "app/api/sell/events/route.ts",
     "app/api/sell/events/scan/route.ts",
     "app/api/sell/import/existing/route.ts",
     "app/api/sell/import/extract/route.ts",
@@ -424,7 +419,7 @@
         "s_f936e9136e6b86f9",
         "s_f19e198de76e420d",
         "s_069d9fe0de77566d",
-        "s_ddf123dedcf0b5d4",
+        "s_152b6829ee44c3e9",
         "s_e3167befe90eb9c9",
         "s_8127f121b5e1ad43",
         "s_8ad186d56d847d37",
@@ -437,7 +432,6 @@
         "s_be364154dc50dea3",
         "s_fa8ed0bdabdd6bcb",
         "s_cbf0b4c175efbabb",
-        "s_fce4e714eca4e074",
         "s_1ce80078b21e6f23",
         "s_2e4385b6057f6d7f",
         "s_f964faa20ce905ff",
@@ -537,7 +531,6 @@
         "s_14bdfaf2face3a07",
         "s_64008a2ad417b378",
         "s_6e4941a223bf2050",
-        "s_1f71e9739422b447",
         "s_6d0a28c839813902",
         "s_d46ac85820f26e01",
         "s_b0861ce436e749e9",
@@ -552,7 +545,6 @@
         "s_088fbec99385f8ae",
         "s_c3c68929a0f00a33",
         "s_362d2130bdef06ce",
-        "s_4e12c9e7ce6bb197",
         "s_f28cebd5efd7c96e",
         "s_84277eff88e3ee7e",
         "s_553f5b2ff5d004f1",
@@ -1367,6 +1359,7 @@
         "s_3ab46c424e63bca4",
         "s_0ddc8d470698ec1b",
         "s_36b76ce7b7113bf9",
+        "s_3ddaff8af9af5a14",
         "s_9b73881b69ec5f3b",
         "s_ee827d40c1b44ae5",
         "s_bb9dbb406dcbd524",
@@ -1413,7 +1406,6 @@
         "s_0d61e028a88e813f",
         "s_bbaa3fb46f1b74b9",
         "s_ba058eca0350af4c",
-        "s_4e12c9e7ce6bb197",
         "s_4950852f759abe68",
         "s_f88ba99c9b342767",
         "s_1466356fce365a59",
@@ -1669,13 +1661,8 @@
     {
       "file": "app/(shell)/shop/manage/eventos/[id]/page.tsx",
       "keys": [
-        "s_700b18e6ea3a6a56"
-      ]
-    },
-    {
-      "file": "app/(shell)/shop/manage/eventos/page.tsx",
-      "keys": [
-        "s_4f76540a65e2cd8e"
+        "s_700b18e6ea3a6a56",
+        "s_dc7ababc44cc9635"
       ]
     },
     {
@@ -3231,7 +3218,6 @@
         "s_3bf7170f1c8a9cfc",
         "s_1ab0c8a3f38359af",
         "s_f4c95f23eb5cd521",
-        "s_0b1e12d58b1b138b",
         "s_74f8759cd7232f8a",
         "s_cb7331ba1b727fce"
       ]
@@ -3267,7 +3253,6 @@
         "s_43f6698cdd8189a3",
         "s_cbbba360eb60dd04",
         "s_474b28f85eb284cb",
-        "s_5107ec66ddfac5bb",
         "s_836c7b54cf4d3c85",
         "s_76ee053a0fdbe35c",
         "s_ecef8a87fff05ec5",
@@ -3284,7 +3269,6 @@
         "s_3bf7170f1c8a9cfc",
         "s_ff89b5f55560971e",
         "s_7f76783e55c9fd1f",
-        "s_4b85161684564aad",
         "s_709759cdb61a7cf2",
         "s_229553078c07bb14",
         "s_481d047f173537fc"
@@ -3727,14 +3711,13 @@
         "s_42a4354b1bb2507f",
         "s_8f47abcb2945e2aa",
         "s_e3b23772bd24e5a4",
-        "s_e8e620f52d7b6aee",
         "s_438323ea4cd18dc4",
+        "s_98438c76b4ad1b4a",
         "s_f964faa20ce905ff",
         "s_875b7177165db1b3",
         "s_2b827a3d0e60b546",
         "s_5aa9378010cf9811",
-        "s_27541ff3d53d6988",
-        "s_ec457d098eb63622"
+        "s_27541ff3d53d6988"
       ]
     },
     {
@@ -3759,32 +3742,10 @@
       ]
     },
     {
-      "file": "app/api/sell/events/[id]/qr/route.ts",
-      "keys": [
-        "s_8dfc7e54a5a9e167"
-      ]
-    },
-    {
       "file": "app/api/sell/events/[id]/roster/route.ts",
       "keys": [
-        "s_d434075516d58211"
-      ]
-    },
-    {
-      "file": "app/api/sell/events/[id]/route.ts",
-      "keys": [
-        "s_464099e64f0e63dd",
-        "s_8dfc7e54a5a9e167",
-        "s_8150e040e86ec64b"
-      ]
-    },
-    {
-      "file": "app/api/sell/events/route.ts",
-      "keys": [
-        "s_464099e64f0e63dd",
         "s_d434075516d58211",
-        "s_431332fc2fd2a7c4",
-        "s_56f258136a89bb34"
+        "s_58da47b4b2db5177"
       ]
     },
     {
@@ -3893,11 +3854,8 @@
         "s_bee0362f590f6bb0",
         "s_4f66d2eb68f4d78b",
         "s_d434075516d58211",
-        "s_0a23b9b19a0f0112",
         "s_caf842bd675951e6",
-        "s_80f3f3780a19aedf",
-        "s_18f9a78862b4d9ed",
-        "s_51ce1a2ee5f9a8ca"
+        "s_18f9a78862b4d9ed"
       ]
     },
     {
@@ -4550,15 +4508,11 @@
     {
       "file": "lib/evento-preset.ts",
       "keys": [
-        "s_6d8d27c1985f9eac",
         "s_dd54a090fb9f0b8c",
         "s_d1602d2dc7b1bc20",
         "s_4f89bb7fe190173f",
         "s_892816f501874114",
-        "s_c48a1f1c1f9b9e87",
-        "s_4be00a73722a4465",
-        "s_d876785c6ea136c0",
-        "s_9834551aa4f3da9b",
+        "s_98438c76b4ad1b4a",
         "s_9f824622560f7137",
         "s_d5eaa73f38bafac0"
       ]
@@ -5135,10 +5089,10 @@
       "keys": [
         "s_de821477a118abc6",
         "s_e57bb24499b8c7ef",
-        "s_34215ac1eddac5b5",
+        "s_a7aecfd04214eab6",
         "s_15ef5465cb8de6af",
         "s_b49b0ae22bc2ed2e",
-        "s_e814e8ade9010839",
+        "s_3ef1cb79fb38352e",
         "s_fa1fe910f9c48666",
         "s_34ad41d25c4b1130",
         "s_cae9ab13a3faebc2",
@@ -5148,7 +5102,7 @@
         "s_5a82d4b4a61c0e8d",
         "s_0711636e664af5ae",
         "s_7743ce348d9284d6",
-        "s_9eed7450585d397c",
+        "s_e7948861f3ef79d1",
         "s_d699a1158cf31133",
         "s_b04e5ea201bb040c",
         "s_6aef76c6cb359f6f",
@@ -5574,10 +5528,6 @@
       "source": "Publicación borrada."
     },
     {
-      "key": "s_0a23b9b19a0f0112",
-      "source": "No se pudo actualizar el evento. Inténtalo de nuevo."
-    },
-    {
       "key": "s_0a3329688a35e22d",
       "source": "Sin campos de personalización."
     },
@@ -5600,10 +5550,6 @@
     {
       "key": "s_0b09f45bf14d2389",
       "source": "El mensaje no puede superar 250 caracteres."
-    },
-    {
-      "key": "s_0b1e12d58b1b138b",
-      "source": "Todavía no tienes eventos próximos, así que no aparecerá."
     },
     {
       "key": "s_0b49ed3685b768b5",
@@ -6040,6 +5986,10 @@
     {
       "key": "s_14bdfaf2face3a07",
       "source": "Guardar cambios"
+    },
+    {
+      "key": "s_152b6829ee44c3e9",
+      "source": "Obra, taller, concierto… con boletos"
     },
     {
       "key": "s_153672cca8a882d6",
@@ -6512,10 +6462,6 @@
     {
       "key": "s_1f5e6d240313d986",
       "source": "Colección"
-    },
-    {
-      "key": "s_1f71e9739422b447",
-      "source": "Los lugares de este evento gratis se cambian en"
     },
     {
       "key": "s_1f7710f0dd7eec3d",
@@ -7470,10 +7416,6 @@
       "source": "Envíos y entrega"
     },
     {
-      "key": "s_34215ac1eddac5b5",
-      "source": "Elige el producto, la colección o el evento que quieres mostrar."
-    },
-    {
       "key": "s_3422345667d1f3ea",
       "source": "Tus productos se ven, pero nadie puede pagarlos en línea. Activa una forma de cobro: con tu CLABE toma 2 minutos."
     },
@@ -7898,6 +7840,10 @@
       "source": "Cada combinación empieza con stock 0 — ajústalo aquí mismo después de crear las combinaciones para que se pueda comprar."
     },
     {
+      "key": "s_3ddaff8af9af5a14",
+      "source": "Asistentes y entrada"
+    },
+    {
       "key": "s_3df9d7f553f14a7e",
       "source": "Pago por SPEI/efectivo: registra el reembolso, haz la transferencia al comprador y márcala como enviada. El comprador confirmará cuando la reciba."
     },
@@ -7960,6 +7906,10 @@
     {
       "key": "s_3edcb1c96dce4c90",
       "source": "Políticas"
+    },
+    {
+      "key": "s_3ef1cb79fb38352e",
+      "source": "Los productos y las colecciones ya traen su propia imagen."
     },
     {
       "key": "s_3ef5fe6f15ebaaf0",
@@ -8124,10 +8074,6 @@
     {
       "key": "s_4300b19fee75d866",
       "source": "¡Gracias! Nos ayuda a mejorar la guía."
-    },
-    {
-      "key": "s_431332fc2fd2a7c4",
-      "source": "No se pudieron cargar los eventos."
     },
     {
       "key": "s_43320b310402e7de",
@@ -8438,10 +8384,6 @@
       "source": "No puedes enviarte mensajes en tu propio anuncio."
     },
     {
-      "key": "s_4b85161684564aad",
-      "source": "Todavía no tienes eventos."
-    },
-    {
       "key": "s_4b9f2e540f418140",
       "source": "No se pudo guardar tu elección."
     },
@@ -8464,10 +8406,6 @@
     {
       "key": "s_4bdd388b4400213b",
       "source": "Plan específico"
-    },
-    {
-      "key": "s_4be00a73722a4465",
-      "source": "Un evento gratis necesita al menos 1 lugar disponible."
     },
     {
       "key": "s_4bef36afc0bf643c",
@@ -8586,10 +8524,6 @@
       "source": "envío pendiente"
     },
     {
-      "key": "s_4e12c9e7ce6bb197",
-      "source": "Registros y entrada"
-    },
-    {
       "key": "s_4e25aa7ad0cf67d8",
       "source": "Cuando el comprador avisa que ya pagó."
     },
@@ -8652,10 +8586,6 @@
     {
       "key": "s_4f66d2eb68f4d78b",
       "source": "La cantidad no puede ser negativa."
-    },
-    {
-      "key": "s_4f76540a65e2cd8e",
-      "source": "Eventos - Mi tienda"
     },
     {
       "key": "s_4f87498b67d58967",
@@ -8742,10 +8672,6 @@
       "source": "Sin señal y este navegador no puede guardar ventas. Espera a tener señal."
     },
     {
-      "key": "s_5107ec66ddfac5bb",
-      "source": "Invita a tu gente a algo."
-    },
-    {
       "key": "s_513028ae62243aec",
       "source": "Ancho"
     },
@@ -8772,10 +8698,6 @@
     {
       "key": "s_5199d835a3f9ede2",
       "source": "Dominio"
-    },
-    {
-      "key": "s_51ce1a2ee5f9a8ca",
-      "source": "Un evento gratis necesita fecha, hora y recinto. Complétalos para guardar."
     },
     {
       "key": "s_51d513bb66a43639",
@@ -8994,10 +8916,6 @@
       "source": "Comida"
     },
     {
-      "key": "s_56f258136a89bb34",
-      "source": "No se pudo crear el evento."
-    },
-    {
       "key": "s_56ff3ab1b763bcbf",
       "source": "Pega el archivo que generó tu agente de IA y crea tu tienda y catálogo en un solo paso."
     },
@@ -9056,6 +8974,10 @@
     {
       "key": "s_58d681832261b179",
       "source": "(punto medio)"
+    },
+    {
+      "key": "s_58da47b4b2db5177",
+      "source": "No se pudo cargar la lista. Intenta de nuevo."
     },
     {
       "key": "s_590eaf20aa0fc2dd",
@@ -10010,10 +9932,6 @@
       "source": "La URL del webhook debe usar HTTPS."
     },
     {
-      "key": "s_6d8d27c1985f9eac",
-      "source": "Este evento es gratis: para cobrar entrada, crea un Evento con precio."
-    },
-    {
       "key": "s_6d8ef46532af6dd3",
       "source": "Oferta muy baja — el vendedor probablemente la rechazará."
     },
@@ -10946,10 +10864,6 @@
       "source": "3–5 días hábiles"
     },
     {
-      "key": "s_80f3f3780a19aedf",
-      "source": "Se guardó el anuncio, pero no se pudo actualizar el evento. Inténtalo de nuevo."
-    },
-    {
       "key": "s_8127f121b5e1ad43",
       "source": "PDF, ZIP, MP3, video, plantillas…"
     },
@@ -10960,10 +10874,6 @@
     {
       "key": "s_8135cd90b62b0f75",
       "source": "Tu agente como tu dependiente"
-    },
-    {
-      "key": "s_8150e040e86ec64b",
-      "source": "No se pudo guardar el evento."
     },
     {
       "key": "s_8159db18b7756a9f",
@@ -12018,12 +11928,12 @@
       "source": "¿Qué te avisamos y por dónde?"
     },
     {
-      "key": "s_9834551aa4f3da9b",
-      "source": "Un evento gratis necesita fecha y hora."
-    },
-    {
       "key": "s_983796b993e69ab7",
       "source": "seller_refund"
+    },
+    {
+      "key": "s_98438c76b4ad1b4a",
+      "source": "Pon el precio de la entrada, mayor a $0."
     },
     {
       "key": "s_984653e5894499db",
@@ -12320,10 +12230,6 @@
     {
       "key": "s_9ed8d79e7461622f",
       "source": "{0} inválido"
-    },
-    {
-      "key": "s_9eed7450585d397c",
-      "source": "kind debe ser post, product, collection o event."
     },
     {
       "key": "s_9ef1cbdf77605781",
@@ -12716,6 +12622,10 @@
     {
       "key": "s_a783da6ff3631053",
       "source": "Squarespace"
+    },
+    {
+      "key": "s_a7aecfd04214eab6",
+      "source": "Elige el producto o la colección que quieres mostrar."
     },
     {
       "key": "s_a7c02a396d2829a9",
@@ -14138,10 +14048,6 @@
       "source": "Ingresa tu número de WhatsApp primero"
     },
     {
-      "key": "s_c48a1f1c1f9b9e87",
-      "source": "Ingresa el precio, o $0 si es gratis."
-    },
-    {
       "key": "s_c4a252a0eba274f7",
       "source": "Paqueterías disponibles"
     },
@@ -15130,10 +15036,6 @@
       "source": "Fecha, hora, lugar y lugares disponibles son obligatorios."
     },
     {
-      "key": "s_d876785c6ea136c0",
-      "source": "Un evento gratis necesita el lugar."
-    },
-    {
       "key": "s_d8be0ba8e9605457",
       "source": "¿Te atendió un promotor?"
     },
@@ -15416,10 +15318,6 @@
     {
       "key": "s_ddefb12b435b08df",
       "source": "Ocultar de Miyagi"
-    },
-    {
-      "key": "s_ddf123dedcf0b5d4",
-      "source": "Obra, taller, concierto… gratis o de pago"
     },
     {
       "key": "s_ddfb89f4db3d3364",
@@ -15866,6 +15764,10 @@
       "source": "Ese enlace corto ya está en uso."
     },
     {
+      "key": "s_e7948861f3ef79d1",
+      "source": "kind debe ser post, product o collection."
+    },
+    {
       "key": "s_e7948be99e9354c3",
       "source": "Proxy (nube naranja): desactivar → DNS only · Guardar"
     },
@@ -15898,10 +15800,6 @@
       "source": "Comprador responde antes:"
     },
     {
-      "key": "s_e814e8ade9010839",
-      "source": "Los productos, colecciones y eventos ya traen su propia imagen."
-    },
-    {
       "key": "s_e8257e9511dcb701",
       "source": "El pago llega directo a tu cuenta de Mercado Pago"
     },
@@ -15928,10 +15826,6 @@
     {
       "key": "s_e8cf966f9c9cf071",
       "source": "Formato no soportado. Sube el reporte de inspección en PDF."
-    },
-    {
-      "key": "s_e8e620f52d7b6aee",
-      "source": "No se pudo crear el evento. Inténtalo de nuevo."
     },
     {
       "key": "s_e907fefbe72411b4",
@@ -16108,10 +16002,6 @@
     {
       "key": "s_ec347828c6ef9056",
       "source": "Contactar al comprador"
-    },
-    {
-      "key": "s_ec457d098eb63622",
-      "source": "[sell/create] free event: no shop mirror"
     },
     {
       "key": "s_eceef20f0530d78a",
@@ -16836,10 +16726,6 @@
     {
       "key": "s_fce132792e2595e8",
       "source": "Corrige el enlace corto antes de guardar."
-    },
-    {
-      "key": "s_fce4e714eca4e074",
-      "source": "Pon $0 si el evento es gratis: la gente se registra y recibe su boleto por correo."
     },
     {
       "key": "s_fce669c48e9cdc57",

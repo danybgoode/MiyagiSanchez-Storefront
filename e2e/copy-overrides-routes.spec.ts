@@ -21,16 +21,12 @@ test.describe('routeForKey / routeForNamespaceSection', () => {
     })
   })
 
-  test('events fans out per-section — public page, seller panel and email are different destinations', () => {
-    expect(routeForKey('events', 'public.notFound')).toEqual({ label: 'Eventos — público', path: '/e/[slug]' })
+  test('events is only the ticket list and check-in in the seller panel; free sign-ups are gone', () => {
     expect(routeForKey('events', 'seller.roster')).toEqual({
-      label: 'Eventos — panel de tienda',
-      path: '/shop/manage/eventos',
+      label: 'Eventos — asistentes y entrada',
+      path: '/shop/manage/eventos/[id]',
     })
-    expect(routeForKey('events', 'email.confirmationSubject')).toEqual({
-      label: 'Eventos — correos',
-      path: '(correo transaccional, no es una página web)',
-    })
+    expect(routeForKey('events', 'public.notFound')).toBeNull()
   })
 
   test('partners recruiting fans out to activation, workspace and transactional email', () => {
@@ -49,8 +45,6 @@ test.describe('routeForKey / routeForNamespaceSection', () => {
     expect(routeForNamespaceSection('sellerAcquisition', 'shared')).not.toBeNull()
     expect(routeForNamespaceSection('platformTheme', 'toggle')).not.toBeNull()
     expect(routeForNamespaceSection('pwaSearch', 'title')).not.toBeNull()
-    expect(routeForNamespaceSection('events', 'email')).not.toBeNull()
-    expect(routeForNamespaceSection('events', 'email')).not.toBeNull()
   })
 
   test('mundial, promotorMigracion, and aiChannel — the 3 sections a review pass found missing — now resolve', () => {

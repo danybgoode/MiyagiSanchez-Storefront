@@ -14,8 +14,7 @@ import type { PublicWallEntry, WallKind } from '@/lib/wall/types'
  *
  * The buyer never has to decode whether an entry is "social" or "commerce": the
  * affordance is the object itself, so a product card carries a real price and a
- * real link to the existing PDP, and an event card carries the real RSVP
- * destination.
+ * real link to the existing PDP.
  *
  * It is a CLIENT component for one reason: `WallLoadMore` appends fetched entries
  * with the same component, and a client parent cannot render a server child. The
@@ -30,11 +29,10 @@ import type { PublicWallEntry, WallKind } from '@/lib/wall/types'
  * disappears rather than becoming broken chrome or a stale buyable price.
  */
 
-const KIND_LABEL: Record<WallKind, 'wall.kindPost' | 'wall.kindProduct' | 'wall.kindCollection' | 'wall.kindEvent'> = {
+const KIND_LABEL: Record<WallKind, 'wall.kindPost' | 'wall.kindProduct' | 'wall.kindCollection'> = {
   post: 'wall.kindPost',
   product: 'wall.kindProduct',
   collection: 'wall.kindCollection',
-  event: 'wall.kindEvent',
 }
 
 export default function WallEntryCard({ entry, ctx }: { entry: PublicWallEntry; ctx: WallCardContext }) {
@@ -152,29 +150,6 @@ export default function WallEntryCard({ entry, ctx }: { entry: PublicWallEntry; 
           <Link href={entry.reference.collection.href} className="inline-block mt-2 text-sm font-medium" style={{ color: 'var(--shop-accent)' }}>
             {copy['wall.collectionCta']}
           </Link>
-        </div>
-      )}
-
-      {entry.reference.state === 'event' && (
-        <div className="mt-3 px-4 pb-4">
-          <p className="font-medium text-sm">{entry.reference.event.title}</p>
-          <p className="text-xs text-[var(--color-muted)] mt-0.5">
-            <i className="iconoir-calendar" aria-hidden /> {formatWallDate(entry.reference.event.startsAt, htmlLang)}
-            {' · '}
-            {entry.reference.event.venueName}
-          </p>
-          {/* Cancelled and past are DEFINED states, not a missing card: a visitor
-              who heard about the event needs to learn it is off, and silently
-              hiding it would send them looking. */}
-          {entry.reference.event.cancelled ? (
-            <p className="text-xs font-medium text-red-600 mt-1">{copy['wall.eventCancelled']}</p>
-          ) : entry.reference.event.past ? (
-            <p className="text-xs text-[var(--color-muted)] mt-1">{copy['wall.eventPast']}</p>
-          ) : (
-            <Link href={entry.reference.event.href} className="inline-block mt-2 text-sm font-medium" style={{ color: 'var(--shop-accent)' }}>
-              {copy['wall.eventCta']}
-            </Link>
-          )}
         </div>
       )}
 

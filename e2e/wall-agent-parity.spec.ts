@@ -78,7 +78,7 @@ test.describe('agent parity · Storefront-as-Code round-trips presentation', () 
   test('a valid presentation manifest is accepted and NORMALIZED', () => {
     const result = validateConfig({
       presentation: {
-        sections: { order: ['events', 'about'], hidden: ['faq'] },
+        sections: { order: ['collections', 'about'], hidden: ['faq'] },
       },
     })
     expect(result.blocks.find((b) => b.key === 'presentation')?.issues ?? []).toEqual([])

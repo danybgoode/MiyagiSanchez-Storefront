@@ -252,7 +252,7 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
 
     // ── Known-prefix passthrough (mschz-full-coverage, Sprint 1, US-1.1) ──────
     // Multi-segment paths whose first segment is an allowlisted public prefix
-    // (g/e/v/s/l — sweepstakes, events, launchpad voting, shops+subpages,
+    // (s/l/pagar — shops+subpages,
     // listings) 301 to the IDENTICAL path + query on the platform origin, before
     // the flat single-segment resolver below ever runs. Single-segment paths
     // (the existing flat namespace) are completely unaffected — this branch is

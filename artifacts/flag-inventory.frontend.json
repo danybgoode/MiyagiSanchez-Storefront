@@ -9,11 +9,11 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/shop/manage/catalogo/page.tsx:123",
-        "app/api/ucp/mcp/route.ts:3863",
-        "app/api/ucp/mcp/route.ts:3903",
-        "lib/catalog-bulk.ts:284",
-        "lib/catalog-bulk.ts:543"
+        "app/(shell)/shop/manage/catalogo/page.tsx:109",
+        "app/api/ucp/mcp/route.ts:3853",
+        "app/api/ucp/mcp/route.ts:3893",
+        "lib/catalog-bulk.ts:254",
+        "lib/catalog-bulk.ts:507"
       ]
     },
     {
@@ -23,9 +23,9 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/l/[id]/ListingRenderer.tsx:510",
-        "app/(shell)/sell/edit/[id]/page.tsx:193",
-        "app/(shell)/shop/manage/catalogo/page.tsx:117",
+        "app/(shell)/l/[id]/ListingRenderer.tsx:495",
+        "app/(shell)/sell/edit/[id]/page.tsx:192",
+        "app/(shell)/shop/manage/catalogo/page.tsx:103",
         "app/api/ucp/catalog/[id]/route.ts:96",
         "app/api/ucp/catalog/route.ts:135",
         "app/api/ucp/checkout-session/route.ts:624",
@@ -42,7 +42,7 @@
       "enforcement": "both",
       "callsites": [
         "app/(shell)/sell/page.tsx:115",
-        "app/(shell)/shop/manage/catalogo/page.tsx:133",
+        "app/(shell)/shop/manage/catalogo/page.tsx:119",
         "lib/checkout-admission-flag.ts:25"
       ]
     },
@@ -54,7 +54,7 @@
       "enforcement": "both",
       "callsites": [
         "app/(shell)/checkout/page.tsx:238",
-        "app/(shell)/l/[id]/ListingRenderer.tsx:553",
+        "app/(shell)/l/[id]/ListingRenderer.tsx:538",
         "app/api/ucp/checkout-session/route.ts:301"
       ]
     },
@@ -75,7 +75,7 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/(shell)/l/[id]/ListingRenderer.tsx:225"
+        "app/(shell)/l/[id]/ListingRenderer.tsx:221"
       ]
     },
     {
@@ -109,7 +109,7 @@
       "enforcement": "frontend",
       "callsites": [
         "app/(shell)/checkout/page.tsx:190",
-        "app/(shell)/l/[id]/ListingRenderer.tsx:586",
+        "app/(shell)/l/[id]/ListingRenderer.tsx:571",
         "app/api/ucp/checkout-session/route.ts:332"
       ]
     },
@@ -147,7 +147,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3733"
+        "app/api/ucp/mcp/route.ts:3727"
       ]
     },
     {
@@ -157,7 +157,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:2344"
+        "app/api/ucp/mcp/route.ts:2343"
       ]
     },
     {
@@ -167,7 +167,7 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3555"
+        "app/api/ucp/mcp/route.ts:3549"
       ]
     },
     {
@@ -177,7 +177,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3683"
+        "app/api/ucp/mcp/route.ts:3677"
       ]
     },
     {
@@ -187,7 +187,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:2341"
+        "app/api/ucp/mcp/route.ts:2340"
       ]
     },
     {
@@ -205,7 +205,7 @@
         "app/api/sell/shopify/import/parity/estimate/route.ts:24",
         "app/api/sell/shopify/import/parity/route.ts:18",
         "app/api/sell/shopify/import/route.ts:26",
-        "app/api/ucp/mcp/route.ts:3931",
+        "app/api/ucp/mcp/route.ts:3921",
         "lib/promoter-import-server.ts:60"
       ]
     },
@@ -251,10 +251,10 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/sell/edit/[id]/page.tsx:179",
+        "app/(shell)/sell/edit/[id]/page.tsx:178",
         "app/api/sell/ml/predict/route.ts:19",
         "app/api/sell/ml/publish/route.ts:20",
-        "app/api/ucp/mcp/route.ts:3708",
+        "app/api/ucp/mcp/route.ts:3702",
         "lib/listing-status.ts:50"
       ]
     },
@@ -313,7 +313,7 @@
       "criticality": "medium",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/shop/manage/catalogo/page.tsx:128",
+        "app/(shell)/shop/manage/catalogo/page.tsx:114",
         "app/(shell)/shop/manage/profit/page.tsx:33"
       ]
     },
@@ -352,7 +352,7 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/(shell)/l/[id]/ListingRenderer.tsx:531"
+        "app/(shell)/l/[id]/ListingRenderer.tsx:516"
       ]
     },
     {
@@ -493,7 +493,7 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/sell/edit/[id]/page.tsx:197",
+        "app/(shell)/sell/edit/[id]/page.tsx:196",
         "app/(shell)/sell/page.tsx:111"
       ]
     },

@@ -15,8 +15,7 @@ import ts from 'typescript'
 export const NOT_US_SENDERS: ReadonlySet<string> = new Set([
   // Their own English, chosen by market or locale.
   'sendShopClaimLink', 'sendShopClaimedWelcome', 'sendShopCreatedWelcome', 'sendP2sNudge', 'sendAccountWelcome',
-  'sendEventVerificationCode',
-  'sendEventRegistrationConfirmation', 'sendFoundingOperatorApplicationRejected', 'sendFoundingOperatorActivationInvitationWithOutcome',
+  'sendFoundingOperatorApplicationRejected', 'sendFoundingOperatorActivationInvitationWithOutcome',
   // Mexico only: the paid plans, promoters, the print edition, Mercado Libre, manuscript calls, the monthly plan.
   'sendNegocioTrialNotice', 'sendBusinessCheckin', 'sendP2sDraftLink', 'sendPromoterReceipt', 'sendMerchantCloseReceipt', 'sendPreviewApprovalCode',
   'sendPromoterApplicationReceivedToAdmin', 'sendPromoterApplicationApproved', 'sendPromoterApplicationRejected', 'sendPromoterTransferApproved',

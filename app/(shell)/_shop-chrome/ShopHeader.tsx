@@ -28,7 +28,6 @@ const LABEL_KEY: Record<SectionKey, keyof Dictionary['buyerCopy']> = {
   wall: 'shopNav.wall',
   shop: 'shopNav.shop',
   collections: 'shopNav.collections',
-  events: 'shopNav.events',
   about: 'shopNav.about',
   faq: 'shopNav.faq',
   policies: 'shopNav.policies',

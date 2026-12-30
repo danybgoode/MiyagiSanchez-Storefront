@@ -10,8 +10,6 @@
 import 'server-only'
 import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
-import { loadMirrorMetadata, FREE_EVENT_PRICE_UNVERIFIED_MESSAGE } from '@/lib/seller-products'
-import { freeEventPatchRefusal } from '@/lib/evento-preset'
 import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
@@ -207,11 +205,11 @@ export type ApplyResult =
 /**
  * Atomically claim this batch's pending, valid items — a single
  * UPDATE...WHERE status='pending' RETURNING flips them to 'applying' and
- * returns exactly the rows THIS call claimed. Two concurrent apply requests
+ * returns exactly the rows THIS call pending. Two concurrent apply requests
  * on the same batch can never both claim the same item: Postgres' row-level
  * locking on the UPDATE serializes them, so the second request's WHERE
  * status='pending' simply matches nothing for any row the first already
- * claimed (closes a TOCTOU race a plain read-then-process-then-write
+ * pending (closes a TOCTOU race a plain read-then-process-then-write
  * pattern would have — cross-agent review catch).
  */
 async function claimPendingItems(batchId: string): Promise<StoredBatchItem[]> {
@@ -225,34 +223,6 @@ async function claimPendingItems(batchId: string): Promise<StoredBatchItem[]> {
   return (data ?? []) as StoredBatchItem[]
 }
 
-/**
- * A free Evento stays free in a bulk too: split the claimed rows into those that may be applied and
- * those whose price move is refused (reason attached). Only the affected rows are refused — the rest of
- * the batch proceeds. One metadata read for the whole batch, scoped by product id; if that read fails,
- * price rows are refused as unverifiable (never waved through).
- */
-async function splitFreeEventPriceRefusals(
-  pending: StoredBatchItem[],
-): Promise<{ allowed: StoredBatchItem[]; refused: Array<{ item: StoredBatchItem; error: string }> }> {
-  const touchesPrice = (item: StoredBatchItem) => {
-    const patch = (item.patch ?? null) as { price_cents?: number | null; variant_prices?: Record<string, number> | null } | null
-    return patch !== null && (patch.price_cents !== undefined || patch.variant_prices != null)
-  }
-  const priceRows = pending.filter(touchesPrice)
-  if (priceRows.length === 0) return { allowed: pending, refused: [] }
-  const meta = await loadMirrorMetadata(priceRows.map((i) => i.product_id))
-  const allowed: StoredBatchItem[] = []
-  const refused: Array<{ item: StoredBatchItem; error: string }> = []
-  for (const item of pending) {
-    if (!touchesPrice(item)) { allowed.push(item); continue }
-    const error = meta
-      ? freeEventPatchRefusal(meta.get(item.product_id) ?? null, item.patch as { price_cents?: number | null })
-      : FREE_EVENT_PRICE_UNVERIFIED_MESSAGE
-    if (error) refused.push({ item, error })
-    else allowed.push(item)
-  }
-  return { allowed, refused }
-}
 
 /**
  * Apply a staged batch. Idempotent: an item already `applied` (or currently
@@ -290,9 +260,9 @@ export async function applyBulkBatch(
   const { batch, items } = found
 
   const alreadySettled = items.filter((i) => i.status === 'applied' || i.status === 'failed').length
-  const claimed = await claimPendingItems(batchId)
+  const pending = await claimPendingItems(batchId)
 
-  if (claimed.length === 0) {
+  if (pending.length === 0) {
     return { ok: true, applied: 0, failed: 0, skipped: alreadySettled }
   }
 
@@ -304,12 +274,6 @@ export async function applyBulkBatch(
   const actionType = batch.action.type
   const actorType = ctx.actorType ?? 'seller'
 
-  // A free Evento keeps its $0 price: refuse just those rows (reported as failed with the reason).
-  const { allowed: pending, refused } = await splitFreeEventPriceRefusals(claimed)
-  for (const r of refused) {
-    await recordItemResult(batchId, r.item, false, ctx.userId, actorType, actionType, r.error)
-    failed++
-  }
 
   if (batch.action.type === 'pause_activate') {
     const target = batch.action.status
@@ -553,9 +517,9 @@ export async function applyBulkBatchAsAgent(
   if (unsupported) return { ok: false, status: 422, error: unsupported }
 
   const alreadySettled = items.filter((i) => i.status === 'applied' || i.status === 'failed').length
-  const claimed = await claimPendingItems(batchId)
+  const pending = await claimPendingItems(batchId)
 
-  if (claimed.length === 0) {
+  if (pending.length === 0) {
     return { ok: true, applied: 0, failed: 0, skipped: alreadySettled }
   }
 
@@ -563,12 +527,6 @@ export async function applyBulkBatchAsAgent(
 
   let applied = 0
   let failed = 0
-  // A free Evento keeps its $0 price: refuse just those rows (reported as failed with the reason).
-  const { allowed: pending, refused } = await splitFreeEventPriceRefusals(claimed)
-  for (const r of refused) {
-    await recordItemResult(batchId, r.item, false, shop.id, 'agent', batch.action.type, r.error)
-    failed++
-  }
 
   let results: Array<{ id: string; ok: boolean; error?: string }> = []
   if (pending.length > 0) {

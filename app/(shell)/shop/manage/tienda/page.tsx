@@ -29,19 +29,14 @@ export default async function ShopStudioPage() {
   const shop = await resolveOwnShop(user.id)
   if (!shop) redirect('/sell')
 
-  // The three object pools the composer picks from — the seller's OWN catalog,
-  // collections and events. Fetched here rather than through a browser-callable
+  // The two object pools the composer picks from — the seller's OWN catalog and
+  // collections. Fetched here rather than through a browser-callable
   // route so the picker cannot be pointed at another shop by changing a query
   // string: there is no shop parameter anywhere in this path.
-  const [entries, listings, collections, eventRows, shopRow] = await Promise.all([
+  const [entries, listings, collections, shopRow] = await Promise.all([
     listOwnWallEntries(shop.id),
     getShopListings(shop.slug),
     getShopCollections(shop.slug),
-    db.from('marketplace_events')
-      .select('slug, title, starts_at, status')
-      .eq('shop_id', shop.id)
-      .order('starts_at', { ascending: false })
-      .limit(50),
     db.from('marketplace_shops').select('metadata').eq('id', shop.id).maybeSingle(),
   ])
 
@@ -49,8 +44,7 @@ export default async function ShopStudioPage() {
 
   // The SAME availability the public nav uses, so the section manager tells a
   // merchant the truth about what will actually appear rather than its own guess.
-  const availability = await resolveSectionAvailability({
-    shopId: shop.id,
+  const availability = resolveSectionAvailability({
     settings,
     collectionCount: collections.length,
   })
@@ -77,12 +71,6 @@ export default async function ShopStudioPage() {
             imageUrl: l.images?.[0]?.url ?? null,
           })),
           collections: collections.map((c) => ({ handle: c.handle, name: c.name })),
-          events: (eventRows.data ?? []).map((e) => ({
-            slug: e.slug as string,
-            title: e.title as string,
-            startsAt: e.starts_at as string,
-            cancelled: e.status === 'cancelled',
-          })),
         }}
       />
     </main>

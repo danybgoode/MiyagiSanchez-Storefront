@@ -275,7 +275,6 @@ test.describe('chrome · one header on every shop surface (reported live)', () =
     for (const file of [
       'app/(shell)/_shop-sections/ShopIndexBody.tsx',
       'app/(shell)/_shop-sections/CollectionsIndexBody.tsx',
-      'app/(shell)/_shop-sections/EventsIndexBody.tsx',
       'app/(shell)/_shop-content/AcercaBody.tsx',
       'app/(shell)/_shop-content/FaqBody.tsx',
       'app/(shell)/_shop-content/PoliticasBody.tsx',

@@ -11,9 +11,8 @@
  */
 
 import type { Listing } from '@/lib/types'
-import type { MarketplaceEvent } from '@/lib/events-types'
 import { listingHref, type ShopBases } from '@/lib/shop-presentation/chrome'
-import type { WallProductView, WallCollectionView, WallEventView } from './types'
+import type { WallProductView, WallCollectionView } from './types'
 
 /** A bounded sample is a design decision, not a query limit — 4 tiles fit one row. */
 export const COLLECTION_SAMPLE_SIZE = 4
@@ -66,20 +65,5 @@ export function toCollectionView(
       imageUrl: l.images?.[0]?.url ?? null,
       href: listingHref(bases, l.id),
     })),
-  }
-}
-
-export function toEventView(event: MarketplaceEvent, now: Date): WallEventView {
-  const startsMs = Date.parse(event.starts_at)
-  return {
-    slug: event.slug,
-    title: event.title,
-    // The public event page lives at the platform root on every channel — an
-    // event is a real-world invitation, not a shop-scoped catalog object.
-    href: `/e/${event.slug}`,
-    startsAt: event.starts_at,
-    venueName: event.venue_name,
-    cancelled: event.status === 'cancelled',
-    past: Number.isFinite(startsMs) && startsMs < now.getTime(),
   }
 }

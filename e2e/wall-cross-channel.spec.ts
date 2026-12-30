@@ -20,7 +20,7 @@ const ROOT = path.resolve(import.meta.dirname, '..')
  */
 
 const allAvailable: SectionAvailability = {
-  collections: true, events: true, about: true, faq: true, policies: true,
+  collections: true, about: true, faq: true, policies: true,
 }
 
 test.describe('cross-channel parity · one nav, three channels (Story 7.1)', () => {
@@ -106,7 +106,7 @@ test.describe('edge states · one documented rule for a dead reference (Story 7.
     const kept = visibleEntries([
       entry({ id: 'gone', kind: 'product', reference: { state: 'unavailable', reason: 'missing' } }),
       entry({ id: 'hidden', kind: 'product', reference: { state: 'unavailable', reason: 'unpublished' } }),
-      entry({ id: 'foreign', kind: 'event', reference: { state: 'unavailable', reason: 'foreign' } }),
+      entry({ id: 'foreign', kind: 'collection', reference: { state: 'unavailable', reason: 'foreign' } }),
       entry({ id: 'fine' }),
     ])
     expect(kept.map((e) => e.id)).toEqual(['fine'])

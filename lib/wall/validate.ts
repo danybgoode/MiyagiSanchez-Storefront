@@ -16,7 +16,7 @@
 
 import type { WallKind, WallStatus, WallMedia, WallEntryInput } from './types'
 
-export const WALL_KINDS: readonly WallKind[] = ['post', 'product', 'collection', 'event'] as const
+export const WALL_KINDS: readonly WallKind[] = ['post', 'product', 'collection'] as const
 export const WALL_STATUSES: readonly WallStatus[] = ['draft', 'published', 'scheduled'] as const
 
 /** Mirrors the table's CHECK. Kept as one constant so route copy and DDL cannot drift apart. */
@@ -127,7 +127,7 @@ export function validateWallEntryCreate(input: WallEntryInput): WallValidationRe
   if (!isWallKind(input.kind)) {
     // Without a kind there is no grammar to check the rest against, so stop here
     // rather than emit a cascade of derived complaints.
-    return { ok: false, issues: [{ field: 'kind', message: 'kind debe ser post, product, collection o event.' }] }
+    return { ok: false, issues: [{ field: 'kind', message: 'kind debe ser post, product o collection.' }] }
   }
   const kind = input.kind
 
@@ -157,7 +157,7 @@ export function validateWallEntryCreate(input: WallEntryInput): WallValidationRe
   } else {
     const ref = typeof input.reference_id === 'string' ? input.reference_id.trim() : ''
     if (!ref) {
-      issues.push({ field: 'reference_id', message: 'Elige el producto, la colección o el evento que quieres mostrar.' })
+      issues.push({ field: 'reference_id', message: 'Elige el producto o la colección que quieres mostrar.' })
     } else if (ref.length > WALL_REFERENCE_MAX) {
       issues.push({ field: 'reference_id', message: 'La referencia es demasiado larga.' })
     } else {
@@ -166,7 +166,7 @@ export function validateWallEntryCreate(input: WallEntryInput): WallValidationRe
     // Media on a referenced entry would compete with the canonical object's own
     // image and go stale beside it. The seller note (body) is the only extra.
     if (media.length > 0) {
-      issues.push({ field: 'media', message: 'Los productos, colecciones y eventos ya traen su propia imagen.' })
+      issues.push({ field: 'media', message: 'Los productos y las colecciones ya traen su propia imagen.' })
     }
   }
 

@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test'
 import { visibleEntries } from '../lib/wall/feed'
-import { toProductView, toCollectionView, toEventView, COLLECTION_SAMPLE_SIZE } from '../lib/wall/views'
+import { toProductView, toCollectionView, COLLECTION_SAMPLE_SIZE } from '../lib/wall/views'
 import { WALL_PAGE_SIZE } from '../lib/wall/validate'
 import type { PublicWallEntry } from '../lib/wall/types'
 import type { Listing } from '../lib/types'
-import type { MarketplaceEvent } from '../lib/events-types'
 
 /**
  * Living Shop · Sprint 2 — the public Wall (Stories 2.1–2.4).
@@ -49,7 +48,7 @@ test.describe('wall public · an unavailable reference disappears', () => {
     const kept = visibleEntries([
       entry({ id: 'post' }),
       entry({ id: 'dead', kind: 'product', reference: { state: 'unavailable', reason: 'missing' } }),
-      entry({ id: 'foreign', kind: 'event', reference: { state: 'unavailable', reason: 'foreign' } }),
+      entry({ id: 'foreign', kind: 'collection', reference: { state: 'unavailable', reason: 'foreign' } }),
     ])
     expect(kept.map((e) => e.id)).toEqual(['post'])
   })
@@ -105,26 +104,6 @@ test.describe('wall public · card views reflect the canonical object', () => {
     expect(view.href).toBe('/c/verano')
   })
 
-  const event = (over: Partial<MarketplaceEvent>): MarketplaceEvent => ({
-    slug: 'feria-otono',
-    title: 'Feria de otoño',
-    starts_at: '2026-09-20T18:00:00.000Z',
-    venue_name: 'Parque México',
-    status: 'active',
-    ...over,
-  } as MarketplaceEvent)
-
-  test('an upcoming event links to its existing public page', () => {
-    const view = toEventView(event({}), new Date('2026-08-18T00:00:00Z'))
-    expect(view.href).toBe('/e/feria-otono')
-    expect(view.cancelled).toBe(false)
-    expect(view.past).toBe(false)
-  })
-
-  test('cancelled and past are DEFINED states, not absence', () => {
-    expect(toEventView(event({ status: 'cancelled' }), new Date('2026-08-18T00:00:00Z')).cancelled).toBe(true)
-    expect(toEventView(event({}), new Date('2027-01-01T00:00:00Z')).past).toBe(true)
-  })
 })
 
 test.describe('wall public read route · anonymous', () => {

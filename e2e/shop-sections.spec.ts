@@ -23,10 +23,10 @@ import { ALL_SECTIONS, REQUIRED_SECTIONS, type SectionAvailability } from '../li
  */
 
 const nothingAvailable: SectionAvailability = {
-  collections: false, events: false, about: false, faq: false, policies: false,
+  collections: false, about: false, faq: false, policies: false,
 }
 const allAvailable: SectionAvailability = {
-  collections: true, events: true, about: true, faq: true, policies: true,
+  collections: true, about: true, faq: true, policies: true,
 }
 
 test.describe('sections · normalization never rejects a render', () => {
@@ -41,8 +41,8 @@ test.describe('sections · normalization never rejects a render', () => {
   })
 
   test('the seller order for OPTIONAL sections is honoured', () => {
-    const config = normalizeSections({ order: ['events', 'collections', 'about'] })
-    expect(config.order).toEqual(['wall', 'shop', 'events', 'collections', 'about', 'faq', 'policies'])
+    const config = normalizeSections({ order: ['faq', 'collections', 'about'] })
+    expect(config.order).toEqual(['wall', 'shop', 'faq', 'collections', 'about', 'policies'])
   })
 
   test('a section the stored order never mentioned still appears — it is not dropped', () => {
@@ -96,7 +96,6 @@ test.describe('sections · routes are channel-correct with no per-channel branch
   test('on an owned host every path is relative and the Wall is the root', () => {
     expect(sectionPath('wall', '')).toBe('/')
     expect(sectionPath('shop', '')).toBe('/tienda')
-    expect(sectionPath('events', '')).toBe('/eventos')
     expect(sectionPath('about', '')).toBe('/acerca')
   })
 
@@ -115,7 +114,7 @@ test.describe('sections · routes are channel-correct with no per-channel branch
 
 test.describe('sections · the WRITE boundary refuses what the renderer forgives', () => {
   test('a valid config is accepted and normalized', () => {
-    const result = validateSectionConfig({ order: ['events', 'about'], hidden: ['faq'] })
+    const result = validateSectionConfig({ order: ['collections', 'about'], hidden: ['faq'] })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.value.order.slice(0, 2)).toEqual([...REQUIRED_SECTIONS])

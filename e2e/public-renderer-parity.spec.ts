@@ -14,7 +14,7 @@ test.describe('public renderer parity · D7/D8/D19', () => {
     expect(route).toContain("from '@/app/(shell)/embed/s/[slug]/page'")
     // The population is the set middleware rewrites into this route, not a hand-kept list: the catalog (share-kit
     // D8) joined the set, and a tail with no case here renders a 404 from the edge cache.
-    expect(MARKETPLACE_SHOP_TAILS.size).toBeGreaterThanOrEqual(7)
+    expect(MARKETPLACE_SHOP_TAILS.size).toBeGreaterThanOrEqual(6)
     for (const surface of MARKETPLACE_SHOP_TAILS) {
       expect(route).toContain(`case '${surface}'`)
     }

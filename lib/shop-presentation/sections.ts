@@ -105,7 +105,6 @@ export function sectionPath(key: SectionKey, basePath: string): string {
     case 'wall':        return basePath || '/'
     case 'shop':        return `${basePath}/tienda`
     case 'collections': return `${basePath}/colecciones`
-    case 'events':      return `${basePath}/eventos`
     case 'about':       return `${basePath}/acerca`
     case 'faq':         return `${basePath}/faq`
     case 'policies':    return `${basePath}/politicas`

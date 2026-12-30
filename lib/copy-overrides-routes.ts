@@ -15,12 +15,8 @@
  * editor captioned most of itself "sección no reconocida". It is now an
  * assertion rather than a claim: `e2e/copy-overrides-route-coverage.spec.ts`
  * enumerates the LIVE dictionary and fails on the first section this map
- * cannot resolve. `sellerAcquisition`, `sweepstakes`, and `events` each fan out per-section
- * because their sections genuinely render on DIFFERENT surfaces (Sprint 4 —
- * confirmed `sweepstakes.seller`/`events.seller` are the seller-portal
- * management pages and `sweepstakes.email`/`events.email` are transactional
- * emails, not the same public page every OTHER section of those namespaces
- * once incorrectly resolved to).
+ * cannot resolve. `sellerAcquisition` and `events` fan out per-section
+ * because their sections render on different surfaces.
  *
  * A `RouteInfo` whose `path` isn't a real URL (a parenthetical like
  * `(correo transaccional, no es una página web)`) is a deliberate, KNOWN
@@ -70,24 +66,9 @@ const SELLER_ACQUISITION_SECTIONS: Record<string, RouteInfo | null> = {
   shared: { label: 'Vende — compartido', path: '(aparece en cada página /mx/vende/*)' },
 }
 
-/**
- * `sweepstakes`/`events` each fan into 3 sections that render on 3 DIFFERENT
- * surfaces (Sprint 4 fix — confirmed against the real `getDictionary()` call
- * sites, not guessed): the public participant flow, the seller-portal
- * management page, and transactional email templates. Before this fix all 3
- * incorrectly resolved to the public route alone.
- */
-/**
- * `events.seller` genuinely spans TWO seller-portal routes (the list/create
- * page and the `/[id]` roster/attendance page both read this same dictionary
- * section, confirmed at `app/(shell)/shop/manage/eventos/page.tsx:50` and
- * `app/(shell)/shop/manage/eventos/[id]/page.tsx:49`) — the list page is
- * named as the primary destination.
- */
+/** `events` is only the ticket list and door check-in of one event listing, in the seller panel. */
 const EVENTS_SECTIONS: Record<string, RouteInfo | null> = {
-  public: { label: 'Eventos — público', path: '/e/[slug]' },
-  seller: { label: 'Eventos — panel de tienda', path: '/shop/manage/eventos' },
-  email: { label: 'Eventos — correos', path: '(correo transaccional, no es una página web)' },
+  seller: { label: 'Eventos — asistentes y entrada', path: '/shop/manage/eventos/[id]' },
 }
 
 /**

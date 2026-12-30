@@ -11,7 +11,6 @@ import { ShopPoliticasPage, generateShopPoliciesMetadata } from '@/app/(shell)/s
 import { resolveShopPresentation } from '@/lib/shop-presentation/context'
 import { navSections } from '@/lib/shop-presentation/sections'
 import CollectionsIndexBody from '@/app/(shell)/_shop-sections/CollectionsIndexBody'
-import EventsIndexBody from '@/app/(shell)/_shop-sections/EventsIndexBody'
 import ShopIndexBody from '@/app/(shell)/_shop-sections/ShopIndexBody'
 import CatalogBody, { catalogFor, catalogMetadata } from '@/app/(shell)/_shop-sections/CatalogBody'
 import EmbedShopPage, { generateMetadata as generateEmbedMetadata } from '@/app/(shell)/embed/s/[slug]/page'
@@ -27,11 +26,11 @@ export function generateStaticParams() {
 }
 
 /**
- * The four Living Shop sections, rendered here through the request-neutral `context.ts` rather than by importing the
+ * The Living Shop sections, rendered here through the request-neutral `context.ts` rather than by importing the
  * `/mx/s/[slug]/<section>` route files: those read the visitor's language cookie (2026-11-13), and anything this cached
  * route imports must not (`lib/revalidate-truth.ts`). Same bodies, same nav gate, same metadata as those routes.
  */
-type SectionKey = 'collections' | 'events' | 'shop'
+type SectionKey = 'collections' | 'shop'
 
 const mxShopContext = (slug: string) => resolveShopPresentation(slug, { marketBasePath: '/mx', market: 'mx' })
 
@@ -45,7 +44,6 @@ async function sectionPage(slug: string, key: SectionKey) {
   if (!ctx) notFound()
   if (!navSections(ctx.sections, ctx.availability).includes(key)) notFound()
   if (key === 'collections') return <CollectionsIndexBody ctx={ctx} />
-  if (key === 'events') return <EventsIndexBody ctx={ctx} />
   return <ShopIndexBody ctx={ctx} />
 }
 
@@ -96,7 +94,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   switch (rest[0]) {
     case 'acerca': return generateShopAcercaMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'colecciones': return sectionMetadata(slug)
-    case 'eventos': return sectionMetadata(slug)
     case 'faq': return generateShopFaqMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'politicas': return generateShopPoliciesMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'tienda': return sectionMetadata(slug)
@@ -128,7 +125,6 @@ export default async function PublicShopPage({ params }: Props) {
   switch (rest[0]) {
     case 'acerca': return ShopAcercaPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'colecciones': return sectionPage(slug, 'collections')
-    case 'eventos': return sectionPage(slug, 'events')
     case 'faq': return ShopFaqPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'politicas': return ShopPoliticasPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'tienda': return sectionPage(slug, 'shop')
