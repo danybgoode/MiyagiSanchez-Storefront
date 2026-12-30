@@ -28,10 +28,12 @@ export type PublicReadEligibility =
 export async function publicReadEligibility(
   shop: PublicReadShop,
 ): Promise<PublicReadEligibility> {
+  // Claim first: it needs no database read, and an unclaimed shop is never eligible whatever its preview says. The
+  // other order cost every visit to an unclaimed shop two Supabase trips (~160 ms each from the VM) for no decision.
+  if (!isShopClaimed(shop)) return { eligible: false, reason: 'unclaimed' }
   if (await isShopPreviewPrivateForShop(shop)) {
     return { eligible: false, reason: 'preview-private' }
   }
-  if (!isShopClaimed(shop)) return { eligible: false, reason: 'unclaimed' }
   return { eligible: true }
 }
 

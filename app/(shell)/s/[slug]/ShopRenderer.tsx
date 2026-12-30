@@ -162,22 +162,6 @@ export async function ShopPage({
   const presentation = resolveMarketPresentation(presentationMarket, requestContext.language)
   const buyerCopy = (await getDictionary(presentation.language)).buyerCopy
 
-  // Consent-safe preview leak guard (founding-merchant-consent-previews S1.2): a
-  // shop with a non-activated preview anchor is private across every public
-  // channel — this /s/[slug] path is also the rewrite target for the custom-domain
-  // and subdomain channels, so one 404 here covers all three. Products are already
-  // draft-private structurally; this additionally hides the empty shop shell +
-  // merchant name until the promoter activates the approved snapshot (Sprint 2).
-  if (await isShopPreviewPrivateBySlug(shop.slug, shop.clerk_user_id)) notFound()
-
-  // SEO continuity: if this shop has a LIVE custom domain and we're being viewed
-  // on the marketplace host (not already on that domain), 308-redirect legacy
-  // /s/[slug] traffic to the tenant's own home so links + ranking move with them.
-  const onChannel = requestContext.channel === 'custom'
-  if (!onChannel && !marketBasePath) {
-    const domain = await getActiveCustomDomain(shop.slug)
-    if (domain) permanentRedirect(`https://${domain}/`)
-  }
   // Collection nav-strip hrefs: rooted (`''`) on ANY channel (subdomain or
   // custom domain — both already serve `/c/...` at the domain root), the
   // full `/s/[slug]/c/...` prefix only on the marketplace host.
@@ -195,7 +179,11 @@ export async function ShopPage({
   // The Wall's shop is the SUPABASE mirror row, not the Medusa seller `shop`
   // above — their ids live in different systems and only the slug is shared.
   // A seller with no mirror row yet simply has no Wall (known-absent).
-  const [listingRead, allCollections, wallShop] = await Promise.all([
+  //
+  // The privacy check runs BESIDE these reads, not before them: each Supabase trip is ~160 ms from the VM and one
+  // after another they made an unclaimed shop take over a second. Nothing read here is used until it has passed.
+  const [previewPrivate, listingRead, allCollections, wall] = await Promise.all([
+    isShopPreviewPrivateBySlug(shop.slug, shop.clerk_user_id),
     // The shop's OWN catalog on every channel — the same read `/tienda` uses. This
     // used to be the marketplace-filtered read under `/mx`, so a «Solo mi tienda»
     // product showed on `/mx/s/<slug>/tienda` while the shop's home said «Esta
@@ -204,17 +192,33 @@ export async function ShopPage({
     // marketplace grid and search keep their own channel filter.
     readShopListings(shop.slug),
     getShopCollections(shop.slug, market),
-    resolvePublicWallShop(shop.slug),
+    resolvePublicWallShop(shop.slug).then((wallShop) => wallShop
+      ? readPublicWall({
+          shopId: wallShop.id,
+          shopSlug: wallShop.slug,
+          basePath: navBasePath,
+          listingBase: productLinkBase,
+          locale: presentation.htmlLang,
+        })
+      : { entries: [], hasMore: false, total: 0 }),
   ])
-  const wall = wallShop
-    ? await readPublicWall({
-        shopId: wallShop.id,
-        shopSlug: wallShop.slug,
-        basePath: navBasePath,
-        listingBase: productLinkBase,
-        locale: presentation.htmlLang,
-      })
-    : { entries: [], hasMore: false, total: 0 }
+
+  // Consent-safe preview leak guard (founding-merchant-consent-previews S1.2): a
+  // shop with a non-activated preview anchor is private across every public
+  // channel — this /s/[slug] path is also the rewrite target for the custom-domain
+  // and subdomain channels, so one 404 here covers all three. Products are already
+  // draft-private structurally; this additionally hides the empty shop shell +
+  // merchant name until the promoter activates the approved snapshot (Sprint 2).
+  if (previewPrivate) notFound()
+
+  // SEO continuity: if this shop has a LIVE custom domain and we're being viewed
+  // on the marketplace host (not already on that domain), 308-redirect legacy
+  // /s/[slug] traffic to the tenant's own home so links + ranking move with them.
+  const onChannel = requestContext.channel === 'custom'
+  if (!onChannel && !marketBasePath) {
+    const domain = await getActiveCustomDomain(shop.slug)
+    if (domain) permanentRedirect(`https://${domain}/`)
+  }
 
   // An unreadable catalog is UNAVAILABLE, not an empty shop. Rendering «no
   // listings» would cache and index a confident falsehood, and a 404 would be
