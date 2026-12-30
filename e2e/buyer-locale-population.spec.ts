@@ -30,7 +30,6 @@ test.describe('buyer locale population · generated, never hand-counted', () => 
     expect(population.direct).toContain('app/(shell)/mx/l/page.tsx')
     expect(population.direct).toContain('app/(shell)/checkout/CheckoutExperience.tsx')
     expect(population.direct).toContain('app/(shell)/s/[slug]/tienda/page.tsx')
-    expect(population.direct).toContain('app/(shell)/eventos/page.tsx')
   })
 
   test('the seller-acquisition family and its pricing page are the named non-buyer subtrees, and they are excluded', () => {

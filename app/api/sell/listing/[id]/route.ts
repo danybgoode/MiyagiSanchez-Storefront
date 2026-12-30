@@ -79,9 +79,6 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     // (product-publication.ts's `planPublicationChange`) — this proxy validates
     // nothing extra, it forwards the field and the backend's 422/423/503 verbatim.
     publish_to_market?: 'mx' | null
-    // The edit form also sends the listing's `state` (Mexican state display name); read here only to
-    // pick a free Evento's time zone.
-    state?: string | null
   }
   try { body = await req.json() } catch { return NextResponse.json({ error: 'Datos inválidos.' }, { status: 400 }) }
 

@@ -14,8 +14,7 @@ import type { PublicWallEntry, WallKind } from '@/lib/wall/types'
  *
  * The buyer never has to decode whether an entry is "social" or "commerce": the
  * affordance is the object itself, so a product card carries a real price and a
- * real link to the existing PDP, and an event card carries the real RSVP
- * destination.
+ * real link to the existing PDP.
  *
  * It is a CLIENT component for one reason: `WallLoadMore` appends fetched entries
  * with the same component, and a client parent cannot render a server child. The

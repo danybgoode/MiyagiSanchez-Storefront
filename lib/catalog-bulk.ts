@@ -274,7 +274,6 @@ export async function applyBulkBatch(
   const actionType = batch.action.type
   const actorType = ctx.actorType ?? 'seller'
 
-  // A free Evento keeps its $0 price: refuse just those rows (reported as failed with the reason).
 
   if (batch.action.type === 'pause_activate') {
     const target = batch.action.status
@@ -528,7 +527,6 @@ export async function applyBulkBatchAsAgent(
 
   let applied = 0
   let failed = 0
-  // A free Evento keeps its $0 price: refuse just those rows (reported as failed with the reason).
 
   let results: Array<{ id: string; ok: boolean; error?: string }> = []
   if (pending.length > 0) {

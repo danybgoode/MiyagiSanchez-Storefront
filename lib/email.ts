@@ -779,7 +779,6 @@ export async function sendPreviewApprovalCode(ctx: {
   await send(ctx.to, `Tu código para aprobar — ${ctx.shopName}`, body)
 }
 
-// ── Events: email verification + RSVP confirmation ──────────────────────────
 // ── 2. Seller: new offer alert ────────────────────────────────────────────────
 export async function sendNewOfferToSeller(ctx: OfferEmailCtx & { sellerEmail: string }): Promise<void> {
   const subject = `Nueva oferta de ${ctx.buyerName} — ${ctx.listingTitle}`

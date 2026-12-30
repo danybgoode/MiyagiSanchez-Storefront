@@ -1,18 +1,16 @@
 /**
- * Event ticket state machine — the shared vocabulary for paid admission tickets
- * and free RSVP tickets.
+ * Event ticket state machine — the shared vocabulary for paid admission tickets.
  *
  * Tokens are opaque attendee credentials. Door scanners validate the token, not
  * a URL, and every mutation that marks attendance must pass through the
  * `redeemTicket` guard so a ticket is used exactly once.
  *
- * Pure + next-free: checkout, RSVP, roster, and tests can all share the same
+ * Pure + next-free: checkout, roster, and tests can all share the same
  * invariants without importing Next.js server modules.
  */
 
 export const EVENT_TICKET_METADATA_KEY = 'event_ticket'
 export const EVENT_TICKETS_METADATA_KEY = 'event_tickets'
-export const FREE_REGISTRATION_TICKET_METADATA_KEY = 'ticket'
 
 export type TicketSource = 'paid' | 'free'
 export type TicketRedemptionState = 'issued' | 'redeemed'

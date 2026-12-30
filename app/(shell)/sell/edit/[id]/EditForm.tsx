@@ -37,7 +37,6 @@ interface EditableFields {
   attrs: Record<string, unknown>
   custom_fields?: unknown
   available_quantity: number | null
-  /** A free Evento's RSVP slug: its seats live in the registration system, not in listing inventory. */
   /** Whether the variant tracks finite stock — catalog-management S2 · 2.1. */
   manage_inventory?: boolean
   /** Native Medusa "sobre pedido" flag — catalog-management S2 · 2.1. */

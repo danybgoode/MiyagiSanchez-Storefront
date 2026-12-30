@@ -72,8 +72,8 @@ export function listingReadiness(input: {
   deliveryMode: DeliveryMode
   shop: ShopFacts
   /**
-   * coordinated-sales-readiness: does it carry a POSITIVE price? `false` = «precio a consultar» or a free event —
-   * contact/RSVP, no checkout, never gated. `undefined` = not known at this door (MCP) — not gated either, so nothing
+   * coordinated-sales-readiness: does it carry a POSITIVE price? `false` = «precio a consultar» —
+   * contact, no checkout, never gated. `undefined` = not known at this door (MCP) — not gated either, so nothing
    * regresses where the price cannot be seen.
    */
   priced?: boolean
@@ -102,7 +102,7 @@ export function listingReadiness(input: {
 /**
  * A service or a rental (coordinated-sales-readiness, D1 Daniel 2026-11-16). Checkout (backend `isCoordinatedListing`)
  * takes only SPEI or cash for a plain service or a rental, and ANY rail for an event ticket (a service with an event
- * block). Only a positive price opens a checkout; anything else is contact/RSVP and never gated.
+ * block). Only a positive price opens a checkout; anything else is contact and never gated.
  */
 function coordinatedTypeReadiness(
   type: 'service' | 'rental',
