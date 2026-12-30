@@ -25,7 +25,6 @@ import {
 } from '@/lib/pickup-appointment'
 import { ticketQrPath, type EventTicket } from '@/lib/event-ticket-state'
 import { formatRentalBookingLines, type RentalBookingLike, type RentalBookingState } from '@/lib/rental-booking'
-import { paidOrderFor } from '@/lib/digital-download-access'
 import { shopUrlFor } from '@/lib/market-url'
 import { SITE_ORIGIN } from '@/lib/market-seo'
 
@@ -42,6 +41,8 @@ interface Shipment {
 }
 
 interface OrderTrackingProps {
+  /** A paid product of this order with a file to download (decided on the server). */
+  downloadProductId?: string | null
   order: {
     id: string
     status: string
@@ -258,7 +259,7 @@ const RETURN_STATUS_META: Record<string, { label: string; color: string }> = {
   refunded:       { label: 'Reembolsado',         color: 'bg-green-100 text-green-700' },
 }
 
-export default function OrderTrackingClient({ order }: OrderTrackingProps) {
+export default function OrderTrackingClient({ order, downloadProductId = null }: OrderTrackingProps) {
   const copy = useBuyerCopy()
   const formatters = useBuyerFormatters()
   const formatPrice = (cents: number, currency: string) => formatters.currency(cents, currency, { maximumFractionDigits: 0 })
@@ -381,10 +382,10 @@ export default function OrderTrackingClient({ order }: OrderTrackingProps) {
   // always re-resolves at TODAY's tiers on /checkout — never carries over
   // the old total — this only adds an explicit heads-up when it changed.
   async function handleDownload() {
-    if (!listing || downloading) return
+    if (!downloadProductId || downloading) return
     setDownloading(true)
     try {
-      const res = await fetch(`/api/sell/listing/${listing.id}/download`)
+      const res = await fetch(`/api/sell/listing/${downloadProductId}/download`)
       const data = await res.json() as { url?: string; error?: string }
       if (!res.ok || !data.url) throw new Error(data.error)
       window.location.assign(data.url)
@@ -646,7 +647,7 @@ export default function OrderTrackingClient({ order }: OrderTrackingProps) {
             </button>
           </div>
         )}
-        {listing?.listing_type === 'digital' && paidOrderFor(listing.id, [order]) && (
+        {downloadProductId && (
           <div className="mt-3 pt-3 border-t border-[var(--color-border)]">
             <button
               type="button"

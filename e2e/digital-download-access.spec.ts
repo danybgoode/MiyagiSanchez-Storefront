@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { paidOrderFor, type BuyerOrder } from '../lib/digital-download-access'
 
 const order = (over: Partial<BuyerOrder> = {}): BuyerOrder => ({
@@ -17,5 +18,11 @@ test.describe('who may download a digital product', () => {
     expect(paidOrderFor('prod_other', [order()])).toBeNull()
     for (const status of ['refunded', 'cancelled', 'canceled', 'returned']) expect(paidOrderFor('prod_file', [order({ status })]), status).toBeNull()
     expect(paidOrderFor('prod_file', [])).toBeNull()
+  })
+
+  test('the order page asks the product, because Medusa calls every ordered item a "product"', () => {
+    const page = readFileSync('app/(shell)/account/orders/[id]/page.tsx', 'utf8')
+    expect(page).toContain('downloadProductId={await downloadableProduct(order)}')
+    expect(readFileSync('app/(shell)/account/orders/[id]/OrderTrackingClient.tsx', 'utf8')).not.toMatch(/listing_type === 'digital'/)
   })
 })
