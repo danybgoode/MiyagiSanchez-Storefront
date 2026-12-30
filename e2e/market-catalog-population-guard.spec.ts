@@ -119,8 +119,7 @@ const OWNERSHIP_SCOPED = new Set([
   'app/api/orders/[id]/route.ts',
   'app/api/orders/[id]/ship-manual/route.ts',
   // Payment webhooks enriching a paid order. No buyer, no browse, no market.
-  'app/api/webhooks/stripe/route.ts',
-  'app/api/webhooks/mercadopago/route.ts',
+  'lib/announce-sale.ts',
   // Admin supply import resolving a seller slug from a product id.
   'app/api/supply/listing-images/route.ts',
 ])

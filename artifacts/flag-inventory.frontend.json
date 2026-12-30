@@ -290,9 +290,7 @@
         "app/api/orders/[id]/return-request/[requestId]/route.ts:101",
         "app/api/orders/[id]/ship-manual/route.ts:61",
         "app/api/orders/[id]/ship/route.ts:122",
-        "app/api/webhooks/mercadopago/route.ts:175",
-        "app/api/webhooks/mercadopago/route.ts:537",
-        "app/api/webhooks/stripe/route.ts:459",
+        "lib/announce-sale.ts:119",
         "lib/orders/manual-order-emails.ts:160"
       ]
     },
