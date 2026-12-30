@@ -12,6 +12,8 @@ export interface AgentOrderView {
   id: string
   status: string
   source: string
+  /** Where it was sold; absent when the order does not say. */
+  channel?: string | null
   tags: string[]
   amount_cents: number
   currency: string

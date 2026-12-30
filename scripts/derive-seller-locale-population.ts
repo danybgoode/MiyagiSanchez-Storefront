@@ -36,7 +36,7 @@ export const SELLER_SHARED_COPY = [
   'lib/business-shape.ts', 'lib/catalog-import.ts', 'lib/ensure-shop.ts', 'lib/event-seats.ts', 'lib/evento-preset.ts',
   'lib/listing-attributes.ts', 'lib/listing-readiness.ts', 'lib/manual-payment-state.ts', 'lib/notifications/preferences.ts',
   'lib/offers.ts', 'lib/opciones.ts', 'lib/order-urgency.ts', 'lib/personalization.ts', 'lib/pickup-appointment.ts',
-  'lib/publication-state.ts', 'lib/refund-state.ts', 'lib/seller-nav.ts', 'lib/settings-import.ts', 'lib/setup-apply.ts',
+  'lib/publication-state.ts', 'lib/refund-state.ts', 'lib/sale-channel.ts', 'lib/in-person/order-source.ts', 'lib/seller-nav.ts', 'lib/settings-import.ts', 'lib/setup-apply.ts',
   'lib/setup-guide.ts', 'lib/setup-spec.ts', 'lib/share-kit/copy.ts', 'lib/shop-presentation/sections.ts',
   'lib/shop-settings/helpers.ts', 'lib/shop-settings/taxonomy.ts', 'lib/shop-settings/theme-presets.ts', 'lib/slug.ts',
   'lib/support-widget.ts', 'lib/trust-inputs.ts', 'lib/wall/validate.ts',

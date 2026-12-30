@@ -23,6 +23,7 @@ import {
 import { ticketQrPath, type EventTicket } from '@/lib/event-ticket-state'
 import { isMlOrder, mlOrderBadgeLabel } from '@/lib/ml-order-badge'
 import { OVERSOLD_LABEL, isOversold, oversoldSummary } from '@/lib/in-person/oversold'
+import { orderChannelNote } from '@/lib/sale-channel'
 import { inPersonBadgeLabel } from '@/lib/in-person/order-source'
 import { formatRentalBookingLines, type RentalBookingLike, type RentalBookingState } from '@/lib/rental-booking'
 import { addTag as addTagLocal, removeTag as removeTagLocal } from '@/lib/order-tags'
@@ -97,6 +98,8 @@ interface OrderDetailProps {
     proof_approved?: boolean | null
     // Which marketplace sold this (ml-orders-native S1 · US-3).
     source?: string | null
+    /** Where it was sold; null when the order does not say. */
+    channel?: string | null
     in_person_oversold?: unknown
     ml_order_id?: string | null
     ml_pack_id?: string | null
@@ -973,16 +976,7 @@ export default function OrderDetail({ order }: OrderDetailProps) {
             {isOversold(order.in_person_oversold) && (
               <StatusBadge token="warning" title={oversoldSummary(order.in_person_oversold) ?? undefined}>{OVERSOLD_LABEL}</StatusBadge>
             )}
-            {orderMeta.channel === 'custom_domain' && (
-              <span
-                className="text-xs font-semibold px-2 py-0.5 rounded-[var(--r-pill)]"
-                style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-                title="Venta originada en tu dominio propio"
-              >
-                <i className="iconoir-globe" style={{ fontSize: 11, verticalAlign: 'middle', marginRight: 3 }} />
-                Dominio propio
-              </span>
-            )}
+            {orderChannelNote(order.channel) && <StatusBadge token="info">{orderChannelNote(order.channel)}</StatusBadge>}
           </div>
           <p className="text-xs text-[var(--color-muted)] font-mono">{order.id}</p>
           <p className="text-xs text-[var(--color-muted)] mt-0.5">{formatDate(order.created_at)}</p>

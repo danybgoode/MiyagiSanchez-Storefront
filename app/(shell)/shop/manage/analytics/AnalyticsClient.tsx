@@ -32,7 +32,7 @@ const STATUS_COLOR: Record<string, string> = {
   pending_authorization:'bg-purple-100 text-purple-800',
 }
 
-export default function AnalyticsClient({ data, shopName }: { data: AnalyticsData; shopName: string }) {
+export default function AnalyticsClient({ data, shopName, children }: { data: AnalyticsData; shopName: string; children?: React.ReactNode }) {
   const sellerFormat = useSellerFormat()
   // The row's OWN currency code, passed through untouched — only the formatting
   // locale follows the merchant's language.
@@ -50,9 +50,13 @@ export default function AnalyticsClient({ data, shopName }: { data: AnalyticsDat
       <SellerBreadcrumb />
 
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-text)]">Analíticas de suscripciones</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-text)]">Analíticas</h1>
         <p className="text-[var(--color-muted)] text-sm mt-1">{shopName}</p>
       </div>
+
+      {children}
+
+      <h2 className="text-lg font-semibold">Suscripciones</h2>
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

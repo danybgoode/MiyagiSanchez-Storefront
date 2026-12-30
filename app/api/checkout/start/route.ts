@@ -18,6 +18,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { CheckoutStartError } from '@/lib/checkout-error'
 import { auth } from '@clerk/nextjs/server'
 import { startCheckout, type StartCheckoutParams } from '@/lib/cart'
+import { detectChannel } from '@/lib/channel'
+import { checkoutChannelOf } from '@/lib/sale-channel'
 
 export async function POST(req: NextRequest) {
   let body: StartCheckoutParams
@@ -32,7 +34,7 @@ export async function POST(req: NextRequest) {
   // overwrite, not a fallback, so a crafted body cannot notify a stranger. Guests
   // resolve to undefined and simply get no push, which is today's behaviour.
   const { userId } = await auth()
-  const params: StartCheckoutParams = { ...body, buyerClerkUserId: userId ?? undefined }
+  const params: StartCheckoutParams = { ...body, buyerClerkUserId: userId ?? undefined, channel: checkoutChannelOf(detectChannel(req)) }
 
   try {
     const result = await startCheckout(params)

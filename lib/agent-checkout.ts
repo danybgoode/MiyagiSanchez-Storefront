@@ -55,6 +55,7 @@ export async function agentCheckout(req: NextRequest, provider: 'stripe' | 'merc
     const result = await startCheckout({
       productId,
       provider,
+      channel: 'agent',
       market: 'mx',
       buyerEmail: typeof body.buyerEmail === 'string' && body.buyerEmail ? body.buyerEmail : undefined,
       clerkJwt: (await getToken()) ?? undefined,

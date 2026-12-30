@@ -4,9 +4,19 @@ import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import AnalyticsClient from './AnalyticsClient'
 import { ownShop } from '@/lib/active-shop'
+import { proxyAsSeller } from '@/lib/seller-proxy'
+import { readSalesPeriod, type ShopSales } from '@/lib/sale-channel'
+import SalesByChannel from './SalesByChannel'
 
 export const metadata = { title: 'Analíticas — Mi tienda' }
-export default async function AnalyticsPage() {
+
+/** null = could not be read; the page says so instead of showing zero. */
+async function readSales(days: number): Promise<ShopSales[] | null> {
+  const res = await proxyAsSeller(`sales-summary?days=${days}`)
+  return res.ok ? ((await res.json()) as { shops?: ShopSales[] }).shops ?? null : null
+}
+
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ dias?: string }> }) {
   const user = await currentUser()
   if (!user) redirect('/sign-in')
 
@@ -18,6 +28,9 @@ export default async function AnalyticsPage() {
     .maybeSingle()
 
   if (!shop) redirect('/sell')
+
+  const days = readSalesPeriod((await searchParams).dias)
+  const salesRead = readSales(days)
 
   // ── Fetch all subscriptions for this shop ─────────────────────────────────
   const { data: subs } = await db
@@ -109,5 +122,9 @@ export default async function AnalyticsPage() {
     recentSubs,
   }
 
-  return <AnalyticsClient data={analyticsData} shopName={shop.name} />
+  return (
+    <AnalyticsClient data={analyticsData} shopName={shop.name}>
+      <SalesByChannel shops={await salesRead} days={days} />
+    </AnalyticsClient>
+  )
 }
