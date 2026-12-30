@@ -9,11 +9,8 @@ import { expect, test } from '@playwright/test'
 // below is rejected pre-fetch, so this is safe to run against any environment,
 // live or local, without side effects, cost, or flakiness.
 //
-// The rate-limiter itself only engages when UPSTASH_REDIS_REST_URL/TOKEN are
-// configured (lib/ratelimit.ts fails open otherwise) — mirrors
-// e2e/launchpad-submission.spec.ts's `[423, 429]` acceptance pattern: assert
-// the request never reaches real work, accepting either the validation
-// rejection OR a 429 if the limiter happens to be armed in this environment.
+// The rate limit is always on (lib/ratelimit.ts), so a repeated run may meet a
+// 429 instead: assert the request never reaches real work, accepting either.
 
 test.describe('POST /api/comparador/analyze · validation degrades gracefully, never 500', () => {
   test('missing url → 422, friendly es-MX message', async ({ request }) => {

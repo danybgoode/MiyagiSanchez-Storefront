@@ -83,11 +83,11 @@ test('the mail route is limited, cookie-owned, and reaches the token only throug
   const route = strip(read('app/api/p2s/link/[id]/route.ts'))
   expect(route).toContain("checkRateLimit('p2s_mail_link', ip)")
   expect(route).toContain("checkRateLimit('p2s_mail_link_device', deviceId)")
-  expect(read('lib/ratelimit.ts')).toContain("prefix: 'rl:p2s_mail_link_device'")
+  expect(read('lib/ratelimit.ts')).toContain('p2s_mail_link_device: [3, HOUR]')
   expect(route).toContain('DEVICE_COOKIE')
   expect(route).toContain('readDeps.findOwned')
   expect(route).not.toMatch(/searchParams|nextUrl|headers\.get/)
-  expect(read('lib/ratelimit.ts')).toContain("prefix: 'rl:p2s_mail_link'")
+  expect(read('lib/ratelimit.ts')).toContain('p2s_mail_link: [5, HOUR]')
 })
 
 test('the email says where the shop can be kept, and links the owner path and the view-only path', () => {
