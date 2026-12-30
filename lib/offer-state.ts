@@ -1,6 +1,7 @@
 import { db } from '@/lib/supabase'
 import { cancelScheduledEmail } from '@/lib/email'
 import { orderedByDirectPayment } from '@/lib/offers'
+import type { StockLeft } from '@/lib/stock-left'
 
 function isUuid(value: string) {
   return /^[0-9a-f-]{36}$/i.test(value)
@@ -25,12 +26,18 @@ export async function resolveMarketplaceListingId(listingId?: string | null): Pr
   return byId?.id ?? null
 }
 
+/**
+ * After a sale: the offer that was paid is `paid`, and the other open offers are declined only when nothing is left to
+ * sell. It used to decline them after any sale, so one pair of socks sold turned away everyone else negotiating.
+ */
 export async function markListingPurchased({
   listingId,
   offerId,
+  stock,
 }: {
   listingId?: string | null
   offerId?: string | null
+  stock: StockLeft
 }) {
   let mirrorListingId = await resolveMarketplaceListingId(listingId)
 
@@ -51,7 +58,7 @@ export async function markListingPurchased({
     }
   }
 
-  if (!mirrorListingId) return
+  if (!mirrorListingId || stock !== 'sold_out') return
 
   let competingOffers = db.from('marketplace_offers')
     .update({ status: 'declined' })
@@ -59,10 +66,6 @@ export async function markListingPurchased({
     .in('status', ['pending', 'countered', 'accepted'])
   if (offerId) competingOffers = competingOffers.neq('id', offerId)
   await competingOffers
-
-  await db.from('marketplace_listings')
-    .update({ status: 'sold' })
-    .eq('id', mirrorListingId)
 }
 
 /**
