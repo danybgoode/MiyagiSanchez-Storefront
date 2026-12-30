@@ -55,7 +55,7 @@ test('every route that sends an order, offer, message or return email says which
   for (const file of [
     'app/api/offers/route.ts', 'app/api/offers/[id]/buyer-respond/route.ts', 'lib/offer-respond.ts', 'app/api/cron/offer-reminders/route.ts',
     'app/api/orders/[id]/route.ts', 'app/api/orders/[id]/report-payment/route.ts', 'app/api/orders/[id]/ship-manual/route.ts', 'app/api/orders/[id]/ship/route.ts',
-    'app/api/orders/[id]/return-request/route.ts', 'app/api/orders/[id]/return-request/[requestId]/route.ts', 'app/api/webhooks/stripe/route.ts',
+    'app/api/orders/[id]/return-request/route.ts', 'app/api/orders/[id]/return-request/[requestId]/route.ts', 'lib/announce-sale.ts',
     'lib/orders/manual-order-emails.ts', 'lib/notifications/conversation.ts', 'lib/shop-chat/handoff-server.ts',
   ]) expect(src(file), file).toMatch(/setEmailMarketFromCurrency\(|withEmailMarket\(/)
   // The transport is where it turns English, so no sender can forget it.

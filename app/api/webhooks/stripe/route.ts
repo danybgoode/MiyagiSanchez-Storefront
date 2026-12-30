@@ -3,22 +3,11 @@ import { invoiceSubscriptionId } from '@/lib/negocio-checkout-rules'
 import Stripe from 'stripe'
 import { stripe } from '@/lib/stripe'
 import { db } from '@/lib/supabase'
-import {
-  sendSaleCompletedToSeller,
-  sendNewOrderToSeller,
-  sendOrderConfirmedToBuyer,
-} from '@/lib/email'
-import { dispatchToSeller } from '@/lib/notifications/dispatch'
-import { formatOfferAmount } from '@/lib/offers'
-import { markListingPurchased } from '@/lib/offer-state'
-import { deliverOrderWebhook } from '@/lib/ucp/webhooks'
-import { tg, escapeHtml } from '@/lib/telegram'
+import { tg } from '@/lib/telegram'
 import { transferToSeller } from '@/lib/stripe-subscriptions'
-import { getR2DigitalSignedUrl, isR2DigitalConfigured } from '@/lib/r2'
 import { announceSale } from '@/lib/announce-sale'
 import { completeCart } from '@/lib/complete-cart'
 import { handlePrintAdPaid } from '@/lib/print-server'
-import { maybeRewardReferralOnOrder } from '@/lib/referrals'
 import { issuePaidTicketsForOrder } from '@/lib/paid-event-tickets'
 import {
   CUSTOM_DOMAIN_CHECKOUT_KIND,
@@ -45,7 +34,7 @@ import { MIGRATION_CHECKOUT_KIND } from '@/lib/migration-checkout'
 import { PROMOTER_PACKAGE_CHECKOUT_KIND, handlePromoterPackageComplete } from '@/lib/promoter-package-server'
 import { paidPlanOfKind } from '@/lib/plan-kind'
 import { webhookAnswerStatus, type PlanWebhookOutcome } from '@/lib/plan-subscription-sync'
-import { emailMoney, setEmailMarketFromCurrency } from '@/lib/email-market'
+import { emailMoney } from '@/lib/email-market'
 import {
   handlePlanInvoiceFailed,
   handlePlanInvoicePaid,
@@ -187,155 +176,11 @@ async function handleCheckoutComplete(session: Stripe.Checkout.Session) {
     return
   }
 
-  // ── Legacy Supabase flow ──────────────────────────────────────────────────
-  const { listing_id, shop_id, listing_type, offer_id, buyer_clerk_id, is_physical } = meta
-  if (!listing_id || !shop_id) return
-
-  const amountTotal = session.amount_total ?? 0
-  const currency = (session.currency ?? 'mxn').toUpperCase()
-  const buyerEmail = session.customer_details?.email ?? null
-  const buyerName = session.customer_details?.name ?? null
-  const isPhysical = is_physical === 'true' || listing_type === 'product'
-
-  // Extract shipping address from Stripe session (present for physical products)
-  const stripeShipping = (session as unknown as Record<string, unknown>).shipping_details as
-    { name?: string; address?: Record<string, string | null> } | null | undefined
-  const shippingAddress: Record<string, string> | null = stripeShipping?.address
-    ? {
-        name:        stripeShipping.name ?? buyerName ?? '',
-        line1:       stripeShipping.address.line1 ?? '',
-        line2:       stripeShipping.address.line2 ?? '',
-        city:        stripeShipping.address.city ?? '',
-        state:       stripeShipping.address.state ?? '',
-        postal_code: stripeShipping.address.postal_code ?? '',
-        country:     stripeShipping.address.country ?? 'MX',
-      }
-    : null
-
-  // Physical products start in 'processing' so seller can acknowledge.
-  // Digital products go straight to 'paid' (webhook will fulfill them).
-  const initialStatus = isPhysical ? 'processing' : 'paid'
-
-  // ── Record the order in Supabase ─────────────────────────────────────────
-  const { data: order } = await db
-    .from('marketplace_orders')
-    .insert({
-      listing_id,
-      shop_id,
-      stripe_session_id: session.id,
-      stripe_payment_intent_id: session.payment_intent as string | null,
-      buyer_email: buyerEmail,
-      buyer_name: buyerName,
-      buyer_clerk_user_id: buyer_clerk_id || null,
-      amount_cents: amountTotal,
-      currency,
-      status: initialStatus,
-      shipping_address: shippingAddress ?? {},
-      shipping_method: isPhysical ? 'pending' : 'none',
-      metadata: offer_id ? { offer_id } : {},
-    })
-    .select('id')
-    .single()
-
-  if (!order) {
-    console.error('Failed to create order record for session:', session.id)
-    return
-  }
-
-  // ── Fire UCP webhook (non-fatal) ─────────────────────────────────────────
-  deliverOrderWebhook(order.id, 'order.created').catch(e => console.error('[ucp-webhook] stripe:', e))
-
-  // ── Referral reward on the buyer's first purchase (non-fatal) ────────────
-  maybeRewardReferralOnOrder({ buyerClerkUserId: buyer_clerk_id || null, buyerEmail })
-    .catch(e => console.error('[referrals] stripe:', e))
-
-  // Mark winning offer paid, decline competing offers, and close the mirror listing.
-  await markListingPurchased({ listingId: listing_id, offerId: offer_id })
-
-  // ── Fetch listing + shop for email context ────────────────────────────────
-  const { data: listing } = await db
-    .from('marketplace_listings')
-    .select('id, title, currency, metadata, marketplace_shops!inner(name, clerk_user_id)')
-    .eq('id', listing_id)
-    .single()
-
-  if (!listing) return
-
-  // ── Telegram admin alert ──────────────────────────────────────────────────
-  const amountFmt = emailMoney(amountTotal, currency)
-  tg.salePaid(amountFmt, listing.title, buyerEmail ?? 'comprador', 'stripe')
-
-  const shop = listing.marketplace_shops as unknown as { name: string; clerk_user_id: string | null }
-  const listingCurrency = listing.currency ?? currency
-  // us-board S3.2: the buyer's and seller's emails for this sale are in its country's language and money.
-  setEmailMarketFromCurrency(listingCurrency)
-  const amountFormatted = formatOfferAmount(amountTotal, listingCurrency)
-  const listingUrl = `https://miyagisanchez.com/mx/l/${listing_id}`
-  const isDigital = listing_type === 'digital'
-
-  // ── Digital goods: generate signed URL + update order ────────────────────
-  let digitalDownloadUrl: string | null = null
-  let digitalExpiresAt: string | null = null
-
-  if (isDigital) {
-    const result = await fulfillDigitalOrder({ listing, orderId: order.id })
-    digitalDownloadUrl = result.downloadUrl
-    digitalExpiresAt = result.expiresAt
-  }
-
-  // ── Buyer email ───────────────────────────────────────────────────────────
-  if (buyerEmail) {
-    sendOrderConfirmedToBuyer({
-      buyerEmail,
-      buyerName,
-      listingTitle: listing.title,
-      listingUrl,
-      amountPaid: amountFormatted,
-      shopName: shop.name,
-      isDigital,
-      digitalDownloadUrl,
-      digitalExpiresAt,
-    }).catch(e => console.error('[email] order confirmed buyer:', e))
-  }
-
-  // ── Seller notification (orders group: email + push, through the seam) ──────
-  // Default-on → today's email still fires unless "Pedidos → Email" is off. The
-  // closure preserves the existing physical-vs-digital sender choice exactly.
-  if (shop.clerk_user_id) {
-    void dispatchToSeller(shop.clerk_user_id, {
-      group: 'orders',
-      email: to =>
-        isPhysical && order
-          ? sendNewOrderToSeller({
-              sellerEmail: to,
-              listingTitle: listing.title,
-              listingUrl,
-              amountPaid: amountFormatted,
-              buyerName,
-              buyerEmail,
-              shippingAddress: shippingAddress ?? null,
-              orderId: order.id,
-              orderUrl: `${listingUrl.replace(/\/l\/.*/, '')}/shop/manage/orders/${order.id}`,
-            })
-          : sendSaleCompletedToSeller({
-              sellerEmail: to,
-              listingTitle: listing.title,
-              listingUrl,
-              amountPaid: amountFormatted,
-              buyerName,
-              buyerEmail,
-              isDigital,
-            }),
-      push: {
-        kind: 'order',
-        title: '¡Vendiste!',
-        body: `${amountFormatted} · ${listing.title}`,
-        url: listingUrl,
-      },
-      telegram:
-        `🛒 <b>¡Vendiste!</b>\n${escapeHtml(listing.title)} — <b>${escapeHtml(amountFormatted)}</b>\n` +
-        `Comprador: ${escapeHtml(buyerName || buyerEmail || '')}\n${escapeHtml(listingUrl)}`,
-    })
+  // Every sale has a cart; a payment for a listing without one is money no seller can see. Only for sessions that
+  // name a listing: this Stripe account is shared, and other kinds of payment have no cart.
+  if (meta.listing_id && session.mode === 'payment' && session.payment_status === 'paid') {
+    console.error('[stripe webhook] paid session without a cart:', session.id)
+    tg.alert(`🚨 Pago de Stripe sin carrito (${session.id}). Revísalo a mano.`)
   }
 }
 
@@ -376,57 +221,6 @@ async function handleMedusaCheckoutComplete(session: Stripe.Checkout.Session) {
     eventTickets: await issuePaidTicketsForOrder(order.orderId),
     isSupport: meta.checkout_kind === 'support' || (order.metadata.support as { kind?: string } | null)?.kind === 'support',
   })
-}
-
-// ── Digital fulfillment — signs storage URL and marks order fulfilled ─────────
-// Returns the download URL + expiry so the caller can include it in emails.
-
-async function fulfillDigitalOrder({
-  listing,
-  orderId,
-}: {
-  listing: { id: string; metadata: unknown }
-  orderId: string
-}): Promise<{ downloadUrl: string | null; expiresAt: string | null }> {
-  const meta = listing.metadata as Record<string, unknown> | null
-  const digitalFile = meta?.digital_file as { path?: string; name?: string } | undefined
-
-  if (!digitalFile?.path) {
-    console.warn('No digital_file.path for listing', listing.id)
-    return { downloadUrl: null, expiresAt: null }
-  }
-
-  const EXPIRY = 48 * 60 * 60 // seconds
-
-  let signedUrl: string | null = null
-  if (isR2DigitalConfigured()) {
-    try {
-      signedUrl = await getR2DigitalSignedUrl(digitalFile.path, EXPIRY, digitalFile.name ?? 'download')
-    } catch (e) {
-      console.error('[r2-digital] fulfillDigitalOrder signed URL failed:', e)
-    }
-  } else {
-    // Supabase fallback for files uploaded before R2 migration
-    const { data: signed } = await db.storage
-      .from('digital-files')
-      .createSignedUrl(digitalFile.path, EXPIRY, { download: digitalFile.name ?? 'download' })
-    signedUrl = signed?.signedUrl ?? null
-  }
-
-  if (!signedUrl) {
-    console.error('Failed to create signed URL for', digitalFile.path)
-    return { downloadUrl: null, expiresAt: null }
-  }
-
-  const expiresAt = new Date(Date.now() + EXPIRY * 1000).toISOString()
-
-  await db.from('marketplace_orders').update({
-    digital_download_url: signedUrl,
-    digital_download_expires_at: expiresAt,
-    status: 'fulfilled',
-  }).eq('id', orderId)
-
-  return { downloadUrl: signedUrl, expiresAt }
 }
 
 // ── account.updated — sync seller Stripe status ───────────────────────────────

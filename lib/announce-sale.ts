@@ -26,12 +26,15 @@ import { escapeHtml, tg } from '@/lib/telegram'
 import { telegramBuyerLabel } from '@/lib/in-person/notify-policy'
 import { isVerifiedCustomDomain } from '@/lib/custom-domain'
 import { listingUrlFor } from '@/lib/market-url'
+import { readDigitalFile, signDigitalFile, type StoredDigitalFile } from '@/lib/digital-file'
 import type { CompletedCart } from '@/lib/complete-cart'
 import type { EventTicket } from '@/lib/event-ticket-state'
 import type { RentalBookingLike } from '@/lib/rental-booking'
 import { claimFromInsert, planSaleAnnouncement, type AnnouncementClaim } from '@/lib/sale-announcement'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
+/** The emailed download link; after it, the buyer downloads from their order. */
+const DOWNLOAD_LINK_SECONDS = 48 * 60 * 60
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 
 export type PaidSale = {
@@ -70,6 +73,7 @@ type ListingInfo = {
   seller_phone?: string | null
   seller_whatsapp?: string | null
   pickup_spots?: Array<{ name?: string; address?: string; instructions?: string }>
+  digital_file: StoredDigitalFile | null
 }
 
 async function getMedusaListing(productId: string): Promise<ListingInfo | null> {
@@ -87,6 +91,7 @@ async function getMedusaListing(productId: string): Promise<ListingInfo | null> 
     const shipping = (settings.shipping ?? {}) as Record<string, unknown>
     return {
       title: listing?.title ?? listing?.name ?? 'Producto',
+      digital_file: readDigitalFile(listing?.metadata),
       seller_name: listing?.seller?.name ?? listing?.shop?.name ?? '',
       seller_clerk_id: listing?.seller?.clerk_user_id ?? listing?.shop?.clerk_user_id ?? undefined,
       seller_phone: checkout.show_phone && checkout.phone ? String(checkout.phone) : null,
@@ -154,11 +159,19 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
     const contact = { sellerPhone: listing.seller_phone ?? null, sellerWhatsapp: listing.seller_whatsapp ?? null }
     const buyer = { ...common, buyerEmail, eventTickets, storeDomain }
     const spot = listing.pickup_spots?.[0]
-    const sent = plan.buyer === 'pickup'
+    const downloadUrl = listing.digital_file ? await signDigitalFile(listing.digital_file, DOWNLOAD_LINK_SECONDS) : null
+    // A file is delivered by the link itself, whatever delivery method the cart carried.
+    const kind = downloadUrl ? 'confirmed' : plan.buyer
+    const sent = kind === 'pickup'
       ? sendPickupOrderToBuyer({ ...buyer, ...contact, orderUrl, pickupAddress: spot?.address ?? null, pickupInstructions: spot?.instructions ?? null })
-      : plan.buyer === 'coordinated'
+      : kind === 'coordinated'
         ? sendCoordinatedOrderToBuyer({ ...buyer, ...contact, orderUrl, rentalBooking, currency })
-        : sendOrderConfirmedToBuyer({ ...buyer, isDigital: false })
+        : sendOrderConfirmedToBuyer({
+            ...buyer,
+            isDigital: !!downloadUrl,
+            digitalDownloadUrl: downloadUrl,
+            digitalExpiresAt: downloadUrl ? new Date(Date.now() + DOWNLOAD_LINK_SECONDS * 1000).toISOString() : null,
+          })
     sent.catch(e => console.error('[sale] buyer email:', orderId, e))
 
     // Push and Telegram, by the buyer's own preferences; the email above always goes.
@@ -176,7 +189,7 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
         if (kind === 'pickup') return sendPickupOrderToSeller({ ...seller, orderUrl })
         if (kind === 'coordinated') return sendCoordinatedOrderToSeller({ ...seller, orderId, orderUrl, rentalBooking, currency })
         if (kind === 'shipping') return sendNewOrderToSeller({ ...seller, orderId, orderUrl, shippingAddress: null })
-        return sendSaleCompletedToSeller({ ...seller, isDigital: false })
+        return sendSaleCompletedToSeller({ ...seller, isDigital: !!listing.digital_file })
       },
       push: { kind: 'order', title: '¡Vendiste!', body: `${common.amountPaid} · ${listing.title}`, url: orderUrl },
       telegram:

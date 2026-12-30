@@ -1,12 +1,30 @@
 import { redirect, notFound } from 'next/navigation'
 import { currentUser, auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
+import { getListing } from '@/lib/listings'
+import { paidOrderFor } from '@/lib/digital-download-access'
+import { readDigitalFile } from '@/lib/digital-file'
 import OrderTrackingClient from './OrderTrackingClient'
 
 export const metadata = { title: { absolute: 'Detalle de compra — Miyagi Sánchez' } }
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
+
+type TrackedOrder = Parameters<typeof OrderTrackingClient>[0]['order']
+
+/**
+ * The paid product of this order that has a file to download, if any. Asked of the product itself: Medusa's
+ * normalized order says `listing_type: 'product'` for everything.
+ */
+async function downloadableProduct(order: TrackedOrder): Promise<string | null> {
+  for (const { product_id: productId } of order.line_items ?? []) {
+    if (!productId || !paidOrderFor(productId, [order])) continue
+    const listing = await getListing(productId, 'mx').catch(() => null)
+    if (listing?.listing_type === 'digital' && readDigitalFile(listing.metadata)) return productId
+  }
+  return null
+}
 
 export default async function BuyerOrderDetailPage({
   params,
@@ -36,7 +54,7 @@ export default async function BuyerOrderDetailPage({
     if (!res.ok) notFound()
     const { order } = await res.json() as { order?: Parameters<typeof OrderTrackingClient>[0]['order'] }
     if (!order) notFound()
-    return <OrderTrackingClient order={order} />
+    return <OrderTrackingClient order={order} downloadProductId={await downloadableProduct(order)} />
   }
 
   // ── Legacy Supabase order ─────────────────────────────────────────────────

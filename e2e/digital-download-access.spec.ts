@@ -1,123 +1,28 @@
-import { test, expect } from '@playwright/test'
-import {
-  normalizeBuyerEmails,
-  resolveDigitalDownloadAccess,
-} from '../lib/digital-download-access'
+import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { paidOrderFor, type BuyerOrder } from '../lib/digital-download-access'
 
-test.describe('events and ticketing · digital download gate', () => {
-  test('owner keeps download access', () => {
-    const access = resolveDigitalDownloadAccess({
-      actor: { userId: 'user_seller', verifiedBuyerEmails: [] },
-      ownerClerkUserId: 'user_seller',
-      paidOrder: null,
-    })
+const order = (over: Partial<BuyerOrder> = {}): BuyerOrder => ({
+  id: 'order_1', status: 'paid', payment_captured: true, line_items: [{ product_id: 'prod_file' }], ...over,
+})
 
-    expect(access).toMatchObject({ allowed: true, role: 'owner' })
+test.describe('who may download a digital product', () => {
+  test('a buyer whose own order holds it and is paid', () => {
+    expect(paidOrderFor('prod_file', [order({ id: 'order_0', line_items: [{ product_id: 'prod_other' }] }), order()])?.id).toBe('order_1')
+  })
+  test('"paid" is not proof of money: an order that was only authorized does not open the file', () => {
+    expect(paidOrderFor('prod_file', [order({ payment_captured: false })])).toBeNull()
+    expect(paidOrderFor('prod_file', [order({ payment_captured: undefined })])).toBeNull()
+  })
+  test('another product, a refund, or no orders at all do not open it', () => {
+    expect(paidOrderFor('prod_other', [order()])).toBeNull()
+    for (const status of ['refunded', 'cancelled', 'canceled', 'returned']) expect(paidOrderFor('prod_file', [order({ status })]), status).toBeNull()
+    expect(paidOrderFor('prod_file', [])).toBeNull()
   })
 
-  test('verified buyer with a paid order gets download access', () => {
-    const access = resolveDigitalDownloadAccess({
-      actor: {
-        userId: 'user_buyer',
-        verifiedBuyerEmails: [],
-      },
-      ownerClerkUserId: 'user_seller',
-      paidOrder: {
-        id: 'order_123',
-        status: 'fulfilled',
-        buyerClerkUserId: 'user_buyer',
-        buyerEmail: null,
-        medusaOrderId: null,
-      },
-    })
-
-    expect(access).toMatchObject({ allowed: true, role: 'buyer' })
-  })
-
-  test('verified email buyer with a Medusa-backed paid mirror gets download access', () => {
-    const access = resolveDigitalDownloadAccess({
-      actor: {
-        userId: 'user_buyer',
-        verifiedBuyerEmails: normalizeBuyerEmails(['Buyer@Example.com']),
-      },
-      ownerClerkUserId: 'user_seller',
-      paidOrder: {
-        id: 'order_123',
-        status: 'paid',
-        buyerClerkUserId: null,
-        buyerEmail: 'Buyer@Example.com',
-        medusaOrderId: 'order_medusa_123',
-      },
-    })
-
-    expect(access).toMatchObject({ allowed: true, role: 'buyer' })
-  })
-
-  test('stranger without a paid order is payment-gated', () => {
-    const access = resolveDigitalDownloadAccess({
-      actor: { userId: 'user_stranger', verifiedBuyerEmails: normalizeBuyerEmails(['stranger@example.com']) },
-      ownerClerkUserId: 'user_seller',
-      paidOrder: null,
-    })
-
-    expect(access.allowed).toBe(false)
-    expect(access.deniedStatus).toBe(402)
-  })
-
-  test('pending orders do not unlock paid artifacts', () => {
-    const access = resolveDigitalDownloadAccess({
-      actor: { userId: 'user_buyer', verifiedBuyerEmails: normalizeBuyerEmails(['buyer@example.com']) },
-      ownerClerkUserId: 'user_seller',
-      paidOrder: {
-        id: 'order_pending',
-        status: 'pending',
-        buyerClerkUserId: 'user_buyer',
-        buyerEmail: null,
-        medusaOrderId: null,
-      },
-    })
-
-    expect(access.allowed).toBe(false)
-    expect(access.deniedStatus).toBe(402)
-  })
-
-  test('matching email without Medusa mirror evidence does not unlock paid artifacts', () => {
-    const access = resolveDigitalDownloadAccess({
-      actor: {
-        userId: 'user_buyer',
-        verifiedBuyerEmails: normalizeBuyerEmails(['buyer@example.com']),
-      },
-      ownerClerkUserId: 'user_seller',
-      paidOrder: {
-        id: 'legacy_email_order',
-        status: 'paid',
-        buyerClerkUserId: null,
-        buyerEmail: 'buyer@example.com',
-        medusaOrderId: null,
-      },
-    })
-
-    expect(access.allowed).toBe(false)
-    expect(access.deniedStatus).toBe(402)
-  })
-
-  test('unverified or mismatched email does not unlock a Medusa-backed mirror', () => {
-    const access = resolveDigitalDownloadAccess({
-      actor: {
-        userId: 'user_buyer',
-        verifiedBuyerEmails: normalizeBuyerEmails(['other@example.com']),
-      },
-      ownerClerkUserId: 'user_seller',
-      paidOrder: {
-        id: 'email_order',
-        status: 'paid',
-        buyerClerkUserId: null,
-        buyerEmail: 'buyer@example.com',
-        medusaOrderId: 'order_medusa_123',
-      },
-    })
-
-    expect(access.allowed).toBe(false)
-    expect(access.deniedStatus).toBe(402)
+  test('the order page asks the product, because Medusa calls every ordered item a "product"', () => {
+    const page = readFileSync('app/(shell)/account/orders/[id]/page.tsx', 'utf8')
+    expect(page).toContain('downloadProductId={await downloadableProduct(order)}')
+    expect(readFileSync('app/(shell)/account/orders/[id]/OrderTrackingClient.tsx', 'utf8')).not.toMatch(/listing_type === 'digital'/)
   })
 })

@@ -3814,7 +3814,9 @@
         "s_6d387fe125161675",
         "s_d4f71b122e06b0c5",
         "s_e39a0a704fa088f2",
-        "s_e99840c739a7a289"
+        "s_e99840c739a7a289",
+        "s_ca3b03f91a0b541c",
+        "s_505b6360f11c86ff"
       ]
     },
     {
@@ -4253,16 +4255,6 @@
         "s_d434075516d58211",
         "s_5bb127b411c3ae80",
         "s_eb51ee02d61dca93"
-      ]
-    },
-    {
-      "file": "app/api/stripe/checkout/route.ts",
-      "keys": [
-        "s_cbd21fa8bffc6e99",
-        "s_464099e64f0e63dd",
-        "s_3656c283cbe9ae6e",
-        "s_60627ab5b94a7a5f",
-        "s_f12c9f48ca2f15c3"
       ]
     },
     {
@@ -8640,6 +8632,10 @@
       "source": "Error al aplicar el precio."
     },
     {
+      "key": "s_505b6360f11c86ff",
+      "source": "No pudimos revisar tus compras. Intenta de nuevo."
+    },
+    {
       "key": "s_50824e5f99d14e4a",
       "source": "Ver la conversación"
     },
@@ -9326,10 +9322,6 @@
     {
       "key": "s_605dd029552c92ad",
       "source": "Importar configuración — Miyagi Sánchez"
-    },
-    {
-      "key": "s_60627ab5b94a7a5f",
-      "source": "Este vendedor aún no ha activado los pagos. Contacta al vendedor directamente."
     },
     {
       "key": "s_60856680cfbd41e2",
@@ -14306,6 +14298,10 @@
     {
       "key": "s_ca2d6d9013103499",
       "source": "Confirma la nueva hora que propuso el vendedor"
+    },
+    {
+      "key": "s_ca3b03f91a0b541c",
+      "source": "Inicia sesión con la cuenta de tu compra."
     },
     {
       "key": "s_ca53f09d06a5ff32",

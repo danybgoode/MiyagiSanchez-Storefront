@@ -1592,7 +1592,8 @@ async function handleCreateCheckout(args: Record<string, unknown>, baseUrl: stri
     }
   }
 
-  // No fulfillment selection: preserve the existing flat gateway path exactly.
+  // No fulfillment selection: lib/agent-checkout.ts answers with a payment link, or the checkout page when a person
+  // still has to choose the delivery.
   const endpoint = method === 'stripe' ? `${baseUrl}/api/stripe/checkout` : `${baseUrl}/api/mp/checkout`
 
   const body: Record<string, string> = { listingId }
@@ -1601,8 +1602,11 @@ async function handleCreateCheckout(args: Record<string, unknown>, baseUrl: stri
 
   try {
     const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    const data = await res.json() as { checkoutUrl?: string; error?: unknown }
+    const data = await res.json() as { checkoutUrl?: string; step?: string; error?: unknown }
     if (!res.ok || !data.checkoutUrl) return { isError: true, content: [{ type: 'text', text: `Checkout failed: ${publicCheckoutError(data.error, 'Unknown error')}` }] }
+    if (data.step === 'choose_delivery') {
+      return { content: [{ type: 'text', text: `✅ Falta elegir la entrega.\n\n**Abre este enlace para elegirla y pagar:**\n${data.checkoutUrl}\n\nPara un enlace de pago directo, vuelve a llamar create_checkout con fulfillment_method_id (y shipping_destination si es envío), según get_checkout_options.` }] }
+    }
     return { content: [{ type: 'text', text: `✅ Checkout ready via ${method === 'stripe' ? 'Stripe' : 'Mercado Pago'}.\n\n**Abre este enlace para completar el pago:**\n${data.checkoutUrl}\n\nEl enlace es válido por 30 minutos.` }] }
   } catch (e) {
     return { isError: true, content: [{ type: 'text', text: `Network error: ${String(e)}` }] }

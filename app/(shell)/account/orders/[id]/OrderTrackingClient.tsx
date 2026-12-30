@@ -41,6 +41,8 @@ interface Shipment {
 }
 
 interface OrderTrackingProps {
+  /** A paid product of this order with a file to download (decided on the server). */
+  downloadProductId?: string | null
   order: {
     id: string
     status: string
@@ -57,6 +59,7 @@ interface OrderTrackingProps {
     // Direct-payment ("Pago directo") fields from the Medusa order
     payment_method?: string | null
     payment_received?: boolean
+    payment_captured?: boolean
     // Durable manual-payment lifecycle (Sprint 1) — persisted, survives reload.
     buyer_reported_paid?: boolean
     buyer_reported_paid_at?: string | null
@@ -256,7 +259,7 @@ const RETURN_STATUS_META: Record<string, { label: string; color: string }> = {
   refunded:       { label: 'Reembolsado',         color: 'bg-green-100 text-green-700' },
 }
 
-export default function OrderTrackingClient({ order }: OrderTrackingProps) {
+export default function OrderTrackingClient({ order, downloadProductId = null }: OrderTrackingProps) {
   const copy = useBuyerCopy()
   const formatters = useBuyerFormatters()
   const formatPrice = (cents: number, currency: string) => formatters.currency(cents, currency, { maximumFractionDigits: 0 })
@@ -276,6 +279,7 @@ export default function OrderTrackingClient({ order }: OrderTrackingProps) {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [reordering, setReordering] = useState(false)
+  const [downloading, setDownloading] = useState(false)
   const [escrowConfirmed, setEscrowConfirmed] = useState(escrowCaptured)
 
   // Return request state
@@ -377,6 +381,21 @@ export default function OrderTrackingClient({ order }: OrderTrackingProps) {
   // method fresh rather than silently re-charging the original one. Price
   // always re-resolves at TODAY's tiers on /checkout — never carries over
   // the old total — this only adds an explicit heads-up when it changed.
+  async function handleDownload() {
+    if (!downloadProductId || downloading) return
+    setDownloading(true)
+    try {
+      const res = await fetch(`/api/sell/listing/${downloadProductId}/download`)
+      const data = await res.json() as { url?: string; error?: string }
+      if (!res.ok || !data.url) throw new Error(data.error)
+      window.location.assign(data.url)
+    } catch (e) {
+      showToast((e instanceof Error && e.message) || copy('account.orders.id.OrderTrackingClient.downloadError'), 'error')
+    } finally {
+      setDownloading(false)
+    }
+  }
+
   async function handleReorder() {
     const target = resolveReorderTarget(order.line_items)
     if (!target) {
@@ -625,6 +644,18 @@ export default function OrderTrackingClient({ order }: OrderTrackingProps) {
               className="w-full py-2.5 rounded-lg border border-[var(--color-border)] text-sm font-medium disabled:opacity-60"
             >
               {reordering ? <BuyerCopyText copyKey="account.orders.id.OrderTrackingClient.aa3fa1ff" /> : <BuyerCopyText copyKey="account.orders.id.OrderTrackingClient.495c9005" />}
+            </button>
+          </div>
+        )}
+        {downloadProductId && (
+          <div className="mt-3 pt-3 border-t border-[var(--color-border)]">
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={downloading}
+              className="w-full py-2.5 rounded-lg bg-[var(--color-accent)] text-white text-sm font-semibold disabled:opacity-60"
+            >
+              <i className="iconoir-download" aria-hidden /> <BuyerCopyText copyKey="account.orders.id.OrderTrackingClient.download" />
             </button>
           </div>
         )}
