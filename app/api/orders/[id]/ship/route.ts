@@ -15,6 +15,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser, auth } from '@clerk/nextjs/server'
 import { quoteShipments, type EnviaAddress } from '@/lib/envia'
+import { buyerOrderPath } from '@/lib/order-link'
 import { isEnabled } from '@/lib/flags'
 import { enviaKillGate, ENVIA_ARRANGED_DELIVERY_MESSAGE } from '@/lib/envia-killswitch'
 import { toEnviaStateCode } from '@/lib/mx-locations'
@@ -115,7 +116,7 @@ export async function POST(
         // existing guest fall-through, which sends the email as today.
         const buyerMoneypathEnabled = await isEnabled('notifications.buyer_moneypath_enabled')
         const buyerClerkId = resolveBuyerClerkId((order.buyer_clerk_user_id as string | null) ?? null, buyerMoneypathEnabled)
-        const msg = buildBuyerMessage('order_shipped', { listingTitle, url: `${SITE_URL}/account/orders/${id}` })
+        const msg = buildBuyerMessage('order_shipped', { listingTitle, url: `${SITE_URL}${buyerOrderPath(id, (order.buyer_clerk_user_id as string | null) ?? null)}` })
         void dispatchToBuyer(
           { clerkUserId: buyerClerkId, email: buyerEmail },
           {
@@ -125,7 +126,7 @@ export async function POST(
                 buyerEmail: to,
                 buyerName,
                 listingTitle,
-                orderUrl: `${SITE_URL}/account/orders/${id}`,
+                orderUrl: `${SITE_URL}${buyerOrderPath(id, (order.buyer_clerk_user_id as string | null) ?? null)}`,
                 carrier,
                 trackingNumber,
                 estimatedDelivery: (data?.estimatedDeliveryDate as string | null) ?? null,

@@ -17,6 +17,7 @@ import { emailMoney, setEmailMarketFromCurrency } from '@/lib/email-market'
 import { dispatchToBuyer, dispatchToSeller } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { isEnabled } from '@/lib/flags'
+import { buyerOrderPath } from '@/lib/order-link'
 import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { formatOfferAmount } from '@/lib/offers'
 import { markListingPurchased } from '@/lib/offer-state'
@@ -166,7 +167,9 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
   const rentalBooking = (order.metadata.rental_booking as RentalBookingLike | undefined) ?? null
 
   if (plan.buyer && buyerEmail) {
-    const orderUrl = `${siteUrl}/account/orders/${orderId}`
+    // A private link works on the shop's own domain; an account link needs the platform's sign-in.
+    const orderPath = buyerOrderPath(orderId, order.buyerClerkId)
+    const orderUrl = `${storeDomain && orderPath.startsWith('/pedido/') ? `https://${storeDomain}` : siteUrl}${orderPath}`
     const contact = { sellerPhone: listing.seller_phone ?? null, sellerWhatsapp: listing.seller_whatsapp ?? null }
     const buyer = { ...common, buyerEmail, eventTickets, storeDomain }
     const spot = listing.pickup_spots?.[0]
@@ -179,6 +182,7 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
         ? sendCoordinatedOrderToBuyer({ ...buyer, ...contact, orderUrl, rentalBooking, currency })
         : sendOrderConfirmedToBuyer({
             ...buyer,
+            orderUrl,
             isDigital: !!downloadUrl,
             digitalDownloadUrl: downloadUrl,
             digitalExpiresAt: downloadUrl ? new Date(Date.now() + DOWNLOAD_LINK_SECONDS * 1000).toISOString() : null,

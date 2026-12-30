@@ -28,8 +28,6 @@ export const MY_TICKETS_HREF = '/account/orders'
 export interface EventHeroModel {
   /** es-MX buy-CTA label for event listings ("Comprar boleto — $price"). */
   buyLabel: string
-  /** es-MX signed-out buy-CTA label. */
-  signInLabel: string
   /** Link to the buyer's order/ticket surface (which renders the QR). */
   myTicketsHref: string
 }
@@ -37,7 +35,6 @@ export interface EventHeroModel {
 export function eventHeroModel(): EventHeroModel {
   return {
     buyLabel: 'Comprar boleto',
-    signInLabel: 'Inicia sesión para comprar boleto',
     myTicketsHref: MY_TICKETS_HREF,
   }
 }

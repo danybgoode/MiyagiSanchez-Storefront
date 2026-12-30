@@ -389,6 +389,8 @@ export interface StartCheckoutParams {
 export interface StartCheckoutResult {
   /** Redirect URL for Stripe/MP. Null for SPEI/cash (no external redirect). */
   redirect_url: string | null
+  /** Direct payment: where this buyer opens the order (set by /api/checkout/start). */
+  order_path?: string
   cart_id: string
   payment_session_id: string | null
   /** SPEI: seller's CLABE interbancaria */

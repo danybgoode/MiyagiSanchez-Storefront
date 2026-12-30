@@ -116,8 +116,10 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   if (!rawListingId) redirect(browsePath)
   const listingId = await resolvePublicListingId(rawListingId)
 
+  // Anybody may buy; CheckoutExperience asks for an email when there is no account. An agreed offer is the exception:
+  // its price belongs to the account that negotiated it.
   const user = await currentUser()
-  if (!user) redirect(`/sign-in?redirect_url=${encodeURIComponent(`/checkout?listingId=${listingId}&market=${market}${offerId ? `&offerId=${offerId}` : ''}${params.provider ? `&provider=${params.provider}` : ''}${params.qty ? `&qty=${params.qty}` : ''}${variantId ? `&variantId=${variantId}` : ''}${params.origin ? `&origin=${encodeURIComponent(params.origin)}` : ''}${checkIn ? `&checkIn=${checkIn}` : ''}${checkOut ? `&checkOut=${checkOut}` : ''}`)}`)
+  if (!user && offerId) redirect(`/sign-in?redirect_url=${encodeURIComponent(`/checkout?listingId=${listingId}&market=${market}&offerId=${offerId}${params.origin ? `&origin=${encodeURIComponent(params.origin)}` : ''}`)}`)
 
   // The marketplace listing, or — for a «Solo mi tienda» product the marketplace
   // does not carry — the shop's own. Display + back link only; the cart admission
@@ -145,9 +147,9 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   // redirected away even though the PDP no longer links here. Shared predicate —
   // see lib/claim.ts (same one the PDP + offers route + checkout-session use).
   const isClaimed = isShopClaimed(listing.shop)
-  if (!isClaimed || listing.shop?.clerk_user_id === user.id) redirect(listingPath)
+  if (!isClaimed || (user && listing.shop?.clerk_user_id === user.id)) redirect(listingPath)
 
-  const offerPriceCents = await getAcceptedOfferPrice(offerId, listing.id, user.id)
+  const offerPriceCents = user ? await getAcceptedOfferPrice(offerId, listing.id, user.id) : null
   if (offerId && !offerPriceCents) redirect(`${listingPath}?offer=unavailable`)
   let amountCents = offerPriceCents ?? listing.price_cents
   if (!amountCents || amountCents <= 0) redirect(listingPath)
@@ -304,6 +306,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
         </section>
 
         <CheckoutExperience
+          isGuest={!user}
           listingId={listing.id}
           variantId={variantId}
           sellerId={listing.shop!.id}

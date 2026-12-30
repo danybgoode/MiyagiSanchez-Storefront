@@ -79,7 +79,7 @@ test.describe('buyer shell public catalog links', () => {
     expect(conversation).toContain('browseUrlFor(SITE_ORIGIN)')
 
     const bundle = source('app/(shell)/checkout/bundle/BundleCheckoutClient.tsx')
-    expect(bundle.match(/browseUrlFor\(SITE_ORIGIN\)/g)).toHaveLength(3)
+    expect(bundle.match(/browseUrlFor\(SITE_ORIGIN\)/g)).toHaveLength(2)
     expect(bundle).toContain('shopUrlFor(SITE_ORIGIN, seller.sellerSlug)')
     expect(bundle).toContain('listingUrlFor(SITE_ORIGIN, item.productId)')
   })

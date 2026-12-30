@@ -12,7 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { auth, currentUser } from '@clerk/nextjs/server'
+import { buyerOrderAuth } from '@/lib/buyer-order-auth'
 import { tgNotify, escapeHtml } from '@/lib/telegram'
 import { dispatchToSeller } from '@/lib/notifications/dispatch'
 import { sendBuyerReportedPaymentToSeller } from '@/lib/email'
@@ -33,14 +33,13 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://miyagisanchez.com'
  */
 async function resolveSellerForOrder(
   id: string,
-  clerkJwt: string | null,
-): Promise<{ clerkUserId: string; listingTitle: string; currency: string | null } | null> {
+  buyer: Record<string, string>,
+): Promise<{ clerkUserId: string; listingTitle: string; currency: string | null; buyerEmail: string | null } | null> {
   // Medusa-backed order — the embedded marketplace_* shape (same as return-request).
   if (id.startsWith('order_')) {
-    if (!clerkJwt) return null
     try {
       const res = await fetch(`${MEDUSA_BASE}/store/buyer/me/orders/${id}`, {
-        headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+        headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, ...buyer },
       })
       if (res.ok) {
         const data = (await res.json()) as {
@@ -48,10 +47,11 @@ async function resolveSellerForOrder(
             marketplace_shops?: { clerk_user_id?: string }
             marketplace_listings?: { title?: string }
             currency?: string | null
+            buyer_email?: string | null
           }
         }
         const cid = data.order?.marketplace_shops?.clerk_user_id
-        if (cid) return { clerkUserId: cid, listingTitle: data.order?.marketplace_listings?.title ?? 'tu pedido', currency: data.order?.currency ?? null }
+        if (cid) return { clerkUserId: cid, listingTitle: data.order?.marketplace_listings?.title ?? 'tu pedido', currency: data.order?.currency ?? null, buyerEmail: data.order?.buyer_email ?? null }
       }
     } catch {
       /* fall through → null */
@@ -64,10 +64,8 @@ async function resolveSellerForOrder(
 
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const { userId, getToken } = await auth()
-  if (!userId) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
-
-  const clerkJwt = await getToken()
+  const buyer = await buyerOrderAuth(id)
+  if (!buyer) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
 
   // ── Durable persist on the Medusa order (the authoritative effect) ──────────
   // Medusa-backed orders carry an "order_" id. Surface a real failure to the buyer
@@ -79,7 +77,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
         headers: {
           'Content-Type': 'application/json',
           'x-publishable-api-key': MEDUSA_PUB_KEY,
-          ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : {}),
+          ...buyer.headers,
         },
       })
       if (!res.ok) {
@@ -94,13 +92,11 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     }
   }
 
-  const user = await currentUser()
-  const buyerEmail = user?.emailAddresses?.[0]?.emailAddress ?? null
-
   // ── Seller notification through the preference seam (Pagos group) ───────────
   // email + push + linked Telegram, respecting the seller's per-channel prefs.
   // Default-on for email/push → today's behaviour is preserved; Telegram is opt-in.
-  const seller = await resolveSellerForOrder(id, clerkJwt)
+  const seller = await resolveSellerForOrder(id, buyer.headers)
+  const buyerEmail = seller?.buyerEmail ?? null
   if (seller) {
     setEmailMarketFromCurrency(seller.currency)
     const orderUrl = `${SITE_URL}/shop/manage/orders/${id}`

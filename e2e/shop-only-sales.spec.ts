@@ -10,7 +10,7 @@ test.describe('shop-only products are sold like any other', () => {
   test('sale messages, payment links and downloads look beyond the marketplace', () => {
     for (const file of [
       'lib/announce-sale.ts', 'lib/agent-checkout.ts', 'app/api/sell/listing/[id]/download/route.ts',
-      'app/(shell)/account/orders/[id]/page.tsx', 'app/(shell)/payment/success/page.tsx',
+      'lib/buyer-order-read.ts', 'app/(shell)/payment/success/page.tsx',
     ]) {
       const source = readFileSync(file, 'utf8')
       expect(source, file).toContain('getSellableListing(')

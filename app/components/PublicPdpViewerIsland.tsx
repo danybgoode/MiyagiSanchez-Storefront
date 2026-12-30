@@ -14,7 +14,7 @@ import ConfiguratorBuyBox from '@/app/(shell)/l/[id]/ConfiguratorBuyBox'
 import EventBuyBox from '@/app/(shell)/l/[id]/EventBuyBox'
 import RentalBooking from '@/app/(shell)/l/[id]/RentalBooking'
 import SubscriptionSection, { type SubscriptionTier } from '@/app/(shell)/l/[id]/SubscriptionSection'
-import { checkoutHopHref, signInHopHref } from '@/lib/checkout-hop'
+import { checkoutHopHref } from '@/lib/checkout-hop'
 import { agreedDealDisplay, type PdpViewerState } from '@/lib/pdp-viewer-state'
 import type { PriceGrid } from '@/lib/price-grid'
 import type { CustomFieldDef } from '@/lib/personalization'
@@ -27,8 +27,8 @@ export type PublicPdpAction =
   | { kind: 'schedule'; bookingUrl: string | null; label: string }
   | { kind: 'generic'; canBuy: boolean; canOffer: boolean; schedule?: { bookingUrl: string | null; label: string } }
   | { kind: 'configurator'; priceGrid: PriceGrid; currency: string; customFields: CustomFieldDef[] }
-  | { kind: 'personalization'; defs: CustomFieldDef[]; priceLabel: string; buyNowLabel?: string; signInBuyLabel?: string }
-  | { kind: 'event'; unitCents: number; currency: string; cap: number; buyLabelPrefix: string; signInLabel: string }
+  | { kind: 'personalization'; defs: CustomFieldDef[]; priceLabel: string; buyNowLabel?: string }
+  | { kind: 'event'; unitCents: number; currency: string; cap: number; buyLabelPrefix: string }
   | { kind: 'rental'; dailyRateCents: number; depositCents: number; period: RatePeriod; currency: string; bookingUrl: string | null; rentalPricingEnabled: boolean; sellerHasPaymentMethod: boolean }
   | { kind: 'subscription'; tiers: SubscriptionTier[]; shopName: string; hasStripe: boolean; hasBankTransfer: boolean; hasMp: boolean; redesign: boolean }
   | { kind: 'digital'; priceLabel: string; sellerHasStripe: boolean }
@@ -128,7 +128,6 @@ export default function PublicPdpViewerIsland({
   // The agreed price, as the dynamic PDP shows it (see `agreedDealDisplay`).
   const agreed = agreedDealDisplay(deal, listing.priceCents)
   const checkoutHref = checkoutHopHref(`/checkout?listingId=${listing.id}&market=mx`, customDomain)
-  const signInHref = signInHopHref(`/checkout?listingId=${listing.id}&market=mx`, customDomain)
 
   const schedule = action.kind === 'schedule'
     ? action
@@ -165,7 +164,6 @@ export default function PublicPdpViewerIsland({
     <ConfiguratorBuyBox
       listingId={listing.id}
       priceGrid={action.priceGrid}
-      isSignedIn={state.signedIn}
       customDomain={customDomain}
       currency={action.currency}
       customFields={action.customFields}
@@ -174,11 +172,9 @@ export default function PublicPdpViewerIsland({
     <PersonalizationBuyBox
       listingId={listing.id}
       defs={action.defs}
-      isSignedIn={state.signedIn}
       customDomain={customDomain}
       priceLabel={action.priceLabel}
       buyNowLabel={action.buyNowLabel}
-      signInBuyLabel={action.signInBuyLabel}
     />
   ) : action.kind === 'event' ? (
     <EventBuyBox
@@ -186,10 +182,8 @@ export default function PublicPdpViewerIsland({
       unitCents={action.unitCents}
       currency={action.currency}
       cap={action.cap}
-      isSignedIn={state.signedIn}
       customDomain={customDomain}
       buyLabelPrefix={action.buyLabelPrefix}
-      signInLabel={action.signInLabel}
     />
   ) : action.kind === 'rental' ? (
     <RentalBooking
@@ -230,11 +224,11 @@ export default function PublicPdpViewerIsland({
     <>
       {action.canBuy && (
         <Link
-          href={state.signedIn ? checkoutHref : signInHref}
+          href={checkoutHref}
           className="flex items-center justify-center w-full font-semibold py-3 rounded-lg no-underline"
           style={{ background: 'var(--fg)', color: 'var(--fg-inverse)' }}
         >
-          {state.signedIn ? <BuyerCopyText copyKey="listing.buyNowWithPrice" values={[listing.priceLabel]} /> : <BuyerCopyText copyKey="listing.signInToBuy" />}
+          <BuyerCopyText copyKey="listing.buyNowWithPrice" values={[listing.priceLabel]} />
         </Link>
       )}
       {scheduleContent}

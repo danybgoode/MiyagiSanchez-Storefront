@@ -16,6 +16,7 @@ import { dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { tg } from '@/lib/telegram'
 import { canSellerShip, SHIP_BLOCKED_REASON } from '@/lib/manual-payment-state'
+import { buyerOrderPath } from '@/lib/order-link'
 import { isEnabled } from '@/lib/flags'
 import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { setEmailMarketFromCurrency } from '@/lib/email-market'
@@ -50,6 +51,7 @@ export async function POST(
   // Buyer Clerk id for pref gating — resolved below in each branch;
   // dispatchToBuyer's guest fall-through sends the email as today when null.
   let buyerClerkId: string | null = null
+  let buyerAccount: string | null = null // decides the link; buyerClerkId only decides the push
 
   if (!id.startsWith('order_')) return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 })
   const { getToken } = await auth()
@@ -74,6 +76,7 @@ export async function POST(
       setEmailMarketFromCurrency(order.currency)
       buyerEmail = order.buyer_email ?? null
       buyerName = order.buyer_name ?? null
+      buyerAccount = order.buyer_clerk_user_id ?? null
       buyerClerkId = resolveBuyerClerkId(order.buyer_clerk_user_id ?? null, buyerMoneypathEnabled)
       listingTitle = order.marketplace_listings?.title ?? listingTitle
       shopName = order.marketplace_shops?.name ?? shopName
@@ -101,7 +104,7 @@ export async function POST(
   }
 
   if (buyerEmail) {
-    const msg = buildBuyerMessage('order_shipped', { listingTitle, url: `${siteUrl}/account/orders/${id}` })
+    const msg = buildBuyerMessage('order_shipped', { listingTitle, url: `${siteUrl}${buyerOrderPath(id, buyerAccount)}` })
     void dispatchToBuyer(
       { clerkUserId: buyerClerkId, email: buyerEmail },
       {
@@ -111,7 +114,7 @@ export async function POST(
             buyerEmail: to,
             buyerName,
             listingTitle,
-            orderUrl: `${siteUrl}/account/orders/${id}`,
+            orderUrl: `${siteUrl}${buyerOrderPath(id, buyerAccount)}`,
             carrier: body.carrierLabel ?? carrier,
             trackingNumber: body.trackingNumber ?? null,
             estimatedDelivery: null,

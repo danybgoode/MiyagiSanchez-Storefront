@@ -1,15 +1,15 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { BuyerCopyText } from '@/app/components/BuyerPresentationContext'
 import { useRouter } from 'next/navigation'
 import {
   type CustomFieldDef,
   buildPersonalizationPayload,
   validatePersonalization,
   stashPersonalization,
-  personalizationBuyLabels,
 } from '@/lib/personalization'
-import { checkoutHopHref, signInHopHref } from '@/lib/checkout-hop'
+import { checkoutHopHref } from '@/lib/checkout-hop'
 import PersonalizationFields, { type PersonalizationFieldsHandle } from './PersonalizationFields'
 
 /**
@@ -24,24 +24,19 @@ import PersonalizationFields, { type PersonalizationFieldsHandle } from './Perso
 export default function PersonalizationBuyBox({
   listingId,
   defs,
-  isSignedIn,
   customDomain,
   priceLabel,
   offerId,
   buyNowLabel,
-  signInBuyLabel,
 }: {
   listingId: string
   defs: CustomFieldDef[]
-  isSignedIn: boolean
   customDomain: string | null
   priceLabel: string
   /** Present when buying at an accepted-offer price. */
   offerId?: string
   /** Override the default "Comprar ahora — $precio" CTA (e.g. an event's "Comprar boleto"). */
   buyNowLabel?: string
-  /** Override the default signed-out CTA to match `buyNowLabel`. */
-  signInBuyLabel?: string
 }) {
   const router = useRouter()
   const fieldsRef = useRef<PersonalizationFieldsHandle>(null)
@@ -51,10 +46,6 @@ export default function PersonalizationBuyBox({
 
   const checkoutPath = `/checkout?listingId=${encodeURIComponent(listingId)}`
     + (offerId ? `&offerId=${encodeURIComponent(offerId)}` : '')
-
-  // Default "Comprar ahora — $precio" / "Inicia sesión…", overridden for an
-  // event listing that's also personalized (so the CTA reads "Comprar boleto").
-  const labels = personalizationBuyLabels(priceLabel, { buyNowLabel, signInBuyLabel })
 
   function onChange(id: string, value: string) {
     setValues(prev => ({ ...prev, [id]: value }))
@@ -69,17 +60,12 @@ export default function PersonalizationBuyBox({
       return
     }
     setLoading(true)
-    // Stash the validated payload — survives the same-tab nav to /checkout (and a
-    // platform sign-in redirect). On a custom domain we hop to the platform host.
+    // Stash the validated payload — survives the same-tab nav to /checkout. On a
+    // custom domain we hop to the platform host.
     stashPersonalization(listingId, buildPersonalizationPayload(defs, values))
-    if (isSignedIn) {
-      const href = checkoutHopHref(checkoutPath, customDomain)
-      if (customDomain) window.location.href = href
-      else router.push(href)
-    } else {
-      const href = signInHopHref(checkoutPath, customDomain)
-      window.location.href = href
-    }
+    const href = checkoutHopHref(checkoutPath, customDomain)
+    if (customDomain) window.location.href = href
+    else router.push(href)
   }
 
   return (
@@ -101,10 +87,8 @@ export default function PersonalizationBuyBox({
       >
         {loading ? (
           <span className="animate-spin inline-block">⟳</span>
-        ) : isSignedIn ? (
-          <>{labels.buyNow}</>
         ) : (
-          <>{labels.signIn}</>
+          <>{buyNowLabel ?? <BuyerCopyText copyKey="listing.buyNowWithPrice" values={[priceLabel]} />}</>
         )}
       </button>
     </div>

@@ -52,6 +52,8 @@ interface CheckoutPayButtonProps {
   rental?: { check_in: string; check_out: string }
   disabled?: boolean
   onStarted?: () => void
+  /** The address a buyer without an account typed at checkout. */
+  guestEmail?: string
   market?: MarketCode
 }
 
@@ -79,6 +81,7 @@ export default function CheckoutPayButton({
   rental,
   disabled,
   onStarted,
+  guestEmail,
   market = 'mx',
 }: CheckoutPayButtonProps) {
   const formatters = useBuyerFormatters()
@@ -102,8 +105,9 @@ export default function CheckoutPayButton({
     setLoading(true)
     setError(null)
     try {
-      const buyerEmail = user?.primaryEmailAddress?.emailAddress
-      const clerkJwt = (await getToken()) ?? undefined
+      const buyerEmail = guestEmail ?? user?.primaryEmailAddress?.emailAddress
+      // getToken waits for Clerk's script; a buyer without an account must not depend on it.
+      const clerkJwt = guestEmail ? undefined : (await getToken()) ?? undefined
       const result = await startCheckout({
         productId: listingId,
         variantId,
@@ -136,7 +140,9 @@ export default function CheckoutPayButton({
       // Manual: order is registered → go to the dedicated order page, which shows
       // all the seller's payment instructions and the pending-payment state.
       if (result.cart_id?.startsWith('order_')) {
-        router.push(`/account/orders/${result.cart_id}`)
+        // The server says where: the account's order page, or the private link of a buyer without one.
+        if (result.order_path?.startsWith('/pedido/')) window.location.href = result.order_path
+        else router.push(`/account/orders/${result.cart_id}`)
         return
       }
       setError('No se pudo registrar el pedido. Intenta de nuevo.')

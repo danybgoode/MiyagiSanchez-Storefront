@@ -34,6 +34,7 @@ import {
 import { dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { isEnabled } from '@/lib/flags'
+import { ORDER_KEY_HEADER, buyerOrderPath, orderKey } from '@/lib/order-link'
 import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { listingUrlFor } from '@/lib/market-url'
 import type { RentalBookingLike } from '@/lib/rental-booking'
@@ -86,16 +87,18 @@ export async function sendManualOrderEmails(
 ): Promise<ManualOrderEmailsResult> {
   const { orderId, clerkJwt, buyerClerkUserId = null } = input
 
+  // A buyer without an account has no JWT; the order's own key reads it instead.
+  const key = clerkJwt ? null : orderKey(orderId)
   // Said out loud rather than swallowed. A manual order whose emails could not be
   // sent is a real operational fact — the seller does not know they made a sale.
-  if (!clerkJwt) {
-    console.error('[manual-order-emails] no buyer JWT — NO confirmation email sent for', orderId)
+  if (!clerkJwt && !key) {
+    console.error('[manual-order-emails] no buyer JWT and no order key — NO confirmation email sent for', orderId)
     return { ok: false, reason: 'no_auth' }
   }
 
   try {
     const res = await fetch(`${MEDUSA_BASE}/store/buyer/me/orders/${orderId}`, {
-      headers: { 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+      headers: { 'x-publishable-api-key': PUB_KEY, ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : { [ORDER_KEY_HEADER]: key! }) },
       cache: 'no-store',
     })
     if (!res.ok) {
@@ -132,7 +135,7 @@ export async function sendManualOrderEmails(
     }
 
     const listingUrl = productId ? listingUrlFor(SITE, productId) : SITE
-    const buyerOrderUrl = `${SITE}/account/orders/${orderId}`
+    const buyerOrderUrl = `${SITE}${clerkJwt ? `/account/orders/${orderId}` : buyerOrderPath(orderId, null)}`
     const sellerOrderUrl = `${SITE}/shop/manage/orders/${orderId}`
 
     let buyerSent = false

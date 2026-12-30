@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
+import { buyerOrderAuth } from '@/lib/buyer-order-auth'
 import { getSellableListing } from '@/lib/sellable-listing'
 import { paidOrderFor, type BuyerOrder } from '@/lib/digital-download-access'
 import { readDigitalFile, signDigitalFile } from '@/lib/digital-file'
@@ -8,8 +9,8 @@ const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 const LINK_SECONDS = 3600
 
-/** GET /api/sell/listing/[id]/download — `id` is the Medusa product id. */
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+/** GET /api/sell/listing/[id]/download — `id` is the Medusa product id; `?order=` names the order of a buyer without an account. */
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const { userId, getToken } = await auth()
   const listing = await getSellableListing(id)
@@ -18,15 +19,17 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
   if (!userId || listing.shop?.clerk_user_id !== userId) {
     const jwt = userId ? await getToken() : null
-    if (!jwt) return NextResponse.json({ error: 'Inicia sesión con la cuenta de tu compra.', code: 'PAYMENT_REQUIRED' }, { status: 402 })
-    const res = await fetch(`${MEDUSA_BASE}/store/buyer/me/orders`, {
-      headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, Authorization: `Bearer ${jwt}` },
+    const orderId = req.nextUrl.searchParams.get('order')
+    const linked = orderId ? await buyerOrderAuth(orderId) : null
+    if (!jwt && !linked) return NextResponse.json({ error: 'Inicia sesión con la cuenta de tu compra.', code: 'PAYMENT_REQUIRED' }, { status: 402 })
+    const res = await fetch(`${MEDUSA_BASE}/store/buyer/me/orders${linked ? `/${orderId}` : ''}`, {
+      headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, ...(linked ? linked.headers : { Authorization: `Bearer ${jwt}` }) },
       cache: 'no-store',
     }).catch(() => null)
     // "Could not check" is not "did not pay".
     if (!res?.ok) return NextResponse.json({ error: 'No pudimos revisar tus compras. Intenta de nuevo.' }, { status: 503 })
-    const { orders } = await res.json() as { orders?: BuyerOrder[] }
-    if (!paidOrderFor(id, orders ?? [])) {
+    const { orders, order } = await res.json() as { orders?: BuyerOrder[]; order?: BuyerOrder }
+    if (!paidOrderFor(id, orders ?? (order ? [order] : []))) {
       return NextResponse.json({ error: 'Compra este producto para obtener el enlace de descarga.', code: 'PAYMENT_REQUIRED' }, { status: 402 })
     }
   }

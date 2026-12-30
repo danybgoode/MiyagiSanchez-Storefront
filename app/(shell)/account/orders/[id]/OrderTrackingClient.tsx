@@ -43,6 +43,8 @@ interface Shipment {
 interface OrderTrackingProps {
   /** A paid product of this order with a file to download (decided on the server). */
   downloadProductId?: string | null
+  /** Opened with the private link: this buyer may have no account. */
+  viaLink?: boolean
   order: {
     id: string
     status: string
@@ -254,14 +256,14 @@ const RETURN_REASON_LABELS: Record<string, string> = {
 }
 
 const RETURN_STATUS_META: Record<string, { label: string; color: string }> = {
-  pending:        { label: 'En revisión',        color: 'bg-amber-100 text-amber-700' },
+  requested:      { label: 'En revisión',        color: 'bg-amber-100 text-amber-700' },
   accepted:       { label: 'Aceptada',            color: 'bg-green-100 text-green-700' },
   partial_refund: { label: 'Reembolso parcial',   color: 'bg-blue-100 text-blue-700' },
   declined:       { label: 'Rechazada',           color: 'bg-red-100 text-red-600' },
   refunded:       { label: 'Reembolsado',         color: 'bg-green-100 text-green-700' },
 }
 
-export default function OrderTrackingClient({ order, downloadProductId = null }: OrderTrackingProps) {
+export default function OrderTrackingClient({ order, downloadProductId = null, viaLink = false }: OrderTrackingProps) {
   const copy = useBuyerCopy()
   const formatters = useBuyerFormatters()
   const formatPrice = (cents: number, currency: string) => formatters.currency(cents, currency, { maximumFractionDigits: 0 })
@@ -289,7 +291,7 @@ export default function OrderTrackingClient({ order, downloadProductId = null }:
   const [returnReason, setReturnReason] = useState('not_as_described')
   const [returnDesc, setReturnDesc] = useState('')
   const [submittingReturn, setSubmittingReturn] = useState(false)
-  const [returnRequest, setReturnRequest] = useState<{ id: string; status: string; reason: string; description?: string | null; seller_note?: string | null } | null>(null)
+  const [returnRequest, setReturnRequest] = useState<{ status: string; reason: string; description?: string | null; seller_note?: string | null } | null>(null)
 
   // Two-sided refund lifecycle (S1). Seeded from the normalizer-emitted refund_state,
   // advanced client-side when the buyer confirms receipt of an off-platform refund.
@@ -387,7 +389,7 @@ export default function OrderTrackingClient({ order, downloadProductId = null }:
     if (!downloadProductId || downloading) return
     setDownloading(true)
     try {
-      const res = await fetch(`/api/sell/listing/${downloadProductId}/download`)
+      const res = await fetch(`/api/sell/listing/${downloadProductId}/download?order=${order.id}`)
       const data = await res.json() as { url?: string; error?: string }
       if (!res.ok || !data.url) throw new Error(data.error)
       window.location.assign(data.url)
@@ -456,8 +458,8 @@ export default function OrderTrackingClient({ order, downloadProductId = null }:
   async function loadReturnRequest() {
     try {
       const res = await fetch(`/api/orders/${order.id}/return-request`)
-      const data = await res.json() as { requests?: Array<{ id: string; status: string; reason: string; description?: string | null; seller_note?: string | null }> }
-      if (res.ok && data.requests?.length) setReturnRequest(data.requests[0])
+      const data = await res.json() as { request?: { status: string; reason: string; description?: string | null; seller_note?: string | null } | null }
+      if (res.ok && data.request) setReturnRequest(data.request)
     } catch { /* silent */ }
   }
 
@@ -474,9 +476,9 @@ export default function OrderTrackingClient({ order, downloadProductId = null }:
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason: returnReason, description: returnDesc.trim() || undefined }),
       })
-      const data = await res.json() as { requestId?: string; error?: string }
+      const data = await res.json() as { error?: string }
       if (!res.ok) { showToast(data.error ?? 'Error al enviar.', 'error'); return }
-      setReturnRequest({ id: data.requestId!, status: 'pending', reason: returnReason, description: returnDesc.trim() || null })
+      setReturnRequest({ status: 'requested', reason: returnReason, description: returnDesc.trim() || null })
       setShowReturnForm(false)
       showToast('Solicitud enviada. El vendedor responderá en 3 días hábiles.', 'success')
     } catch {
@@ -494,12 +496,12 @@ export default function OrderTrackingClient({ order, downloadProductId = null }:
       {/* Push this order's product title into AgentContext so the navbar AI card offers
           order-specific help (S2.3); the order ref comes from the URL. The in-page
           AgentHandoff below is the dedicated refund flow and is left untouched. */}
-      <SetAgentContext title={listing?.title} />
+      {!viaLink && <SetAgentContext title={listing?.title} />}
 
       {/* Breadcrumb */}
       <nav className="text-xs text-[var(--color-muted)] mb-6 flex items-center gap-1.5">
-        <Link href="/account/orders" className="hover:text-[var(--color-text)] no-underline"><BuyerCopyText copyKey="account.orders.id.OrderTrackingClient.2713eddf" /></Link>
-        <span>›</span>
+        {!viaLink && <><Link href="/account/orders" className="hover:text-[var(--color-text)] no-underline"><BuyerCopyText copyKey="account.orders.id.OrderTrackingClient.2713eddf" /></Link>
+        <span>›</span></>}
         <span className="font-mono text-[10px]">{order.id.slice(0, 8)}…</span>
       </nav>
 
@@ -876,7 +878,7 @@ export default function OrderTrackingClient({ order, downloadProductId = null }:
               <p className="text-xs text-[var(--color-muted)] italic">&ldquo;{returnRequest.seller_note}&rdquo;</p>
             </div>
           )}
-          {returnRequest.status === 'pending' && (
+          {returnRequest.status === 'requested' && (
             <p className="text-xs text-[var(--color-muted)] mt-2"><BuyerCopyText copyKey="account.orders.id.OrderTrackingClient.4df07b67" /></p>
           )}
         </section>
@@ -929,13 +931,13 @@ export default function OrderTrackingClient({ order, downloadProductId = null }:
           </div>
 
           {/* AI agent handoff — let an agent open and follow up on the refund */}
-          <div className="mb-4">
+          {!viaLink && <div className="mb-4">
             <AgentHandoff
               title={copy('account.orders.id.OrderTrackingClient.387771b6')}
               subtitle="Un agente IA puede abrir tu devolución, dar seguimiento al vendedor y gestionar el reembolso. Copia el prompt y ábrelo en Claude."
               prompt={`Ayúdame a iniciar y dar seguimiento a una devolución/reembolso en Miyagi Sánchez para mi pedido ${order.id}${listing?.title ? ` ("${listing.title}")` : ''}.\n\nPrimero lee la ficha del marketplace en https://miyagisanchez.com/agent y conéctate al servidor MCP. Luego propón un plan (motivo de la devolución, evidencia y monto a reembolsar) y ejecútalo por mí.\n\nMi pedido: https://miyagisanchez.com/account/orders/${order.id}`}
             />
-          </div>
+          </div>}
 
           <div className="flex items-center gap-2">
             <button
