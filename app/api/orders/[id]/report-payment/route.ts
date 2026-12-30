@@ -16,7 +16,6 @@ import { auth, currentUser } from '@clerk/nextjs/server'
 import { tgNotify, escapeHtml } from '@/lib/telegram'
 import { dispatchToSeller } from '@/lib/notifications/dispatch'
 import { sendBuyerReportedPaymentToSeller } from '@/lib/email'
-import { db } from '@/lib/supabase'
 import { setEmailMarketFromCurrency } from '@/lib/email-market'
 
 export const dynamic = 'force-dynamic'
@@ -60,19 +59,6 @@ async function resolveSellerForOrder(
     return null
   }
 
-  // Legacy Supabase order mirror.
-  try {
-    const { data: order } = await db
-      .from('marketplace_orders')
-      .select('currency, marketplace_shops!inner(clerk_user_id), marketplace_listings!inner(title)')
-      .eq('id', id)
-      .maybeSingle()
-    const shop = order?.marketplace_shops as unknown as { clerk_user_id: string | null } | undefined
-    const listing = order?.marketplace_listings as unknown as { title: string } | undefined
-    if (shop?.clerk_user_id) return { clerkUserId: shop.clerk_user_id, listingTitle: listing?.title ?? 'tu pedido', currency: (order as { currency?: string | null } | null)?.currency ?? null }
-  } catch {
-    /* ignore — best-effort */
-  }
   return null
 }
 

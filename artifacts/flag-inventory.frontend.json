@@ -287,10 +287,10 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/orders/[id]/return-request/[requestId]/route.ts:101",
-        "app/api/orders/[id]/ship-manual/route.ts:61",
-        "app/api/orders/[id]/ship/route.ts:122",
-        "lib/announce-sale.ts:124",
+        "app/api/orders/[id]/return-request/[requestId]/route.ts:98",
+        "app/api/orders/[id]/ship-manual/route.ts:57",
+        "app/api/orders/[id]/ship/route.ts:116",
+        "lib/announce-sale.ts:125",
         "lib/orders/manual-order-emails.ts:160"
       ]
     },
@@ -516,8 +516,7 @@
       "enforcement": "both",
       "callsites": [
         "app/(shell)/shop/manage/settings/[section]/page.tsx:85",
-        "app/api/orders/[id]/ship/route.ts:190",
-        "app/api/orders/[id]/ship/route.ts:395"
+        "app/api/orders/[id]/ship/route.ts:202"
       ]
     },
     {
@@ -532,6 +531,6 @@
     }
   ],
   "typedDynamicCallsites": [
-    "app/(shell)/shop/manage/_components/SellerShellChrome.tsx:49"
+    "app/(shell)/shop/manage/_components/SellerShellChrome.tsx:50"
   ]
 }

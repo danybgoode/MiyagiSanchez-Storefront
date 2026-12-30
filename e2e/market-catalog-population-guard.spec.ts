@@ -115,9 +115,6 @@ const OWNERSHIP_SCOPED = new Set([
   'app/api/sell/listing/[id]/price-grid/route.ts',
   // Post-purchase summary: the shop name for an order the buyer just paid for.
   'app/(shell)/payment/success/page.tsx',
-  // Order enrichment and manual shipping, both keyed by an order the caller owns.
-  'app/api/orders/[id]/route.ts',
-  'app/api/orders/[id]/ship-manual/route.ts',
   // Payment webhooks enriching a paid order. No buyer, no browse, no market.
   'lib/announce-sale.ts',
   // Admin supply import resolving a seller slug from a product id.

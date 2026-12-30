@@ -9,32 +9,10 @@
  */
 import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
-import { db } from '@/lib/supabase'
 
 const MEDUSA_BASE            = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY         = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 const MEDUSA_INTERNAL_SECRET = process.env.MEDUSA_INTERNAL_SECRET ?? ''
-
-// Envia status → our order status mapping
-const ENVIA_TO_ORDER_STATUS: Record<string, string> = {
-  picked_up:         'in_transit',
-  in_transit:        'in_transit',
-  out_for_delivery:  'in_transit',
-  delivered:         'delivered',
-  exception:         'shipped',    // stay at shipped; seller must investigate
-  cancelled:         'shipped',
-}
-
-// Envia status → our shipment status
-const ENVIA_TO_SHIPMENT_STATUS: Record<string, string> = {
-  label_created:    'label_created',
-  picked_up:        'picked_up',
-  in_transit:       'in_transit',
-  out_for_delivery: 'out_for_delivery',
-  delivered:        'delivered',
-  exception:        'exception',
-  cancelled:        'cancelled',
-}
 
 function safeCompare(left: string, right: string) {
   const leftBuffer = Buffer.from(left)
@@ -127,7 +105,7 @@ export async function POST(req: NextRequest) {
 
   // ── Medusa order path ─────────────────────────────────────────────────────
   // If the reference is a Medusa order ID, route to the backend tracking-update
-  // endpoint. This runs in parallel with the Supabase path so both are covered.
+  // endpoint.
   const medusaOrderId = reference?.startsWith('order_') ? reference : null
   if (medusaOrderId) {
     fetch(`${MEDUSA_BASE}/store/envia/tracking-update`, {
@@ -149,65 +127,5 @@ export async function POST(req: NextRequest) {
     }).catch(e => console.error('[envia-webhook] Medusa backend unreachable:', e))
   }
 
-  // ── Lookup shipment in our DB (legacy Supabase orders) ────────────────────
-  let shipmentQuery = db
-    .from('marketplace_shipments')
-    .select('id, order_id, status')
-
-  shipmentQuery = enviaShipmentId
-    ? shipmentQuery.eq('envia_shipment_id', enviaShipmentId)
-    : shipmentQuery.eq('tracking_number', trackingNumber)
-
-  const { data: shipment } = await shipmentQuery
-    .maybeSingle()
-
-  if (!shipment) {
-    console.warn('[envia-webhook] unknown shipment:', enviaShipmentId ?? trackingNumber)
-    return NextResponse.json({ received: true })
-  }
-
-  const newShipmentStatus = ENVIA_TO_SHIPMENT_STATUS[normalizedEnviaStatus] ?? normalizedEnviaStatus
-  const newOrderStatus    = ENVIA_TO_ORDER_STATUS[normalizedEnviaStatus]
-
-  // ── Update shipment record ────────────────────────────────────────────────
-  await db
-    .from('marketplace_shipments')
-    .update({
-      status:         newShipmentStatus,
-      tracking_number: trackingNumber ?? undefined,
-      updated_at:     new Date().toISOString(),
-      metadata:       {
-        last_envia_event: payload,
-        updated_at: new Date().toISOString(),
-      },
-    })
-    .eq('id', shipment.id)
-
-  // ── Cascade status to order ───────────────────────────────────────────────
-  if (newOrderStatus && shipment.order_id) {
-    // Only advance — never go backwards
-    const { data: order } = await db
-      .from('marketplace_orders')
-      .select('status')
-      .eq('id', shipment.order_id)
-      .maybeSingle()
-
-    const ORDER_RANK: Record<string, number> = {
-      pending: 0, paid: 1, processing: 2, shipped: 3,
-      in_transit: 4, delivered: 5, completed: 6,
-    }
-
-    const currentRank = ORDER_RANK[order?.status ?? ''] ?? 0
-    const newRank     = ORDER_RANK[newOrderStatus] ?? 0
-
-    if (newRank > currentRank) {
-      await db
-        .from('marketplace_orders')
-        .update({ status: newOrderStatus, updated_at: new Date().toISOString() })
-        .eq('id', shipment.order_id)
-    }
-  }
-
-  console.log(`[envia-webhook] ${enviaShipmentId ?? trackingNumber} -> ${newShipmentStatus}`)
   return NextResponse.json({ received: true })
 }

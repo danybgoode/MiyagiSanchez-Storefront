@@ -144,7 +144,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       }
     : null
   const medusaOrderIdHint = (conv as unknown as { medusa_order_id: string | null }).medusa_order_id
-  const initialTransaction = await resolveConversationLedger(ledgerOffer, offerId, role, medusaOrderIdHint)
+  const initialTransaction = await resolveConversationLedger(ledgerOffer, role, medusaOrderIdHint)
 
   return (
     <BuyerPresentationProvider presentation={presentation} copy={buyerCopy}>

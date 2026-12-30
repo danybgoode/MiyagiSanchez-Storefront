@@ -1,40 +1,35 @@
 /**
  * GET /api/cron/order-autoconfirm
  *
- * Auto-confirms delivered orders where the buyer has not confirmed
- * within the seller's configured auto_confirm_days window (default 7 days).
- *
- * Called daily by Vercel Cron (see vercel.json crons config).
- * Protected by CRON_SECRET header.
+ * Closes orders delivered 7 days ago that the buyer never confirmed.
+ * Called daily by the server's `miyagi-cron-order-autoconfirm` timer; protected by CRON_SECRET.
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/supabase'
 import { tg } from '@/lib/telegram'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-// Default auto-confirm window if seller hasn't configured it
 const DEFAULT_AUTO_CONFIRM_DAYS = 7
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_INTERNAL_SECRET = process.env.MEDUSA_INTERNAL_SECRET ?? ''
 
-/** Auto-confirm Medusa-backed delivered orders (lifecycle state on order metadata). */
-async function confirmMedusaDelivered(): Promise<number> {
-  if (!MEDUSA_INTERNAL_SECRET) return 0
+/** How many delivered orders were closed; null when the backend could not be asked. */
+async function confirmDelivered(): Promise<number | null> {
+  if (!MEDUSA_INTERNAL_SECRET) return null
   try {
     const res = await fetch(`${MEDUSA_BASE}/internal/autoconfirm-delivered`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-internal-secret': MEDUSA_INTERNAL_SECRET },
       body: JSON.stringify({ days: DEFAULT_AUTO_CONFIRM_DAYS }),
     })
-    if (!res.ok) return 0
+    if (!res.ok) return null
     const data = await res.json() as { confirmed?: number }
     return data.confirmed ?? 0
   } catch (e) {
     console.error('[auto-confirm] medusa autoconfirm error:', e)
-    return 0
+    return null
   }
 }
 
@@ -45,59 +40,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  // Medusa-backed orders (system of record) — independent of the Supabase scan below.
-  const medusaConfirmed = await confirmMedusaDelivered()
-
-  // Find all orders in 'delivered' status that have been delivered for longer
-  // than the shop's auto_confirm_days setting.
-  // We join with shops to read the setting from metadata.
-  const { data: orders, error } = await db
-    .from('marketplace_orders')
-    .select(`
-      id, updated_at,
-      marketplace_shops!inner(id, metadata)
-    `)
-    .eq('status', 'delivered')
-    .is('return_requested_at', null)   // skip orders with pending return requests
-
-  if (error) {
-    console.error('[auto-confirm] fetch error:', error)
-    return NextResponse.json({ error: 'DB error' }, { status: 500 })
-  }
-
-  const now = Date.now()
-  const toConfirm: string[] = []
-
-  for (const order of orders ?? []) {
-    const shop = order.marketplace_shops as unknown as { id: string; metadata: Record<string, unknown> | null }
-    const settings = ((shop.metadata?.settings ?? {}) as Record<string, unknown>)
-    const ordersSettings = (settings.orders ?? {}) as { auto_confirm_days?: number }
-    const windowDays = ordersSettings.auto_confirm_days ?? DEFAULT_AUTO_CONFIRM_DAYS
-
-    const deliveredAt = new Date(order.updated_at).getTime()
-    const windowMs = windowDays * 24 * 60 * 60 * 1000
-
-    if (now - deliveredAt >= windowMs) {
-      toConfirm.push(order.id)
-    }
-  }
-
-  if (toConfirm.length === 0) {
-    return NextResponse.json({ confirmed: 0, medusaConfirmed, message: 'No Supabase orders to auto-confirm.' })
-  }
-
-  const { error: updateError } = await db
-    .from('marketplace_orders')
-    .update({ status: 'completed', updated_at: new Date().toISOString() })
-    .in('id', toConfirm)
-
-  if (updateError) {
-    console.error('[auto-confirm] update error:', updateError)
-    return NextResponse.json({ error: 'Update failed' }, { status: 500 })
-  }
-
-  console.log(`[auto-confirm] confirmed ${toConfirm.length} orders:`, toConfirm)
-  tg.alert(`⏰ Auto-confirmados ${toConfirm.length} pedido(s) entregados sin confirmar.`).catch(() => {})
-
-  return NextResponse.json({ confirmed: toConfirm.length, medusaConfirmed, orderIds: toConfirm })
+  const confirmed = await confirmDelivered()
+  // "Could not check" must not look like "nothing to confirm".
+  if (confirmed === null) return NextResponse.json({ error: 'El servidor de pedidos no respondió.' }, { status: 502 })
+  if (confirmed > 0) tg.alert(`⏰ Auto-confirmados ${confirmed} pedido(s) entregados sin confirmar.`).catch(() => {})
+  return NextResponse.json({ confirmed })
 }

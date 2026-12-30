@@ -70,6 +70,7 @@ type ListingInfo = {
   title: string
   seller_name: string
   seller_clerk_id?: string
+  seller_id: string | null
   seller_phone?: string | null
   seller_whatsapp?: string | null
   pickup_spots?: Array<{ name?: string; address?: string; instructions?: string }>
@@ -93,6 +94,7 @@ async function getMedusaListing(productId: string): Promise<ListingInfo | null> 
       title: listing?.title ?? listing?.name ?? 'Producto',
       digital_file: readDigitalFile(listing?.metadata),
       seller_name: listing?.seller?.name ?? listing?.shop?.name ?? '',
+      seller_id: listing?.seller?.id ?? listing?.shop?.id ?? null,
       seller_clerk_id: listing?.seller?.clerk_user_id ?? listing?.shop?.clerk_user_id ?? undefined,
       seller_phone: checkout.show_phone && checkout.phone ? String(checkout.phone) : null,
       seller_whatsapp: typeof social.whatsapp === 'string'
@@ -113,7 +115,6 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
   if (!plan.announce) return false
 
   setEmailMarketFromCurrency(currency)
-  deliverOrderWebhook(orderId, 'order.created').catch(e => console.error('[sale] ucp webhook:', e))
 
   if (sale.isSupport) {
     const cents = Number((order.metadata.support as { amount_cents?: unknown } | null)?.amount_cents ?? sale.amountCents)
@@ -128,7 +129,12 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
     .catch(e => console.error('[sale] markListingPurchased:', e))
   maybeRewardReferralOnOrder({ buyerClerkUserId: buyerClerkId, buyerEmail }).catch(e => console.error('[sale] referral:', e))
 
-  if (!plan.buyer && !plan.seller) return true
+  // The chat where the price was agreed shows its order from here on.
+  if (sale.offerId) {
+    const { error } = await db.from('marketplace_conversations').update({ medusa_order_id: orderId }).eq('offer_id', sale.offerId)
+    if (error) console.error('[sale] could not link the chat to its order:', orderId, error.message)
+  }
+
   const listing = await getMedusaListing(productId)
   if (!listing) {
     console.error('[sale] listing unreadable, nobody was emailed:', orderId, productId)
@@ -151,6 +157,11 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
     amountPaid: formatOfferAmount(sale.amountCents, currency),
     shopName: listing.seller_name,
     personalization: order.personalization,
+  }
+  if (listing.seller_id) {
+    void deliverOrderWebhook(listing.seller_id, {
+      orderId, productId, title: listing.title, url: listingUrl, amountCents: sale.amountCents, currency, paymentMethod: provider, buyerEmail, buyerName,
+    })
   }
   const rentalBooking = (order.metadata.rental_booking as RentalBookingLike | undefined) ?? null
 

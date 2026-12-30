@@ -157,7 +157,6 @@
     "app/api/orders/[id]/tags/route.ts",
     "app/api/orders/bulk-status/route.ts",
     "app/api/orders/finalize-manual/route.ts",
-    "app/api/orders/route.ts",
     "app/api/sell/agent-connector/route.ts",
     "app/api/sell/agent-token/route.ts",
     "app/api/sell/catalog/bulk/[batchId]/apply/route.ts",
@@ -3406,7 +3405,6 @@
       "file": "app/api/orders/[id]/confirm-delivery/route.ts",
       "keys": [
         "s_d434075516d58211",
-        "s_3e82bd7a99fd24a1",
         "s_dff86acf0c4d9f5b"
       ]
     },
@@ -3482,14 +3480,9 @@
         "s_48ebd871b0e09cd6",
         "s_fce669c48e9cdc57",
         "s_b4eedcda6d40fbf9",
-        "s_590eaf20aa0fc2dd",
-        "s_baa483b16ccf2ab8",
-        "s_243130067876b436",
         "s_d434075516d58211",
         "s_dff86acf0c4d9f5b",
         "s_86683bb2f9c77eee",
-        "s_4121b7d27cd30a44",
-        "s_c3b7f0cfe039bfa0",
         "s_e1f3ceb37ce812f3"
       ]
     },
@@ -3502,26 +3495,18 @@
         "s_abfd1e8b8e88aca8",
         "s_b4eedcda6d40fbf9",
         "s_590eaf20aa0fc2dd",
-        "s_7143562afba08509",
         "s_d434075516d58211",
         "s_141f94e1388f8339",
         "s_dff86acf0c4d9f5b",
-        "s_5035aa6b29a1d11d",
-        "s_d024d271a62af597",
-        "s_834bb0e4d8488c54",
-        "s_19551870d8e83049"
+        "s_5035aa6b29a1d11d"
       ]
     },
     {
       "file": "app/api/orders/[id]/route.ts",
       "keys": [
         "s_464099e64f0e63dd",
-        "s_6f4b84a9109368df",
         "s_b1a875ccb32b44b0",
-        "s_32c5a0bf024a8c99",
         "s_d434075516d58211",
-        "s_8d9757f23958f6a2",
-        "s_eb2480f28ee836cb",
         "s_dff86acf0c4d9f5b"
       ]
     },
@@ -3532,8 +3517,6 @@
         "s_9e1562042a701ac3",
         "s_32c5a0bf024a8c99",
         "s_d434075516d58211",
-        "s_8d9757f23958f6a2",
-        "s_cf05d71390fb9966",
         "s_dff86acf0c4d9f5b",
         "s_e8ccb135d6a5764b"
       ]
@@ -3546,12 +3529,8 @@
         "s_224d0aea45205a9e",
         "s_6399b17b74dba110",
         "s_cfda96465097a07a",
-        "s_cb67439193fcfc8a",
-        "s_6c4d7db2ba386ca2",
         "s_d434075516d58211",
-        "s_8d9757f23958f6a2",
         "s_fd400dfbad8422e1",
-        "s_cf05d71390fb9966",
         "s_dff86acf0c4d9f5b",
         "s_e8ccb135d6a5764b"
       ]
@@ -3572,14 +3551,6 @@
         "s_b64d208e6cc2aab4",
         "s_a960d638efd06caf",
         "s_d434075516d58211"
-      ]
-    },
-    {
-      "file": "app/api/orders/route.ts",
-      "keys": [
-        "s_a54cb773db2b5fab",
-        "s_d434075516d58211",
-        "s_13ccd6481deaf30e"
       ]
     },
     {
@@ -6184,10 +6155,6 @@
       "source": "Personaliza el aspecto de tu tienda pública: banner, logo, color y redes sociales."
     },
     {
-      "key": "s_19551870d8e83049",
-      "source": "Ya existe una solicitud de devolución."
-    },
-    {
       "key": "s_196d09932e16dc1a",
       "source": "Rotar invalida el enlace anterior de inmediato. Pagos, dominio y Cal.com siempre se quedan en un paso manual."
     },
@@ -7864,10 +7831,6 @@
       "source": "El primer nivel debe empezar en 1 pieza."
     },
     {
-      "key": "s_3e82bd7a99fd24a1",
-      "source": "No se pudo actualizar el pedido."
-    },
-    {
       "key": "s_3e8890a1644c29a8",
       "source": "el bloque \"offers\" debe ser un objeto"
     },
@@ -7986,10 +7949,6 @@
     {
       "key": "s_4115ceeb78fde99f",
       "source": "El botón de pago con tarjeta estará"
-    },
-    {
-      "key": "s_4121b7d27cd30a44",
-      "source": "Solicitud no encontrada."
     },
     {
       "key": "s_41444d7493205e02",
@@ -9884,10 +9843,6 @@
       "source": "productos × $3)"
     },
     {
-      "key": "s_6c4d7db2ba386ca2",
-      "source": "Este pedido no tiene dirección de entrega."
-    },
-    {
       "key": "s_6c64e278488d96d7",
       "source": "Ahora no"
     },
@@ -10044,10 +9999,6 @@
       "source": "Responde a la solicitud de devolución"
     },
     {
-      "key": "s_6f4b84a9109368df",
-      "source": "Error al actualizar el estado."
-    },
-    {
       "key": "s_6f67072a72cd7841",
       "source": "DiMo (transferencia por teléfono)"
     },
@@ -10130,10 +10081,6 @@
     {
       "key": "s_7135869a6228c18e",
       "source": "Público"
-    },
-    {
-      "key": "s_7143562afba08509",
-      "source": "Motivo de devolución inválido."
     },
     {
       "key": "s_7144f253e917ae2d",
@@ -10962,10 +10909,6 @@
     {
       "key": "s_8340eb112fb93b80",
       "source": "No encontramos productos en el archivo."
-    },
-    {
-      "key": "s_834bb0e4d8488c54",
-      "source": "Solo puedes solicitar una devolución después de recibir el pedido."
     },
     {
       "key": "s_8353a2610a1a6abe",
@@ -12496,10 +12439,6 @@
       "source": "Registro CNAME creado en Cloudflare. Verificando propagación automáticamente…"
     },
     {
-      "key": "s_a54cb773db2b5fab",
-      "source": "Error al obtener pedidos."
-    },
-    {
       "key": "s_a56c98e7d7c7ce0b",
       "source": "Sin configurar — los compradores no verán ninguna política en tus anuncios."
     },
@@ -13580,10 +13519,6 @@
       "source": "Anuncio no especificado."
     },
     {
-      "key": "s_baa483b16ccf2ab8",
-      "source": "Esta solicitud ya fue procesada."
-    },
-    {
       "key": "s_babb61e9e42fe100",
       "source": "Sin conexión. El anuncio no se eliminó."
     },
@@ -13978,10 +13913,6 @@
     {
       "key": "s_c3a3fff6aac359a4",
       "source": "Solo autos: detalle de la garantía."
-    },
-    {
-      "key": "s_c3b7f0cfe039bfa0",
-      "source": "Solo el vendedor puede gestionar devoluciones."
     },
     {
       "key": "s_c3c68929a0f00a33",
@@ -14392,10 +14323,6 @@
       "source": "El dinero llega directo a tu cuenta"
     },
     {
-      "key": "s_cb67439193fcfc8a",
-      "source": "Error al generar etiqueta: {0}"
-    },
-    {
       "key": "s_cb7331ba1b727fce",
       "source": "{0} ahora está en la posición {1} de {2}."
     },
@@ -14576,10 +14503,6 @@
       "source": "No pudimos confirmar el pago. Intenta otra vez."
     },
     {
-      "key": "s_cf05d71390fb9966",
-      "source": "No se puede enviar un pedido en estado \"{0}\"."
-    },
-    {
       "key": "s_cf253ebbae7b8a43",
       "source": "No se pudo rotar la URL."
     },
@@ -14638,10 +14561,6 @@
     {
       "key": "s_d00604e6d1c691ca",
       "source": "Colonia"
-    },
-    {
-      "key": "s_d024d271a62af597",
-      "source": "Solo el comprador puede abrir una devolución."
     },
     {
       "key": "s_d02c04a85252fb74",
@@ -15934,10 +15853,6 @@
     {
       "key": "s_eb0133b72f4165d2",
       "source": "Qué secciones aparecen en tu tienda y en qué orden (Muro y Tienda siempre están). El look se elige con profile.theme_preset."
-    },
-    {
-      "key": "s_eb2480f28ee836cb",
-      "source": "No se puede cambiar de \"{0}\" a \"{1}\"."
     },
     {
       "key": "s_eb51ee02d61dca93",

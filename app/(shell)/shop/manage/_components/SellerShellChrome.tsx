@@ -10,6 +10,7 @@ import { SELLER_NAV } from '@/lib/seller-nav'
 import { db } from '@/lib/supabase'
 import { computeShopCompletion, completedSectionKeys, type ShopRow } from '@/lib/setup-guide'
 import { orderedSections } from '@/lib/shop-settings/taxonomy'
+import { getPendingOrderCount } from '@/lib/pending-orders'
 import { getMySeller } from '@/lib/get-my-seller'
 import { resolveSellerLocale } from '@/lib/seller-locale'
 import ShopSwitcher from './ShopSwitcher'
@@ -80,11 +81,10 @@ export default async function SellerShellChrome({ children }: { children: React.
   })
 
   if (shop?.id) {
-    const [{ count: pendingOrdersCount, error: ordersError }, { count: pendingOffersCount, error: offersError }] = await Promise.all([
-      db.from('marketplace_orders').select('id', { count: 'exact', head: true }).eq('shop_id', shop.id).in('status', ['paid', 'processing']),
+    const [pendingOrdersCount, { count: pendingOffersCount, error: offersError }] = await Promise.all([
+      getPendingOrderCount(),
       db.from('marketplace_offers').select('id', { count: 'exact', head: true }).eq('shop_id', shop.id).eq('status', 'pending'),
     ])
-    if (ordersError) console.error('[SellerShellChrome] pending-orders count failed:', ordersError)
     if (offersError) console.error('[SellerShellChrome] pending-offers count failed:', offersError)
     badges = { pedidos: pendingOrdersCount ?? 0, ofertas: pendingOffersCount ?? 0 }
 

@@ -88,7 +88,7 @@ export async function GET(
       }
     : null
   const medusaOrderIdHint = (conv as unknown as { medusa_order_id: string | null }).medusa_order_id
-  const { ledger, orderId } = await resolveConversationLedger(ledgerOffer, offerId, role, medusaOrderIdHint)
+  const { ledger, orderId } = await resolveConversationLedger(ledgerOffer, role, medusaOrderIdHint)
 
   return NextResponse.json({
     conversation: { ...conv, marketplace_offers: offerWithCurrency, ...checkout },

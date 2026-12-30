@@ -60,6 +60,8 @@ interface OrderTrackingProps {
     payment_method?: string | null
     payment_received?: boolean
     payment_captured?: boolean
+    escrow_mode?: boolean
+    escrow_captured?: boolean
     // Durable manual-payment lifecycle (Sprint 1) — persisted, survives reload.
     buyer_reported_paid?: boolean
     buyer_reported_paid_at?: string | null
@@ -266,8 +268,8 @@ export default function OrderTrackingClient({ order, downloadProductId = null }:
   const formatDate = (iso: string) => formatters.date(iso, { day: 'numeric', month: 'long', year: 'numeric' })
   const router = useRouter()
   const meta = (order.metadata ?? {}) as Record<string, unknown>
-  const isEscrowOrder = !!meta.escrow_mode
-  const escrowCaptured = !!meta.escrow_captured
+  const isEscrowOrder = !!order.escrow_mode
+  const escrowCaptured = !!order.escrow_captured
   // Manual-payment lifecycle reads the curated top-level normalized fields (raw
   // metadata isn't passed through for Medusa orders), so they survive reload.
   const isSpeiOrder = isManualPaymentMethod(order.payment_method) ||
@@ -429,18 +431,8 @@ export default function OrderTrackingClient({ order, downloadProductId = null }:
   async function confirmDelivery() {
     setConfirming(true)
     try {
-      // Escrow orders: use the dedicated confirm-delivery endpoint that triggers capture
-      const endpoint = isEscrowOrder
-        ? `/api/orders/${order.id}/confirm-delivery`
-        : `/api/orders/${order.id}`
-      const method = isEscrowOrder ? 'POST' : 'PATCH'
-      const body = isEscrowOrder ? '{}' : JSON.stringify({ status: 'completed' })
-
-      const res = await fetch(endpoint, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body,
-      })
+      // For every order; when the payment is being held, this also releases it to the seller.
+      const res = await fetch(`/api/orders/${order.id}/confirm-delivery`, { method: 'POST' })
       const data = await res.json() as { status?: string; confirmed?: boolean; error?: string }
       if (!res.ok) { showToast(data.error ?? 'Error.', 'error'); return }
       setCurrentStatus('completed')
