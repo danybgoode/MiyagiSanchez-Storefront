@@ -12,6 +12,7 @@ import { sendReturnAcceptedToBuyer, sendReturnDeclinedToBuyer, sendRefundTransfe
 import { dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { tg } from '@/lib/telegram'
+import { buyerOrderPath } from '@/lib/order-link'
 import { isEnabled } from '@/lib/flags'
 import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { formatOrderCurrency } from '@/lib/market-presentation'
@@ -100,7 +101,7 @@ export async function PATCH(
         clerkUserId: resolveBuyerClerkId((order.buyer_clerk_user_id as string | null) ?? null, buyerMoneypathEnabled),
         email: buyerEmail,
       }
-      const buyerOrderUrlMedusa = `${siteUrl}/account/orders/${id}`
+      const buyerOrderUrlMedusa = `${siteUrl}${buyerOrderPath(id, (order.buyer_clerk_user_id as string | null) ?? null)}`
       if (body.action === 'decline') {
         const m = buildBuyerMessage('return_declined', { listingTitle, url: buyerOrderUrlMedusa })
         void dispatchToBuyer(buyerRecipient, {

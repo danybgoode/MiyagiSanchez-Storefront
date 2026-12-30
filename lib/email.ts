@@ -1058,6 +1058,8 @@ export async function sendOrderConfirmedToBuyer(ctx: {
   listingUrl: string
   amountPaid: string
   shopName: string
+  /** The buyer's own order page, or their private link when they have no account. */
+  orderUrl: string
   isDigital: boolean
   digitalDownloadUrl?: string | null
   digitalExpiresAt?: string | null
@@ -1089,7 +1091,7 @@ export async function sendOrderConfirmedToBuyer(ctx: {
         ].join('')
       : [
           p('Tu pago fue procesado. El vendedor está preparando tu pedido. Te avisaremos cuando se envíe.'),
-          cta('Ver estado del pedido', `${SITE}/account/orders`),
+          cta('Ver estado del pedido', ctx.orderUrl),
         ].join(''),
   ].join('')
   await send(ctx.buyerEmail, subject, body, undefined, brandFor(ctx.storeDomain))

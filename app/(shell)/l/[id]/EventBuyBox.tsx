@@ -14,7 +14,7 @@ import { BuyerCopyText, useBuyerCopy } from '@/app/components/BuyerPresentationC
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { checkoutHopHref, signInHopHref } from '@/lib/checkout-hop'
+import { checkoutHopHref } from '@/lib/checkout-hop'
 import { ticketTotalLabel } from '@/lib/ticket-quantity'
 
 export default function EventBuyBox({
@@ -22,27 +22,23 @@ export default function EventBuyBox({
   unitCents,
   currency,
   cap,
-  isSignedIn,
   customDomain,
   buyLabelPrefix,
-  signInLabel,
 }: {
   listingId: string
   unitCents: number
   currency: string
   cap: number
-  isSignedIn: boolean
   customDomain: string | null
   buyLabelPrefix: string
-  signInLabel: string
 }) {
   const copy = useBuyerCopy()
   const max = Math.max(1, cap)
   const [qty, setQty] = useState(1)
 
   const path = `/checkout?listingId=${listingId}&qty=${qty}`
-  const href = isSignedIn ? checkoutHopHref(path, customDomain) : signInHopHref(path, customDomain)
-  const label = isSignedIn ? `${buyLabelPrefix} — ${ticketTotalLabel(unitCents, qty, currency)}` : signInLabel
+  const href = checkoutHopHref(path, customDomain)
+  const label = `${buyLabelPrefix} — ${ticketTotalLabel(unitCents, qty, currency)}`
 
   const stepBtn: React.CSSProperties = {
     width: 36,

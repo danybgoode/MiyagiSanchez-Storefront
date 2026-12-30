@@ -109,6 +109,7 @@ const BUYER_COPY_SECTIONS: Record<string, RouteInfo | null> = {
   messages: { label: 'Mensajes', path: '/messages' },
   page: { label: 'Selector de mercado', path: '/' },
   payment: { label: 'Pago — confirmación', path: '/payment/success' },
+  pedido: { label: 'Pedido con enlace privado', path: '/pedido/[id]' },
   // The shop's own content bodies (acerca, FAQ, políticas, colecciones, convocatoria).
   shop: { label: 'Tienda — contenido', path: '/s/[slug]' },
   s: { label: 'Tienda pública', path: '/s/[slug]' },

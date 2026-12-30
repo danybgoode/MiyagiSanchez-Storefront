@@ -162,6 +162,7 @@ export const COMMUNICATION_FIXTURES: Record<string, CommunicationFixture> = {
     listingUrl: LISTING,
     amountPaid: '$890.00 MXN',
     shopName: SELLER_SHOP,
+    orderUrl: `${URL}/account/orders`,
     isDigital: false,
   }),
   'order.sale_completed_to_seller': (to) => email.sendSaleCompletedToSeller({

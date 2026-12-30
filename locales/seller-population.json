@@ -3509,7 +3509,6 @@
         "s_de70e7179481400e",
         "s_464099e64f0e63dd",
         "s_65233fdc6a2085ee",
-        "s_b4eedcda6d40fbf9",
         "s_590eaf20aa0fc2dd",
         "s_d434075516d58211"
       ]
@@ -3570,7 +3569,6 @@
         "s_464099e64f0e63dd",
         "s_531237398e8f7e9b",
         "s_abfd1e8b8e88aca8",
-        "s_b4eedcda6d40fbf9",
         "s_590eaf20aa0fc2dd",
         "s_d434075516d58211",
         "s_141f94e1388f8339",
@@ -4771,7 +4769,6 @@
     {
       "file": "lib/personalization.ts",
       "keys": [
-        "s_7bcb97e13e0d3f82",
         "s_61c27d7dba2be0f7",
         "s_1772a957f609549a",
         "s_3b9c358f36f0a31b",
@@ -10779,10 +10776,6 @@
     {
       "key": "s_7b8b5e61896a7117",
       "source": "Cobros — Configuración"
-    },
-    {
-      "key": "s_7bcb97e13e0d3f82",
-      "source": "Inicia sesión para comprar"
     },
     {
       "key": "s_7bcd3af21e8a7c7f",

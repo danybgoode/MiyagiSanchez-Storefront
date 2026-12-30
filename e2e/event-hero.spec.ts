@@ -14,7 +14,6 @@ test.describe('event-hero · ticket buy framing (S5.3)', () => {
   test('relabels the buy CTA to "Comprar boleto" + signed-out variant', () => {
     const m = eventHeroModel()
     expect(m.buyLabel).toBe('Comprar boleto')
-    expect(m.signInLabel).toBe('Inicia sesión para comprar boleto')
   })
 
   test('"Ver mi boleto" points at the buyer order/ticket surface', () => {

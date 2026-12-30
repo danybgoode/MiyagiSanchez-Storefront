@@ -53,7 +53,7 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/checkout/page.tsx:238",
+        "app/(shell)/checkout/page.tsx:240",
         "app/(shell)/l/[id]/ListingRenderer.tsx:538",
         "app/api/ucp/checkout-session/route.ts:301"
       ]
@@ -108,7 +108,7 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/(shell)/checkout/page.tsx:190",
+        "app/(shell)/checkout/page.tsx:192",
         "app/(shell)/l/[id]/ListingRenderer.tsx:571",
         "app/api/ucp/checkout-session/route.ts:332"
       ]
@@ -287,11 +287,11 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/orders/[id]/return-request/[requestId]/route.ts:98",
-        "app/api/orders/[id]/ship-manual/route.ts:57",
-        "app/api/orders/[id]/ship/route.ts:116",
-        "lib/announce-sale.ts:124",
-        "lib/orders/manual-order-emails.ts:160"
+        "app/api/orders/[id]/return-request/[requestId]/route.ts:99",
+        "app/api/orders/[id]/ship-manual/route.ts:59",
+        "app/api/orders/[id]/ship/route.ts:117",
+        "lib/announce-sale.ts:125",
+        "lib/orders/manual-order-emails.ts:163"
       ]
     },
     {
@@ -516,7 +516,7 @@
       "enforcement": "both",
       "callsites": [
         "app/(shell)/shop/manage/settings/[section]/page.tsx:85",
-        "app/api/orders/[id]/ship/route.ts:202"
+        "app/api/orders/[id]/ship/route.ts:203"
       ]
     },
     {

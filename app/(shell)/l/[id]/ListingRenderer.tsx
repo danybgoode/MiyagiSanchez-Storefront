@@ -17,7 +17,7 @@ import { hiddenFromUsBoard } from '@/lib/us-board'
 import { PUESTO_SHARE_IMAGE, US_SHARE_IMAGE, jsonLdScript, listingJsonLd, shareDescription, shareMetadata } from '@/lib/share-metadata'
 import { listingTypeFrame } from '@/lib/listing-query'
 import { getActiveCustomDomain } from '@/lib/custom-domain'
-import { checkoutHopHref, signInHopHref } from '@/lib/checkout-hop'
+import { checkoutHopHref } from '@/lib/checkout-hop'
 import { publicShopPaymentAvailability } from '@/lib/public-shop-commerce'
 import { isShopClaimed } from '@/lib/claim'
 import { assertShopNotPreviewPrivate, isShopPreviewPrivateBySlug } from '@/lib/preview-access'
@@ -575,7 +575,6 @@ export async function ListingPage({
   const buyNowLabel = eventModel
     ? `${eventModel.buyLabel} — ${effectivePrice}`
     : buyerCopy['listing.buyNowWithPrice'].replace('{0}', effectivePrice)
-  const signInBuyLabel = eventModel ? eventModel.signInLabel : buyerCopy['listing.signInToBuy']
   // Unclaimed (S5.4) — gem-imported shop with no owner. Buy/Offer/Cart already
   // suppressed via isShopClaimed (no gating change); this only leads the page with
   // an honest "aún no reclamada" notice. SellerTrustCard already carries the
@@ -671,7 +670,6 @@ export async function ListingPage({
         defs: customFields,
         priceLabel: effectivePrice,
         buyNowLabel: eventModel ? buyNowLabel : undefined,
-        signInBuyLabel: eventModel ? signInBuyLabel : undefined,
       }
     : eventModel && ticketCap > 1 && listing.price_cents ? {
         kind: 'event',
@@ -679,7 +677,6 @@ export async function ListingPage({
         currency: listing.currency,
         cap: ticketCap,
         buyLabelPrefix: eventModel.buyLabel,
-        signInLabel: signInBuyLabel,
       }
     : {
         kind: 'generic',
@@ -772,7 +769,6 @@ export async function ListingPage({
             <ConfiguratorBuyBox
               listingId={listing.id}
               priceGrid={priceGrid}
-              isSignedIn={isSignedIn}
               customDomain={customDomain}
               currency={listing.currency}
               customFields={configuratorFlagOn ? customFields : []}
@@ -781,20 +777,15 @@ export async function ListingPage({
             <PersonalizationBuyBox
               listingId={listing.id}
               defs={customFields}
-              isSignedIn={isSignedIn}
               customDomain={customDomain}
               priceLabel={effectivePrice}
               offerId={agreedDealCents && activeDeal ? activeDeal.offerId : undefined}
               buyNowLabel={eventModel ? buyNowLabel : undefined}
-              signInBuyLabel={eventModel ? signInBuyLabel : undefined}
             />
-          ) : isSignedIn ? (
+          ) : (
             <Link href={checkoutHopHref(`/checkout?listingId=${listing.id}&market=${market}`, customDomain)} className="flex items-center justify-center gap-2 w-full font-semibold py-3 rounded-[var(--r-md)] text-sm no-underline transition-colors" style={{ background: 'var(--fg)', color: 'var(--fg-inverse)' }}>
               <BuyerCopyText copyKey="l.id.page.fb109676" />{' '}{effectivePrice}
             </Link>
-          ) : (
-            <Link href={signInHopHref(`/checkout?listingId=${listing.id}&market=${market}`, customDomain)} className="flex items-center justify-center gap-2 w-full font-semibold py-3 rounded-[var(--r-md)] text-sm no-underline transition-colors" style={{ background: 'var(--fg)', color: 'var(--fg-inverse)' }}>
-              <BuyerCopyText copyKey="l.id.page.4b2e7723" /></Link>
           )
         ) : (
           <div data-testid="commerce-readiness" data-reason={commerceReadiness.reason} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: 'var(--fg-muted)', textAlign: 'center', padding: '0 8px' }}>
@@ -850,7 +841,6 @@ export async function ListingPage({
       <ConfiguratorBuyBox
         listingId={listing.id}
         priceGrid={priceGrid}
-        isSignedIn={isSignedIn}
         customDomain={customDomain}
         currency={listing.currency}
         customFields={configuratorFlagOn ? customFields : []}
@@ -859,12 +849,10 @@ export async function ListingPage({
       <PersonalizationBuyBox
         listingId={listing.id}
         defs={customFields}
-        isSignedIn={isSignedIn}
         customDomain={customDomain}
         priceLabel={effectivePrice}
         offerId={agreedDealCents && activeDeal ? activeDeal.offerId : undefined}
         buyNowLabel={eventModel ? buyNowLabel : undefined}
-        signInBuyLabel={eventModel ? signInBuyLabel : undefined}
       />
     ) : eventModel && ticketCap > 1 ? (
       // Paid event with > 1 seat (flag ON) → quantity stepper threads &qty=N.
@@ -873,18 +861,12 @@ export async function ListingPage({
         unitCents={listing.price_cents!}
         currency={listing.currency}
         cap={ticketCap}
-        isSignedIn={isSignedIn}
         customDomain={customDomain}
         buyLabelPrefix={eventModel.buyLabel}
-        signInLabel={signInBuyLabel}
       />
-    ) : isSignedIn ? (
+    ) : (
       <Link href={checkoutHopHref(`/checkout?listingId=${listing.id}&market=${market}`, customDomain)} className="flex items-center justify-center gap-2 w-full font-semibold py-3 rounded-[var(--r-md)] text-sm no-underline transition-colors" style={{ background: 'var(--fg)', color: 'var(--fg-inverse)' }}>
         {buyNowLabel}
-      </Link>
-    ) : (
-      <Link href={signInHopHref(`/checkout?listingId=${listing.id}&market=${market}`, customDomain)} className="flex items-center justify-center gap-2 w-full font-semibold py-3 rounded-[var(--r-md)] text-sm no-underline transition-colors" style={{ background: 'var(--fg)', color: 'var(--fg-inverse)' }}>
-        {signInBuyLabel}
       </Link>
     )
   ) : (

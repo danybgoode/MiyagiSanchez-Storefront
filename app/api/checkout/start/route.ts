@@ -20,6 +20,9 @@ import { auth } from '@clerk/nextjs/server'
 import { startCheckout, type StartCheckoutParams } from '@/lib/cart'
 import { detectChannel } from '@/lib/channel'
 import { checkoutChannelOf } from '@/lib/sale-channel'
+import { checkRateLimit, getClientIp } from '@/lib/ratelimit'
+import { isValidEmail } from '@/lib/guest-email'
+import { buyerOrderPath, isOrderId } from '@/lib/order-link'
 
 export async function POST(req: NextRequest) {
   let body: StartCheckoutParams
@@ -34,11 +37,21 @@ export async function POST(req: NextRequest) {
   // overwrite, not a fallback, so a crafted body cannot notify a stranger. Guests
   // resolve to undefined and simply get no push, which is today's behaviour.
   const { userId } = await auth()
+  if (!userId) {
+    if (body.offerId) return NextResponse.json({ error: 'Inicia sesión para pagar el precio que acordaste.' }, { status: 401 })
+    if (!isValidEmail(body.buyerEmail)) return NextResponse.json({ error: 'Escribe tu correo para mandarte tu pedido.' }, { status: 400 })
+    body.buyerEmail = body.buyerEmail.trim().toLowerCase()
+    // A direct-payment order emails this address and the shop right away, so nobody may loop it.
+    const limits = await Promise.all([checkRateLimit('checkout', getClientIp(req)), checkRateLimit('checkout', `email:${body.buyerEmail}`)])
+    if (limits.some((limit) => !limit.allowed)) return NextResponse.json({ error: 'Demasiados intentos. Espera unos minutos y vuelve a intentar.' }, { status: 429 })
+  }
   const params: StartCheckoutParams = { ...body, buyerClerkUserId: userId ?? undefined, channel: checkoutChannelOf(detectChannel(req)) }
 
   try {
     const result = await startCheckout(params)
-    return NextResponse.json(result, { status: 200 })
+    // Direct payment already has its order (its id comes back as cart_id): say where this buyer opens it.
+    const order_path = isOrderId(result.cart_id) ? buyerOrderPath(result.cart_id, userId) : undefined
+    return NextResponse.json({ ...result, order_path }, { status: 200 })
   } catch (err) {
     // Preserve the thrown message verbatim — callers substring-match it
     // (e.g. BuyButton/CheckoutPayButton both check for 'SELLER_NOT_CONNECTED').

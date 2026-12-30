@@ -6,6 +6,7 @@ import { BuyerCopyText, useBuyerCopy, useBuyerFormatters, useBuyerPresentation }
 import { couponErrorText } from '@/lib/coupon-errors'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { isValidEmail } from '@/lib/guest-email'
 import CheckoutPayButton from '@/app/components/CheckoutPayButton'
 import type { CartItem } from '@/app/components/CartContext'
 import type { CheckoutFulfillmentMethod, CheckoutProvider, CheckoutShippingAddress, CheckoutShippingQuote } from '@/lib/cart'
@@ -80,6 +81,7 @@ export default function CheckoutExperience({
   deliveryMode = 'carrier',
   originDomain,
   rental,
+  isGuest,
   onStarted,
   market = 'mx',
 }: {
@@ -104,6 +106,8 @@ export default function CheckoutExperience({
   originDomain?: string
   /** Rental: buyer's chosen date range. ONLY dates — never an amount. */
   rental?: { check_in: string; check_out: string }
+  /** Nobody is signed in. Decided on the server, so a blocked sign-in script cannot block buying. */
+  isGuest: boolean
   onStarted?: () => void
   market?: MarketCode
 }) {
@@ -311,8 +315,12 @@ export default function CheckoutExperience({
     }
   }, [isDirectCoordPick, selectedPayment?.kind, manualPaymentId])
 
+  // No account: the email is where the confirmation and the private order link go.
+  const [guestEmail, setGuestEmail] = useState('')
+  const contactReady = !isGuest || isValidEmail(guestEmail)
+
   const canPay = Boolean(
-    selectedDelivery && selectedPayment && addressReady && pickupReady &&
+    contactReady && selectedDelivery && selectedPayment && addressReady && pickupReady &&
     (isCoordCheckout
       ? selectedPayment.kind === 'manual'
       : (!needsShippingRate || selectedShippingRate)),
@@ -836,6 +844,29 @@ export default function CheckoutExperience({
           </div>
         </div>
 
+        {isGuest && selectedPayment && (
+          <div style={{ marginBottom: 12 }}>
+            <label htmlFor="checkout-email" style={{ display: 'block', fontSize: 13, fontWeight: 800, marginBottom: 6 }}><BuyerCopyText copyKey="checkout.CheckoutExperience.guestEmailLabel" /></label>
+            <input
+              id="checkout-email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              value={guestEmail}
+              onChange={e => setGuestEmail(e.target.value)}
+              placeholder={copy('checkout.CheckoutExperience.guestEmailPlaceholder')}
+              aria-describedby="checkout-email-hint"
+              style={{ ...inputStyle, fontSize: 16 }}
+            />
+            <p id="checkout-email-hint" style={{ fontSize: 12, color: 'var(--fg-muted)', marginTop: 6 }}>
+              <BuyerCopyText copyKey="checkout.CheckoutExperience.guestEmailHint" />{' '}
+              <button type="button" onClick={() => { window.location.href = `/sign-in?redirect_url=${encodeURIComponent(window.location.pathname + window.location.search)}` }}
+                style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--accent)', cursor: 'pointer', textDecoration: 'underline' }}>
+                <BuyerCopyText copyKey="checkout.CheckoutExperience.guestSignIn" /></button>
+            </p>
+          </div>
+        )}
+
         {selectedPayment ? (
           <CheckoutPayButton
             provider={selectedPayment.id}
@@ -862,6 +893,7 @@ export default function CheckoutExperience({
             market={market}
             disabled={!canPay}
             onStarted={onStarted}
+            guestEmail={isGuest ? guestEmail.trim() : undefined}
           />
         ) : (
           <p style={{ fontSize: 13, color: 'var(--fg-muted)' }}><BuyerCopyText copyKey="checkout.CheckoutExperience.182b86ba" /></p>

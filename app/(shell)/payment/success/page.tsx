@@ -12,6 +12,8 @@ import { BuyerCopyText, BuyerPresentationProvider } from '@/app/components/Buyer
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import Link from 'next/link'
+import { auth } from '@clerk/nextjs/server'
+import { buyerOrderPath, isOrderId } from '@/lib/order-link'
 import { stripe } from '@/lib/stripe'
 import { db } from '@/lib/supabase'
 import { isVerifiedCustomDomain } from '@/lib/custom-domain'
@@ -75,6 +77,17 @@ function formatCents(presentation: MarketPresentation, cents: unknown, currency:
   const amount = Math.round(Number(cents ?? 0))
   if (!Number.isFinite(amount) || amount <= 0) return null
   return formatPresentationCurrency(presentation, amount, String(currency ?? presentation.currency), { maximumFractionDigits: 0 })
+}
+
+/**
+ * Signed in: their purchases. Otherwise the order's private link, but only on the day of the purchase: this page's
+ * address (with the cart id) is recorded by analytics, so it must not open an order forever. After that, the email does.
+ */
+async function thankYouOrderHref(order: Record<string, unknown>): Promise<string> {
+  const { userId } = await auth()
+  const id = String(order.id ?? '')
+  const fresh = Date.now() - new Date(String(order.created_at ?? '')).getTime() < 24 * 60 * 60 * 1000
+  return userId || !fresh || !isOrderId(id) ? '/account/orders' : buyerOrderPath(id, null)
 }
 
 export default async function PaymentSuccessPage({
@@ -177,6 +190,7 @@ export default async function PaymentSuccessPage({
       isDigital={false}
       provider={mpPaymentId ? 'mercadopago' : 'stripe'}
       marketOrigin={marketOrigin}
+      orderHref={await thankYouOrderHref(order)}
     /></BuyerPresentationProvider>
   }
 
@@ -423,6 +437,7 @@ function SuccessUI({
   listingId,
   provider,
   marketOrigin,
+  orderHref,
 }: {
   buyerName: string | null
   amountPaid: string | null
@@ -433,6 +448,7 @@ function SuccessUI({
   isDigital: boolean
   provider: 'stripe' | 'mercadopago'
   marketOrigin: string
+  orderHref: string
 }) {
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
@@ -471,7 +487,7 @@ function SuccessUI({
         </div>
 
         <div className="flex flex-col gap-3">
-          <Link href="/account/orders"
+          <Link href={orderHref} prefetch={false}
             className="bg-[var(--color-foreground)] text-[var(--color-background)] px-5 py-2.5 rounded-[var(--r-md)] text-sm font-semibold no-underline hover:opacity-90 transition-opacity">
             <BuyerCopyText copyKey="payment.success.page.110acfcd" /></Link>
           {listingId && (

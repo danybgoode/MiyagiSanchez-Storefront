@@ -2,10 +2,9 @@
 
 import { BuyerCopyText } from '@/app/components/BuyerPresentationContext'
 import { useState } from 'react'
-import { usePathname } from 'next/navigation'
 import { useAuth, useUser } from '@clerk/nextjs'
 import { startCheckout } from '@/lib/cart-client'
-import { signInHopHref } from '@/lib/checkout-hop'
+import { checkoutHopHref } from '@/lib/checkout-hop'
 
 interface BuyButtonProps {
   listingId: string
@@ -33,7 +32,6 @@ export default function BuyButton({
   offerId,
   customDomain,
 }: BuyButtonProps) {
-  const pathname = usePathname()
   const { getToken } = useAuth()
   const { user } = useUser()
   const [loading, setLoading] = useState(false)
@@ -47,20 +45,14 @@ export default function BuyButton({
   }
 
   if (!isSignedIn) {
-    // On a custom domain, hop to the platform sign-in → platform checkout for
-    // this listing (Clerk can't run on the tenant domain). On the platform,
-    // unchanged: sign in and come back to this page.
-    const signInHref = customDomain
-      ? signInHopHref(`/checkout?listingId=${listingId}`, customDomain)
-      : `/sign-in?redirect_url=${encodeURIComponent(pathname)}`
+    // Without an account the checkout page asks for the email the file is sent to.
     return (
       <a
-        href={signInHref}
+        href={checkoutHopHref(`/checkout?listingId=${listingId}`, customDomain ?? null)}
         className="flex items-center justify-center gap-2 w-full font-semibold py-3 rounded-xl text-sm no-underline transition-colors"
         style={{ background: 'var(--fg)', color: 'var(--fg-inverse)' }}
       >
-        <i className="iconoir-log-in" style={{ fontSize: 16 }} />
-        <BuyerCopyText copyKey="components.BuyButton.f9a773d9" /></a>
+        {isDigital ? <BuyerCopyText copyKey="components.BuyButton.00b6bbc3" /> : <BuyerCopyText copyKey="components.BuyButton.df3233ef" />} — {price}</a>
     )
   }
 

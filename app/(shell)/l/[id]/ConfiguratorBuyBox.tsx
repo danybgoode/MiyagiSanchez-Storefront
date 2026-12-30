@@ -21,7 +21,7 @@ import { BuyerCopyText, useBuyerCopy } from '@/app/components/BuyerPresentationC
 
 import { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { checkoutHopHref, signInHopHref } from '@/lib/checkout-hop'
+import { checkoutHopHref } from '@/lib/checkout-hop'
 import {
   type PriceGrid,
   resolveVariantForOptions,
@@ -40,14 +40,12 @@ import PersonalizationFields, { type PersonalizationFieldsHandle } from '@/app/c
 export default function ConfiguratorBuyBox({
   listingId,
   priceGrid,
-  isSignedIn,
   customDomain,
   currency,
   customFields = [],
 }: {
   listingId: string
   priceGrid: PriceGrid
-  isSignedIn: boolean
   customDomain: string | null
   currency: string
   customFields?: CustomFieldDef[]
@@ -115,13 +113,9 @@ export default function ConfiguratorBuyBox({
     const path = variant
       ? `/checkout?listingId=${encodeURIComponent(listingId)}&variantId=${encodeURIComponent(variant.id)}&qty=${qty}`
       : `/checkout?listingId=${listingId}`
-    if (isSignedIn) {
-      const href = checkoutHopHref(path, customDomain)
-      if (customDomain) window.location.href = href
-      else router.push(href)
-    } else {
-      window.location.href = signInHopHref(path, customDomain)
-    }
+    const href = checkoutHopHref(path, customDomain)
+    if (customDomain) window.location.href = href
+    else router.push(href)
   }
 
   const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }
@@ -217,10 +211,8 @@ export default function ConfiguratorBuyBox({
         >
           {loading ? (
             <span className="animate-spin inline-block">⟳</span>
-          ) : isSignedIn ? (
-            <BuyerCopyText copyKey="l.id.ConfiguratorBuyBox.eb0e2f24" values={[formatPriceGridAmount(totalCents!, currency)]} />
           ) : (
-            <BuyerCopyText copyKey="l.id.ConfiguratorBuyBox.0656438f" />
+            <BuyerCopyText copyKey="l.id.ConfiguratorBuyBox.eb0e2f24" values={[formatPriceGridAmount(totalCents!, currency)]} />
           )}
         </button>
       ) : (

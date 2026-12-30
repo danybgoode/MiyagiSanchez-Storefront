@@ -21,8 +21,7 @@ test.describe('who may download a digital product', () => {
   })
 
   test('the order page asks the product, because Medusa calls every ordered item a "product"', () => {
-    const page = readFileSync('app/(shell)/account/orders/[id]/page.tsx', 'utf8')
-    expect(page).toContain('downloadProductId={await downloadableProduct(order)}')
+    expect(readFileSync('lib/buyer-order-read.ts', 'utf8')).toContain('downloadProductId: await downloadableProduct(order)')
     expect(readFileSync('app/(shell)/account/orders/[id]/OrderTrackingClient.tsx', 'utf8')).not.toMatch(/listing_type === 'digital'/)
   })
 })

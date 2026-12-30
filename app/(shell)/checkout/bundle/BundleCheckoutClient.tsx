@@ -6,7 +6,6 @@ import { thumbSrc } from '@/lib/photo'
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useUser } from '@clerk/nextjs'
 import { useCart } from '@/app/components/CartContext'
 import CheckoutExperience from '@/app/(shell)/checkout/CheckoutExperience'
 import { browseUrlFor, listingUrlFor, shopUrlFor } from '@/lib/market-url'
@@ -20,13 +19,12 @@ import { SITE_ORIGIN } from '@/lib/market-seo'
 // CheckoutExperience as single-item checkout — the only difference is the item
 // count. All delivery + payment options come from Medusa via checkout-options.
 
-export default function BundleCheckoutClient() {
+export default function BundleCheckoutClient({ isGuest }: { isGuest: boolean }) {
   const copy = useBuyerCopy()
   const formatters = useBuyerFormatters()
   const fmt = (cents: number, currency: string) => formatters.currency(cents, currency, { maximumFractionDigits: 0 })
   const searchParams = useSearchParams()
   const requestedSellerId = searchParams.get('sellerId')
-  const { isSignedIn } = useUser()
   const { itemsBySeller, removeItem, clearSeller } = useCart()
 
   const sellerIds = Array.from(itemsBySeller.keys())
@@ -37,22 +35,7 @@ export default function BundleCheckoutClient() {
   const seller = items[0]
   const subtotal = items.reduce((sum, item) => sum + item.price_cents, 0)
   const currency = seller?.currency ?? 'MXN'
-  const returnPath = `/checkout/bundle${sellerId ? `?sellerId=${encodeURIComponent(sellerId)}` : ''}`
   const currencyMismatch = items.some(item => item.currency !== currency)
-
-  if (!isSignedIn) {
-    return (
-      <main className="max-w-[640px] mx-auto px-4 py-8">
-        <Link href={browseUrlFor(SITE_ORIGIN)} style={{ fontSize: 13, color: 'var(--fg-muted)', textDecoration: 'none' }}><BuyerCopyText copyKey="checkout.bundle.BundleCheckoutClient.85a85a02" /></Link>
-        <section style={{ marginTop: 18, background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: 20, textAlign: 'center' }}>
-          <h1 style={{ fontSize: 22, fontWeight: 800 }}><BuyerCopyText copyKey="checkout.bundle.BundleCheckoutClient.44d46dbc" /></h1>
-          <p style={{ fontSize: 13, color: 'var(--fg-muted)', marginTop: 6 }}><BuyerCopyText copyKey="checkout.bundle.BundleCheckoutClient.0b9c7211" /></p>
-          <Link href={`/sign-in?redirect_url=${encodeURIComponent(returnPath)}`} className="btn btn-dark btn-lg no-underline" style={{ width: '100%', justifyContent: 'center', marginTop: 16 }}>
-            <BuyerCopyText copyKey="checkout.bundle.BundleCheckoutClient.9f639269" /></Link>
-        </section>
-      </main>
-    )
-  }
 
   if (items.length === 0) {
     return (
@@ -135,6 +118,7 @@ export default function BundleCheckoutClient() {
         ) : (
           sellerId && (
             <CheckoutExperience
+              isGuest={isGuest}
               items={items}
               sellerId={sellerId}
               amountCents={subtotal}

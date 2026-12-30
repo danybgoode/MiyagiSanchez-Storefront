@@ -6,24 +6,24 @@
  * Sends emails via Resend after the backend creates the return record.
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@clerk/nextjs/server'
+import { buyerOrderAuth } from '@/lib/buyer-order-auth'
+import { buyerOrderPath } from '@/lib/order-link'
 import { sendReturnRequestToSeller, sendReturnRequestConfirmedToBuyer } from '@/lib/email'
 import { tg, escapeHtml } from '@/lib/telegram'
 import { dispatchToSeller, dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { setEmailMarketFromCurrency } from '@/lib/email-market'
-import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY    = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 
-async function medusaFetch(path: string, clerkJwt: string, options?: RequestInit) {
+async function medusaFetch(path: string, buyer: Record<string, string>, options?: RequestInit) {
   return fetch(`${MEDUSA_BASE}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
+      ...buyer,
       ...(options?.headers ?? {}),
     },
   })
@@ -36,13 +36,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params
-  const { userId, getToken } = await auth()
-  if (!userId) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
+  const buyer = await buyerOrderAuth(id)
+  if (!buyer) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
 
   if (!id.startsWith('order_')) return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 })
-  const clerkJwt = await getToken()
-  if (!clerkJwt) return NextResponse.json({ error: 'Error de autenticación.' }, { status: 401 })
-  const res = await medusaFetch(`/store/buyer/me/orders/${id}/return-request`, clerkJwt)
+  const res = await medusaFetch(`/store/buyer/me/orders/${id}/return-request`, buyer.headers)
   const data = await res.json()
   if (!res.ok) return NextResponse.json({ error: data.message ?? 'Error.' }, { status: res.status })
   return NextResponse.json({ request: data.return_request })
@@ -55,8 +53,8 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params
-  const { userId, getToken } = await auth()
-  if (!userId) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
+  const buyer = await buyerOrderAuth(id)
+  if (!buyer) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
 
   let body: { reason?: string; description?: string }
   try { body = await req.json() } catch {
@@ -64,10 +62,8 @@ export async function POST(
   }
 
   if (!id.startsWith('order_')) return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 })
-  const clerkJwt = await getToken()
-  if (!clerkJwt) return NextResponse.json({ error: 'Error de autenticación.' }, { status: 401 })
 
-  const res = await medusaFetch(`/store/buyer/me/orders/${id}/return-request`, clerkJwt, {
+  const res = await medusaFetch(`/store/buyer/me/orders/${id}/return-request`, buyer.headers, {
     method: 'POST',
     body: JSON.stringify({ reason: body.reason, description: body.description }),
   })
@@ -79,7 +75,7 @@ export async function POST(
 
   // Resolve seller for email notification
   try {
-    const orderRes = await medusaFetch(`/store/buyer/me/orders/${id}`, clerkJwt)
+    const orderRes = await medusaFetch(`/store/buyer/me/orders/${id}`, buyer.headers)
     if (orderRes.ok) {
       const orderData = await orderRes.json() as { order?: { marketplace_shops?: { id?: string; name?: string; clerk_user_id?: string }; marketplace_listings?: { title?: string }; currency?: string | null } }
       setEmailMarketFromCurrency(orderData.order?.currency)
@@ -113,10 +109,11 @@ export async function POST(
             `Motivo: ${escapeHtml(reason)}\nRevísala en tu panel.`,
         })
       }
-      // Buyer "Devoluciones" confirmation — the buyer initiated this (signed in).
-      const reqMsg = buildBuyerMessage('return_requested', { listingTitle, url: `${siteUrl}/account/orders/${id}` })
+      // Buyer "Devoluciones" confirmation — the buyer initiated this.
+      const buyerUrl = `${siteUrl}${buyerOrderPath(id, buyer.viaLink ? null : buyer.userId)}`
+      const reqMsg = buildBuyerMessage('return_requested', { listingTitle, url: buyerUrl })
       void dispatchToBuyer(
-        { clerkUserId: userId, email: (returnReq.buyer_email as string) ?? '' },
+        { clerkUserId: buyer.viaLink ? null : buyer.userId, email: (returnReq.buyer_email as string) ?? '' },
         {
           group: 'buyer.devoluciones',
           email: to =>
@@ -125,7 +122,7 @@ export async function POST(
               buyerName:  null,
               listingTitle,
               shopName,
-              orderUrl: `${siteUrl}/account/orders/${id}`,
+              orderUrl: buyerUrl,
             }),
           push: reqMsg.push,
           telegram: reqMsg.telegram,
@@ -148,8 +145,8 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params
-  const { userId, getToken } = await auth()
-  if (!userId) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
+  const buyer = await buyerOrderAuth(id)
+  if (!buyer) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
 
   let body: { action?: string }
   try { body = await req.json() } catch {
@@ -164,10 +161,8 @@ export async function PATCH(
     return NextResponse.json({ error: 'Esta acción solo está disponible para pedidos recientes.' }, { status: 422 })
   }
 
-  const clerkJwt = await getToken()
-  if (!clerkJwt) return NextResponse.json({ error: 'Error de autenticación.' }, { status: 401 })
 
-  const res = await medusaFetch(`/store/buyer/me/orders/${id}/return-request`, clerkJwt, {
+  const res = await medusaFetch(`/store/buyer/me/orders/${id}/return-request`, buyer.headers, {
     method: 'PATCH',
     body: JSON.stringify({ action: 'confirm_receipt' }),
   })
@@ -178,7 +173,7 @@ export async function PATCH(
   // (best-effort, via the seller's Devoluciones preferences).
   try {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://miyagisanchez.com'
-    const orderRes = await medusaFetch(`/store/buyer/me/orders/${id}`, clerkJwt)
+    const orderRes = await medusaFetch(`/store/buyer/me/orders/${id}`, buyer.headers)
     if (orderRes.ok) {
       const orderData = await orderRes.json() as { order?: { marketplace_shops?: { clerk_user_id?: string }; marketplace_listings?: { title?: string } } }
       const shop = orderData.order?.marketplace_shops
