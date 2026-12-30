@@ -63,6 +63,10 @@ const literalRadiusPattern = /\brounded(-(?:t|r|b|l|tl|tr|br|bl)(-(?:none|xs|sm|
 const feedbackSymbolImportPattern = /import\s*(?:type\s*)?\{[^}]*\b(?:Toast|Banner)\b[^}]*\}\s*from\s*['"]([^'"]+)['"]/g
 
 export const guardExcludedPrefixes = [
+  // Bonetera Nacional's hand-made front (2026-12-30): an illustration and its yarns, not platform UI. Its colours are
+  // the drawing and must not follow the platform's tokens or theme.
+  'app/(shell)/_bonetera/',
+  'lib/bonetera/',
   'app/(shell)/admin/',
   'app/api/',
   'app/style-sandbox/',

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import BodyPortal from '@/components/ui/BodyPortal'
 import TurnstileWidget from '@/app/(shell)/p2s/_components/TurnstileWidget'
+import { OPEN_SHOP_CHAT } from './open-event'
 
 /**
  * The shop's chat (business-infrastructure S4) — bonsai-chat's widget, re-aimed at one shop: a launcher, then a panel
@@ -54,6 +55,12 @@ export default function ShopChat({ slug, shopName, siteKey, bottomOffset = 84 }:
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const launcherRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const show = () => setOpen(true)
+    window.addEventListener(OPEN_SHOP_CHAT, show)
+    return () => window.removeEventListener(OPEN_SHOP_CHAT, show)
+  }, [])
 
   // Escape closes; focus goes to the question on open and back to the launcher on close (like every sheet here).
   useEffect(() => {

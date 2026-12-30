@@ -82,6 +82,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       },
       {
+        // Bonetera Nacional's ready-made drawings: the same file for everyone, redrawn only when a print changes.
+        source: '/bonetera/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      },
+      {
         // The embeddable widget loader is included via <script> from any site, so
         // it must be CORS-open and cacheable. (07 · Embeddable Widget, Sprint 2.)
         source: '/embed.js',
