@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { briefMemory } from '../lib/brief-memory'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const middleware = fs.readFileSync(path.join(ROOT, 'middleware.ts'), 'utf8')
@@ -19,7 +20,9 @@ test.describe('public read middleware boundary · D7/D9/D10/D11', () => {
     expect(middleware).toContain('subdomainPublicReadCandidate(req.nextUrl.pathname, req.nextUrl.search)')
     expect(middleware).toContain('embedPublicReadCandidate(req.nextUrl.pathname, req.nextUrl.search)')
     expect(middleware).toContain('marketplacePublicReadCandidate(req.nextUrl.pathname, req.nextUrl.search)')
-    expect(middleware.match(/await publicReadEligibility\(/g)?.length).toBe(4)
+    expect(middleware.match(/await eligibleShopSlug\(/g)?.length).toBe(4)
+    const gate = fs.readFileSync(path.join(ROOT, 'lib/public-read.ts'), 'utf8').split('export function eligibleShopSlug')[1]
+    expect(gate).toContain('(await publicReadEligibility(shop)).eligible ? shop.slug : null')
     expect(middleware.match(/url\.pathname = publicReadPath\(/g)?.length).toBe(4)
   })
 
@@ -32,7 +35,25 @@ test.describe('public read middleware boundary · D7/D9/D10/D11', () => {
 
   test('one middleware invocation reuses one lazy Supabase client', () => {
     expect(middleware.match(/createClient\(process\.env\.SUPABASE_URL!/g)?.length).toBe(1)
-    expect(middleware.match(/const supabase = getRequestDb\(\)/g)?.length).toBe(7)
+    expect(middleware.match(/const supabase = getRequestDb\(\)/g)?.length).toBe(5)
+    expect(middleware.match(/await getRequestDb\(\)/g)?.length).toBe(3)
+  })
+
+  test('only a yes is remembered, and only briefly', async () => {
+    let clock = 0, asked = 0
+    const memory = briefMemory<string>({ ms: 20_000, max: 2, now: () => clock })
+    const answer = (value: string | null) => async () => { asked++; return value }
+    expect(await memory('a', answer(null))).toBeNull()
+    expect(await memory('a', answer('shop'))).toBe('shop')
+    expect(asked).toBe(2)
+    expect(await memory('a', answer(null))).toBe('shop')
+    expect(asked).toBe(2)
+    clock = 20_001
+    expect(await memory('a', answer(null))).toBeNull()
+    await expect(memory('b', async () => { throw new Error('database down') })).rejects.toThrow('database down')
+    expect(await memory('b', answer('other'))).toBe('other')
+    await memory('c', answer('c')); await memory('d', answer('d'))
+    expect(await memory('b', answer(null))).toBeNull()
   })
 })
 

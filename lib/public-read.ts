@@ -2,6 +2,7 @@ import 'server-only'
 
 import { isShopClaimed, type ClaimableShop } from '@/lib/claim'
 import { isShopPreviewPrivateForShop } from '@/lib/preview-access'
+import { briefMemory } from '@/lib/brief-memory'
 
 export const PUBLIC_READ_PREFIX = '/internal-public-read'
 export const PUBLIC_PREVIEW_PREFIX = '/internal-owner-preview'
@@ -35,6 +36,20 @@ export async function publicReadEligibility(
     return { eligible: false, reason: 'preview-private' }
   }
   return { eligible: true }
+}
+
+const eligibleSlugs = briefMemory<string>({ ms: 20_000 })
+
+/**
+ * The slug of the shop behind `key` when its saved page may be shown, else null. A yes is remembered for 20 seconds:
+ * asking cost one or two database trips (~160 ms each from the VM) on every single visit, more than the page itself.
+ * The page checks privacy again whenever it is rebuilt, so a shop that goes private is at most 20 seconds behind.
+ */
+export function eligibleShopSlug(key: string, lookup: () => Promise<PublicReadShop | null>): Promise<string | null> {
+  return eligibleSlugs(key, async () => {
+    const shop = await lookup()
+    return shop && (await publicReadEligibility(shop)).eligible ? shop.slug : null
+  })
 }
 
 export function publicReadPath(args: {
