@@ -183,9 +183,8 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
     if (connection?.status === 'connected') mlPublishLink = link
   }
 
-  // Excerpt editor (bookshop launchpad S2.1) — only for digital listings, gated
-  // on `launchpad.enabled` (fail-safe OFF). The PDP viewer renders on presence.
-  const launchpadEnabled = listing.listing_type === 'digital' && (await isEnabled('launchpad.enabled'))
+  // Excerpt editor: every digital listing. The PDP viewer renders on presence.
+  const excerptEnabled = listing.listing_type === 'digital'
 
   // Inventory-mode selector (catalog-management epic, Sprint 2 · Story 2.1) —
   // fail-safe OFF: while OFF only today's flat quantity input renders, never a
@@ -237,7 +236,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
         knownMultiVariant={listing.metadata?.has_variants === true}
         variantCosts={variantCosts}
         variantMlPrices={variantMlPrices}
-        launchpadEnabled={launchpadEnabled}
+        excerptEnabled={excerptEnabled}
         initialExcerpt={initialExcerpt}
         inventoryChannelsEnabled={inventoryChannelsEnabled}
         arrangedOnlyEnabled={arrangedOnlyEnabled}

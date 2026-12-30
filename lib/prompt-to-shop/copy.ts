@@ -41,6 +41,7 @@ export const DESCRIBE_COPY = {
     { label: 'Café', text: 'Tuesto café de especialidad de Veracruz y lo vendo en grano o molido, por bolsa de 250 g y 1 kg' },
   ],
   submit: 'Armar mi tienda',
+  submitPuesto: 'Armar mi Puesto',
   fileLink: '¿Ya tienes tu catálogo en un archivo?',
   manualLink: 'Armar a mano',
   /** No site key in this environment: the box cannot be verified, so it says so instead of looking broken. */

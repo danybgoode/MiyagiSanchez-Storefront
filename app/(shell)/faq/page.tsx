@@ -32,7 +32,7 @@ export default async function ChannelFaqPage() {
   const shop = await resolveChannelShop()
   if (!shop) notFound()
   // Consent-safe previews: this is the CHANNEL-native page (subdomain / custom
-  // domain serve it directly; middleware rewrites only `/` and `/convocatoria`),
+  // domain serve it directly; middleware rewrites only `/`),
   // so it needs the guard independently of the /s/[slug] variant.
   await assertShopNotPreviewPrivate(shop)
 

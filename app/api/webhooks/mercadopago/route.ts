@@ -35,7 +35,6 @@ import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { isVerifiedCustomDomain } from '@/lib/custom-domain'
 import { handlePrintAdPaid } from '@/lib/print-server'
 import { maybeRewardReferralOnOrder } from '@/lib/referrals'
-import { awardSweepstakesPurchaseBonusForOrder } from '@/lib/sweepstakes'
 import { issuePaidTicketsForOrder } from '@/lib/paid-event-tickets'
 import type { RentalBookingLike } from '@/lib/rental-booking'
 
@@ -225,12 +224,6 @@ async function handleMarketplaceMpPayment(sellerId: string, paymentId: string) {
 
   // ── Referral reward on the buyer's first purchase (non-fatal) ──────────────
   maybeRewardReferralOnOrder({ buyerEmail }).catch(e => console.error('[referrals] mp:', e))
-  awardSweepstakesPurchaseBonusForOrder({
-    sellerId: (meta.seller_id as string) ?? sellerId,
-    orderId: medusaOrderId,
-    buyerEmail,
-    paidAt: new Date().toISOString(),
-  }).catch(e => console.error('[sweepstakes] mp marketplace:', e))
 
   const amtFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(amountCents / 100)
   tg.salePaid(amtFmt, productId || 'Producto', buyerEmail ?? 'comprador', 'mercadopago')

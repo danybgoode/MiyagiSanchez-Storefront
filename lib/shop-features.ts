@@ -21,7 +21,7 @@
  * Pure data, no `next/*` imports, so the Playwright `api` runner can load it.
  */
 
-export type ShopFeatureId = 'omnichannel' | 'finanzas' | 'ofertas' | 'ia' | 'sorteos' | 'en-linea'
+export type ShopFeatureId = 'omnichannel' | 'finanzas' | 'ofertas' | 'ia' | 'en-linea'
 
 export type ShopFeatureLink = { label: string; href: string }
 
@@ -115,23 +115,6 @@ export const SHOP_FEATURES: readonly ShopFeature[] = [
       tagline: 'A chat that answers your buyers, an import that builds your catalog, and your own agent.',
       body:
         'Your shop’s chat answers buyers using what you published (shipping, payments, returns, and your products with their price); if it does not know, it leaves the message in your Questions instead of making something up. Import turns a file, pasted text or a JSON into products, and you review them before anything is created. And you can connect your own Claude, ChatGPT or Gemini to your shop with your personal address, in settings: ask it to publish a product, change a price, answer an offer, tell you how your plan is going, or what you would pay on another platform.',
-    },
-  },
-  {
-    id: 'sorteos',
-    icon: 'iconoir-gift',
-    links: [{ label: 'Armar un sorteo', href: '/shop/manage/sweepstakes' }],
-    es: {
-      title: 'Un sorteo para el Buen Fin y la Navidad',
-      tagline: 'Arma tu sorteo desde tu tienda y haz crecer tu audiencia en las fechas fuertes.',
-      body:
-        'Arma un sorteo desde tu tienda para el Buen Fin o la Navidad. Cada participante confirma su correo con un código, tú haces el sorteo cuando termina y la tienda le avisa por correo a quien gana. Sin pagar otra herramienta aparte.',
-    },
-    en: {
-      title: 'A giveaway for Buen Fin and Christmas',
-      tagline: 'Set up your giveaway from your shop and grow your audience in the busy weeks.',
-      body:
-        'Set up a giveaway from your shop for Buen Fin or Christmas. Each participant confirms their email with a code, you run the draw when it ends, and the shop emails the winner. No separate tool to pay for.',
     },
   },
   {

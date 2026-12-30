@@ -23,14 +23,16 @@ test.describe('offer response URLs respect the current channel', () => {
   test('seller acceptance delegates dynamic-origin listing URLs to the shared seam', () => {
     expect(SELLER_RESPOND).toContain("import { listingUrlFor } from './market-url'")
     expect(SELLER_RESPOND).toContain('const listingUrl = listingUrlFor(origin, listing.id)')
-    expect(SELLER_RESPOND).toContain('cancel_url: `${listingUrl}?offer=cancelled`')
+    expect(SELLER_RESPOND).toContain('conversationUrl ?? listingUrl')
+    expect(SELLER_RESPOND).not.toContain('checkout.sessions.create') // the buyer pays from the conversation; no session is made here
     expect(SELLER_RESPOND).not.toContain('`${origin}/mx/l/${listing.id}`')
   })
 
   test('buyer counter-acceptance delegates dynamic-origin listing URLs to the shared seam', () => {
     expect(BUYER_RESPOND).toContain("import { listingUrlFor } from '@/lib/market-url'")
     expect(BUYER_RESPOND).toContain('const listingUrl = listingUrlFor(origin, listing.id)')
-    expect(BUYER_RESPOND).toContain('cancel_url: `${listingUrl}?offer=cancelled`')
+    expect(BUYER_RESPOND).toContain('conversationUrl ?? listingUrl')
+    expect(BUYER_RESPOND).not.toContain('checkout.sessions.create') // the buyer pays from the conversation; no session is made here
     expect(BUYER_RESPOND).not.toContain('`${origin}/mx/l/${listing.id}`')
   })
 })

@@ -183,11 +183,6 @@ interface ShopUpdatePayload {
       default_visibility?: 'public' | 'private'
       support_product_id?: string | null
     }
-    // Bookshop launchpad (epic 03) — writer-submission opt-in + guidelines.
-    launchpad?: {
-      accepts_manuscripts?: boolean
-      guidelines?: string | null
-    }
     // Dashboard setup guide (seller-portal-setup-guide epic, B.3) — dismiss/restore
     // + first-share tracking. Absent = show the guide (fail-safe default).
     guide?: {
@@ -243,11 +238,6 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: sectionResult.issues[0], field: 'sections' }, { status: 422 })
     }
     normalizedSections = sectionResult.value
-  }
-
-  const launchpadGuidelines = body.settings?.launchpad?.guidelines
-  if (launchpadGuidelines !== undefined && launchpadGuidelines !== null && launchpadGuidelines.length > 2000) {
-    return NextResponse.json({ error: 'Las indicaciones de la convocatoria no pueden superar los 2000 caracteres.', field: 'launchpad' }, { status: 422 })
   }
 
   // ── Fetch current shop ────────────────────────────────────────────────────

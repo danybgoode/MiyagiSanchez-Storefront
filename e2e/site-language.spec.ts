@@ -131,7 +131,7 @@ test.describe('wiring · every surface reads the one preference', () => {
 
   test('every chrome carries the switch', () => {
     expect(source('app/components/PlatformShell.tsx').match(/<LanguageSwitch /g)?.length).toBe(2) // mobile + desktop
-    expect(source('app/(shell)/s/[slug]/ChannelLayout.tsx')).toContain('<LanguageSwitch current={language} />')
+    expect(source('app/(shell)/s/[slug]/ChannelLayout.tsx')).toContain('<LanguageSwitch current={language} inPlace />')
     expect(source('app/(shell)/shop/manage/_components/SellerShellChrome.tsx')).toContain('<LanguageSwitch current={locale} variant="inverse" />')
     expect(source('app/(shell)/sell/(onboarding)/layout.tsx')).toContain('<LanguageSwitch current={language} variant="inverse" />')
   })

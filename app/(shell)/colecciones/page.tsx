@@ -8,7 +8,7 @@ import type { Metadata } from 'next'
  * Living Shop — the "colecciones" section on an OWNED host (epic 07, Sprint 3).
  *
  * Subdomain and custom domain serve this path natively: middleware rewrites only
- * `/` and `/convocatoria` and passes everything else through with the channel
+ * `/` and passes everything else through with the channel
  * headers (epic D6 — verified in `middleware.ts`, which this epic does not
  * touch). The shop comes from the unspoofable `x-miyagi-shop-slug` header,
  * never from the URL, exactly as `/acerca` and `/c/[collection]` already do it.

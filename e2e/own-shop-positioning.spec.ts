@@ -19,7 +19,7 @@ import { BusinessProofSlot } from '../app/(shell)/mx/vende/_components/BusinessP
  *
  *   S1.1 the definition: «tu propia tienda, armada contigo, sin comisión por venta» everywhere, «Abrir mi tienda»
  *        everywhere a merchant is asked to start, the marketplace out of the header, the support promise (no number).
- *   S2.1 the six stories, each linking to a real feature, on `/`, in `about_miyagi` and as a list on `/mx/precios`.
+ *   S2.1 the five stories, each linking to a real feature, on `/`, in `about_miyagi` and as a list on `/mx/precios`.
  *   S3.1 ten business-type pages: no-JS, OG + canonical, a demo shop labelled «ejemplo», an empty proof slot that
  *        renders nothing.
  *
@@ -146,12 +146,12 @@ test.describe('S1.1 · chrome and landing (http, no JS)', () => {
   })
 })
 
-// ── S2.1 · six stories ──────────────────────────────────────────────────────────
+// ── S2.1 · five stories ──────────────────────────────────────────────────────────
 
 test.describe('S2.1 · what the shop already does', () => {
-  test('six stories, each with at least one link to a real feature page', () => {
-    expect(SHOP_FEATURE_IDS).toEqual(['omnichannel', 'finanzas', 'ofertas', 'ia', 'sorteos', 'en-linea'])
-    const known = ['/shop/manage/canal-propio', '/shop/manage/plan', '/shop/manage/analytics', '/shop/manage/offers', '/shop/manage/import', '/shop/manage/settings', '/shop/manage/sweepstakes', '/']
+  test('five stories, each with at least one link to a real feature page', () => {
+    expect(SHOP_FEATURE_IDS).toEqual(['omnichannel', 'finanzas', 'ofertas', 'ia', 'en-linea'])
+    const known = ['/shop/manage/canal-propio', '/shop/manage/plan', '/shop/manage/analytics', '/shop/manage/offers', '/shop/manage/import', '/shop/manage/settings', '/']
     for (const f of SHOP_FEATURES) {
       expect(f.links.length, f.id).toBeGreaterThan(0)
       for (const l of f.links) expect(known, `${f.id} -> ${l.href}`).toContain(l.href)
@@ -173,16 +173,16 @@ test.describe('S2.1 · what the shop already does', () => {
     expect(promised).toBe('publique un producto, cambie un precio, responda una oferta, te diga cómo va tu plan o cuánto pagarías en otra plataforma')
   })
 
-  test('about_miyagi, llms.txt and the manifest carry the six stories with their feature paths', () => {
+  test('about_miyagi, llms.txt and the manifest carry the five stories with their feature paths', () => {
     const base = 'https://example.test'
     const resource = aboutMcpResource(base)
     const section = resource.structured.sections.find((s) => s.id === 'features')!
-    expect(section.es.points).toHaveLength(6)
-    expect(section.en.points).toHaveLength(6)
+    expect(section.es.points).toHaveLength(5)
+    expect(section.en.points).toHaveLength(5)
     expect(section.es.points!.map((p) => p.title)).toContain('Un inventario para cada mostrador')
     expect(resource.text).toContain('miyagisanchez.com/shop/manage/offers')
     expect(aboutLlmsTxt(base)).toContain('What your shop does')
-    expect(aboutManifestBlock(base).features).toHaveLength(6)
+    expect(aboutManifestBlock(base).features).toHaveLength(5)
   })
 
   test('the live locale mirror of the features section has not drifted from the one source', () => {
@@ -191,7 +191,7 @@ test.describe('S2.1 · what the shop already does', () => {
     expect(en.acerca.sections.features).toEqual(section.en)
   })
 
-  test('`/` renders the six stories (http, no JS), each with a working link', async ({ request }) => {
+  test('`/` renders the five stories (http, no JS), each with a working link', async ({ request }) => {
     const html = await (await request.get('/', { headers: { Accept: 'text/html' } })).text()
     for (const f of SHOP_FEATURES) {
       const card = html.slice(html.indexOf(`data-testid="vende-feature-${f.id}"`))

@@ -38,7 +38,10 @@ export type ContrastResult = ContrastPair & {
 
 const sourceExtensions = new Set(['.css', '.js', '.jsx', '.ts', '.tsx'])
 const arbitraryHexClassPattern = /(?:bg|text|border|from|to|via|fill|stroke|ring|outline|decoration)-\[#[0-9a-fA-F]{3,8}\]/g
-const rawHexPattern = /#[0-9a-fA-F]{3,8}\b/g
+const rawHexPattern = /(?<!&)#[0-9a-fA-F]{3,8}\b/g
+/** `#472` inside a comment is a pull request, not a colour. A three-digit value in code still counts. */
+const isPullRequestReference = ({ literal, line }: RawColorOffense) =>
+  /^#\d{3}$/.test(literal) && /(^|\s)\/\/|^\s*\*|\/\*/.test(line.slice(0, line.indexOf(literal)))
 
 // ── seller-portal-rails-foundation S2 · Story 2.2 — adoption-sweep guards ──
 // Raw palette classes / bg-white / literal radii / toast-banner import location.
@@ -343,11 +346,8 @@ export const enforcedSweptPaths = new Set<string>([
   'app/(shell)/sell/page.tsx',
   'app/(shell)/shop/manage/catalogo/page.tsx',
   'app/(shell)/shop/manage/catalogo/CatalogFilterBar.tsx',
-  'app/(shell)/shop/manage/convocatoria/ConvocatoriaSettingsClient.tsx',
   'app/(shell)/shop/manage/settings/NotificationPreferences.tsx',
   'app/(shell)/sell/edit/[id]/PublishToMl.tsx',
-  'app/(shell)/shop/manage/convocatoria/campanas/CampaignsManager.tsx',
-  'app/(shell)/shop/manage/convocatoria/page.tsx',
   'app/(shell)/shop/manage/mercadolibre/MercadoLibreStatus.tsx',
 ])
 
@@ -433,7 +433,7 @@ export function findRawHexLiteralOffendersInSourceFiles(files: SourceFile[]) {
     if (isGuardExcluded(file.filePath)) continue
     for (const match of file.content.matchAll(rawHexPattern)) {
       const offense = buildOffense(file, match)
-      if (!isAllowedLiteral(offense)) offenders.push(offense)
+      if (!isAllowedLiteral(offense) && !isPullRequestReference(offense)) offenders.push(offense)
     }
   }
 

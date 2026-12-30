@@ -5,7 +5,6 @@ import { db } from '@/lib/supabase'
 import { sanitizeFieldDefs } from '@/lib/personalization'
 import { validateSlug } from '@/lib/slug'
 import { isShortlinkSegmentTaken } from '@/lib/shortlink-server'
-import { isEnabled } from '@/lib/flags'
 import { normalizeExcerpt, type Excerpt } from '@/lib/excerpt'
 import { setListingStatus, deleteListing } from '@/lib/listing-status'
 import { resolveEventSeller } from '@/lib/events-seller'
@@ -126,7 +125,6 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     ml_price_cents?: number | null
     // Free "Lee un adelanto" text sample for a digital listing (bookshop
     // launchpad S2.1). Stored on product metadata.excerpt; null/empty clears it.
-    // Behind `launchpad.enabled` (checked below).
     excerpt?: string | null
     // Inventory mode (catalog-management S2 · 2.1) — the backend translates
     // to the two native variant flags; validated + gated there.
@@ -218,15 +216,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: 'Sin cambios.' }, { status: 422 })
   }
 
-  // Excerpt (bookshop launchpad S2.1) — gated on `launchpad.enabled`. Only touch
-  // this field when it's present so the flag never affects an ordinary save; if
-  // OFF, reject just this field (the editor is hidden while the flag is off, so
-  // this only fires for a direct API call). `undefined` = not sent; `null` clears.
+  // Excerpt: touched only when present. `undefined` = not sent; `null` clears.
   let excerptUpdate: Excerpt | null | undefined
   if (body.excerpt !== undefined) {
-    if (!(await isEnabled('launchpad.enabled'))) {
-      return NextResponse.json({ error: 'No disponible.', field: 'excerpt' }, { status: 423 })
-    }
     excerptUpdate = normalizeExcerpt(body.excerpt)
   }
 

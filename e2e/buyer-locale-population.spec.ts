@@ -24,7 +24,8 @@ test.describe('buyer locale population · generated, never hand-counted', () => 
     // → 101: its print page (share-kit S2.2), /mx and the /us 404 mirror.
     // → 103: the shop-scoped PDP (2026-11-11, «Solo mi tienda» products 404'd on
     // /mx/l) — /mx/s/<slug>/l/<id> and its /us redirect mirror.
-    expect(population.direct.length).toBe(103)
+    // → 99: raffles, the book launchpad and their public pages retired (2026-12-30).
+    expect(population.direct.length).toBe(99)
     expect(population.direct).toContain('app/(shell)/mx/l/page.tsx')
     expect(population.direct).toContain('app/(shell)/checkout/CheckoutExperience.tsx')
     expect(population.direct).toContain('app/(shell)/s/[slug]/tienda/page.tsx')

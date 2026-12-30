@@ -139,12 +139,6 @@ export const FLAG_CATALOG = {
     criticality: 'medium',
     enforcement: 'both',
   },
-  'launchpad.enabled': {
-    default: false,
-    polarity: 'enablement',
-    criticality: 'low',
-    enforcement: 'frontend',
-  },
   'notifications.buyer_moneypath_enabled': {
     default: true,
     polarity: 'killswitch',

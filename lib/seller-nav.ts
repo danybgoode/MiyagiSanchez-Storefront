@@ -43,7 +43,7 @@ const NAV_LABELS = {
     catalogo: 'Catálogo', anuncios: 'Anuncios', colecciones: 'Colecciones',
     canales: 'Canales', mercadoLibre: 'Mercado Libre', importar: 'Importar catálogo',
     crecer: 'Crecer', cupones: 'Cupones', suscripciones: 'Suscripciones',
-    contenido: 'Contenido', eventos: 'Eventos', sorteos: 'Sorteos',
+    contenido: 'Contenido', eventos: 'Eventos',
     analiticas: 'Analíticas', ganancias: 'Ganancias', tuPlan: 'Tu plan', tuSuscripcion: 'Tu suscripción', configuracion: 'Configuración',
     miTienda: 'Mi tienda',
   },
@@ -52,7 +52,7 @@ const NAV_LABELS = {
     catalogo: 'Catalog', anuncios: 'Listings', colecciones: 'Collections',
     canales: 'Channels', mercadoLibre: 'Mercado Libre', importar: 'Import catalog',
     crecer: 'Grow', cupones: 'Coupons', suscripciones: 'Subscriptions',
-    contenido: 'Content', eventos: 'Events', sorteos: 'Giveaways',
+    contenido: 'Content', eventos: 'Events',
     analiticas: 'Analytics', ganancias: 'Earnings', tuPlan: 'Your plan', tuSuscripcion: 'Your subscription', configuracion: 'Settings',
     miTienda: 'My shop',
   },
@@ -173,7 +173,6 @@ export const SELLER_NAV: SellerNavGroup[] = [
       { key: 'promociones', label: 'Cupones', href: '/shop/manage/promotions', icon: 'iconoir-percentage-circle' },
       { key: 'suscripciones', label: 'Suscripciones', href: '/shop/manage/subscriptions', icon: 'iconoir-refresh-double', mxOnly: true },
       { key: 'contenido', label: 'Contenido', href: '/shop/manage/content', icon: 'iconoir-book', mxOnly: true },
-      { key: 'sorteos', label: 'Sorteos', href: '/shop/manage/sweepstakes', icon: 'iconoir-gift', mxOnly: true },
       { key: 'analitica', label: 'Analíticas', href: '/shop/manage/analytics', icon: 'iconoir-graph-up' },
       // Gated on ops.profit_enabled: the page itself still notFound()s while the
       // flag is OFF (profit-analyzer S1 · US-3), but the entry is now ALSO hidden

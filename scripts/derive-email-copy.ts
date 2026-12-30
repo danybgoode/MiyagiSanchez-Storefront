@@ -15,7 +15,7 @@ import ts from 'typescript'
 export const NOT_US_SENDERS: ReadonlySet<string> = new Set([
   // Their own English, chosen by market or locale.
   'sendShopClaimLink', 'sendShopClaimedWelcome', 'sendShopCreatedWelcome', 'sendP2sNudge', 'sendAccountWelcome',
-  'sendSweepstakesVerificationCode', 'sendSweepstakesWinner', 'sendSweepstakesConsolation', 'sendEventVerificationCode',
+  'sendEventVerificationCode',
   'sendEventRegistrationConfirmation', 'sendFoundingOperatorApplicationRejected', 'sendFoundingOperatorActivationInvitationWithOutcome',
   // Mexico only: the paid plans, promoters, the print edition, Mercado Libre, manuscript calls, the monthly plan.
   'sendNegocioTrialNotice', 'sendBusinessCheckin', 'sendP2sDraftLink', 'sendPromoterReceipt', 'sendMerchantCloseReceipt', 'sendPreviewApprovalCode',
@@ -23,8 +23,8 @@ export const NOT_US_SENDERS: ReadonlySet<string> = new Set([
   'sendPromoterTransferRejected', 'sendFoundingOperatorApplicationReceivedToAdmin', 'sendReferralReward', 'sendMlOrderEventToSeller',
   'sendPrintAdReceivedToBuyer', 'sendPrintAdReceivedToMiyagi', 'sendPrintAdPaymentPending', 'sendPrintAdApproved', 'sendPrintAdRejected',
   'sendPrintPaymentReportedToMiyagi', 'sendPrintPaymentReportedToBuyer', 'sendPrintSocialReceived',
-  'sendLaunchpadVerificationCode', 'sendLaunchpadStatusEmail', 'sendLaunchpadPublishedEmail', 'sendLaunchpadCampaignVoteCode',
-  'sendLaunchpadCampaignCouponEmail', 'sendLaunchpadCampaignResultEmail', 'sendLaunchpadCampaignVoterUnmet',
+  
+  
   // Written by a person at send time.
   'sendPlatformBroadcast',
   // Not an email: the sample banner is for our own admin, and the footer has its English beside it.

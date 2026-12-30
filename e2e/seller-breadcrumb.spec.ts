@@ -29,7 +29,6 @@ test.describe('sellerBreadcrumbTrail · flat two-part sections', () => {
       '/shop/manage/import': 'Importar catálogo',
       '/shop/manage/settings': 'Configuración',
       '/shop/manage/eventos': 'Eventos',
-      '/shop/manage/sweepstakes': 'Sorteos',
     }
     for (const [pathname, label] of Object.entries(cases)) {
       expect(sellerBreadcrumbTrail(pathname), pathname).toEqual([

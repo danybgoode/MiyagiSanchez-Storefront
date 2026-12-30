@@ -54,7 +54,7 @@ export default async function AcercaPage({ searchParams }: AcercaPageProps) {
   const shop = await resolveChannelShop()
   if (shop) {
     // Consent-safe previews: the CHANNEL-native page (subdomain / custom domain
-    // serve it directly — middleware rewrites only `/` and `/convocatoria`), so
+    // serve it directly — middleware rewrites only `/`), so
     // it needs the guard independently of the /s/[slug]/acerca variant.
     await assertShopNotPreviewPrivate(shop)
     return <AcercaBody shop={shop} basePath="" language={await getLanguagePreference()} />

@@ -21,22 +21,7 @@ test.describe('routeForKey / routeForNamespaceSection', () => {
     })
   })
 
-  // Sprint 4 — sweepstakes/events each fan into 3 sections on 3 DIFFERENT
-  // real surfaces; before this fix all 3 incorrectly resolved to the public
-  // route alone (confirmed against the real getDictionary() call sites).
-  test('sweepstakes fans out per-section — public page, seller-portal page, and email are all different destinations', () => {
-    expect(routeForKey('sweepstakes', 'public.notFound')).toEqual({ label: 'Sorteos — público', path: '/g/[slug]' })
-    expect(routeForKey('sweepstakes', 'seller.killSwitch')).toEqual({
-      label: 'Sorteos — panel de tienda',
-      path: '/shop/manage/sweepstakes',
-    })
-    expect(routeForKey('sweepstakes', 'email.verificationSubject')).toEqual({
-      label: 'Sorteos — correos',
-      path: '(correo transaccional, no es una página web)',
-    })
-  })
-
-  test('events fans out per-section the same way sweepstakes does', () => {
+  test('events fans out per-section — public page, seller panel and email are different destinations', () => {
     expect(routeForKey('events', 'public.notFound')).toEqual({ label: 'Eventos — público', path: '/e/[slug]' })
     expect(routeForKey('events', 'seller.roster')).toEqual({
       label: 'Eventos — panel de tienda',
@@ -64,7 +49,7 @@ test.describe('routeForKey / routeForNamespaceSection', () => {
     expect(routeForNamespaceSection('sellerAcquisition', 'shared')).not.toBeNull()
     expect(routeForNamespaceSection('platformTheme', 'toggle')).not.toBeNull()
     expect(routeForNamespaceSection('pwaSearch', 'title')).not.toBeNull()
-    expect(routeForNamespaceSection('sweepstakes', 'email')).not.toBeNull()
+    expect(routeForNamespaceSection('events', 'email')).not.toBeNull()
     expect(routeForNamespaceSection('events', 'email')).not.toBeNull()
   })
 
@@ -93,7 +78,7 @@ test.describe('routeForKey / routeForNamespaceSection', () => {
 
   test('an unrecognized namespace/section resolves to null — the ONLY case that does, since Sprint 4', () => {
     expect(routeForNamespaceSection('doesNotExist', 'x')).toBeNull()
-    expect(routeForNamespaceSection('sweepstakes', 'doesNotExist')).toBeNull()
+    expect(routeForNamespaceSection('events', 'doesNotExist')).toBeNull()
   })
 
   test('NO_SINGLE_PAGE_LABEL is a non-empty es-MX fallback string', () => {

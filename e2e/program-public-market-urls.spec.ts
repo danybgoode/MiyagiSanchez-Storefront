@@ -19,13 +19,6 @@ const PROGRAM_SURFACES = {
     'listingUrlFor(SITE_ORIGIN, listing.id)',
     'shopUrlFor(SITE_ORIGIN, shop.slug)',
   ],
-  'app/(shell)/g/[slug]/page.tsx': [
-    'shopUrlFor(SITE_ORIGIN, shop.slug)',
-  ],
-  'app/(shell)/v/[slug]/page.tsx': [
-    'listingUrlFor(SITE_ORIGIN, w.product_id)',
-    'shopUrlFor(SITE_ORIGIN, shop.slug)',
-  ],
   'app/(shell)/embed/s/[slug]/page.tsx': [
     'shopUrlFor(SITE_ORIGIN, shop.slug, embedMarket)',
   ],

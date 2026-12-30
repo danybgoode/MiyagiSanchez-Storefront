@@ -77,12 +77,6 @@ const SELLER_ACQUISITION_SECTIONS: Record<string, RouteInfo | null> = {
  * management page, and transactional email templates. Before this fix all 3
  * incorrectly resolved to the public route alone.
  */
-const SWEEPSTAKES_SECTIONS: Record<string, RouteInfo | null> = {
-  public: { label: 'Sorteos — público', path: '/g/[slug]' },
-  seller: { label: 'Sorteos — panel de tienda', path: '/shop/manage/sweepstakes' },
-  email: { label: 'Sorteos — correos', path: '(correo transaccional, no es una página web)' },
-}
-
 /**
  * `events.seller` genuinely spans TWO seller-portal routes (the list/create
  * page and the `/[id]` roster/attendance page both read this same dictionary
@@ -223,7 +217,6 @@ const SEGMENT_LABELS: Record<string, string> = {
   setup: 'Configuración con agente',
   shopify: 'Shopify',
   subscriptions: 'Suscripciones',
-  sweepstakes: 'Sorteos',
   wizard: 'Asistente',
 }
 
@@ -263,7 +256,6 @@ export const NO_SINGLE_PAGE_LABEL = 'sección no reconocida — revisar lib/copy
 /** Friendly namespace label for a filter dropdown (top-level, not per-section). */
 export function namespaceLabel(namespace: string): string {
   if (namespace === 'sellerAcquisition') return 'Vende (todas las páginas)'
-  if (namespace === 'sweepstakes') return 'Sorteos'
   if (namespace === 'events') return 'Eventos'
   if (namespace === 'partnersRecruiting') return 'Miyagi Partners'
   if (namespace === 'buyerShell') return 'Barra y menús (toda la plataforma)'
@@ -281,7 +273,6 @@ export function namespaceLabel(namespace: string): string {
  */
 export function routeForNamespaceSection(namespace: string, section: string): RouteInfo | null {
   if (namespace === 'sellerAcquisition') return SELLER_ACQUISITION_SECTIONS[section] ?? null
-  if (namespace === 'sweepstakes') return SWEEPSTAKES_SECTIONS[section] ?? null
   if (namespace === 'events') return EVENTS_SECTIONS[section] ?? null
   if (namespace === 'partnersRecruiting') return PARTNERS_RECRUITING_SECTIONS[section] ?? null
   if (namespace === 'buyerCopy') return BUYER_COPY_SECTIONS[section] ?? null

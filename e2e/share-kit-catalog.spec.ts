@@ -199,7 +199,7 @@ test.describe('share kit · the catalog tiles are for Mexico shops only (D5)', (
   // Observed red by deleting each gate in turn (verifier round 2, PR 447).
   test('Canales passes a catalog link only for a Mexico shop', () => {
     const page = read('app/(shell)/shop/manage/canal-propio/page.tsx')
-    expect(page).toMatch(/const isMexicoShop = readPublicSellerMarket\(medusaShop\)\?\.market_code === 'mx'/)
+    expect(page).toMatch(/isMexicoShop = readPublicSellerMarket\(medusaShop\)\?\.market_code === 'mx'/)
     expect(page).toContain('catalogUrl={isMexicoShop ? catalogUrl(shop.slug) : null}')
   })
 

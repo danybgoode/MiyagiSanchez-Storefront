@@ -306,7 +306,7 @@ test.describe('MCP listing writes must never reach a preview-private shop', () =
     const src = fs.readFileSync(new URL('../app/api/ucp/mcp/route.ts', import.meta.url), 'utf8')
     // Publishing and deleting are activation's exclusive territory — these two
     // must hard-refuse, not merely invalidate an approval after the fact.
-    for (const handler of ['handleSetListingStatus', 'handleDeleteListing', 'handleActivateCampaign']) {
+    for (const handler of ['handleSetListingStatus', 'handleDeleteListing']) {
       const start = src.indexOf(`async function ${handler}`)
       expect(start, `${handler} not found`).toBeGreaterThan(-1)
       const body = src.slice(start, start + 3000)
@@ -353,7 +353,6 @@ test.describe('every public shop-shell + PDP surface consults the preview anchor
       ['app/(shell)/s/[slug]/politicas/page.tsx', 'shop policies'],
       ['app/(shell)/s/[slug]/c/[collection]/page.tsx', 'a shop collection'],
       ['app/(shell)/s/[slug]/claim/page.tsx', 'the claim page'],
-      ['app/(shell)/s/[slug]/convocatoria/page.tsx', 'the convocatoria page'],
       ['app/(shell)/embed/s/[slug]/page.tsx', 'the embed widget'],
     ]
     const offenders: string[] = []

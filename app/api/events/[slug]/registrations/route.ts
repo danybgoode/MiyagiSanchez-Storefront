@@ -13,7 +13,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  const rl = await checkRateLimit('sweepstakes', getClientIp(req))
+  const rl = await checkRateLimit('event_signup', getClientIp(req))
   if (!rl.allowed) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } })
   }

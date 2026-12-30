@@ -28,6 +28,7 @@ const PROMOTER_IDENTITY_BY_CLERK_ID_CONSUMERS = [
   'app/api/promoter/close/transfer/route.ts',
   'app/api/promoter/preview/activate/route.ts',
   'app/api/promoter/preview/route.ts',
+  'app/api/promoter/report/route.ts',
   'app/api/promoter/shop/setup/route.ts',
   'lib/promoter-import-server.ts', // promoter-panel S1: the import routes' shared preamble
 ] as const
@@ -458,7 +459,7 @@ test.describe('partners recruiting v3 · schema, gate and population guards', ()
       .filter((match) => match[0].includes(".from('marketplace_promoters')"))
     expect(promoter.match(/\.from\('marketplace_promoters'\)/g) ?? []).toHaveLength(functionBlocks.length)
     expect(functionBlocks.map((match) => match[1]).sort()).toEqual([
-      'accrueCommissionForAttribution', 'createPromoter', 'getPromoterByClerkId',
+      'accrueCommissionOutcome', 'createPromoter', 'getPromoterByClerkId',
       'getPartnerIdentityByClerkId', 'getPartnerIdentityById', 'getPromoterByCode', 'getPromoterById', 'listPromoters',
     ].sort())
     for (const [name, body] of functionBlocks.map((match) => [match[1], match[0]] as const)) {

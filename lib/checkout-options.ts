@@ -47,7 +47,7 @@ export type CheckoutOptions = {
  * none (`app/(shell)/checkout/page.tsx`).
  */
 export function checkoutOptionsQuery(sellerSlug: string, market: string = 'mx'): string {
-  return new URLSearchParams({ sellerId: sellerSlug, listingType: 'product', isDigital: 'false', deliveryMode: 'carrier', market }).toString()
+  return new URLSearchParams({ sellerId: sellerSlug, listingType: 'product', isDigital: 'false', deliveryMode: 'carrier', market, isEvent: 'false' }).toString()
 }
 
 export interface PreviewItem {

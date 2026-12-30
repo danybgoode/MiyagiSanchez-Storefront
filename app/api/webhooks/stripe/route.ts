@@ -28,7 +28,6 @@ import { shouldEmailBuyer, shouldNotifySellerOfSale, telegramBuyerLabel } from '
 import { isVerifiedCustomDomain } from '@/lib/custom-domain'
 import { handlePrintAdPaid } from '@/lib/print-server'
 import { maybeRewardReferralOnOrder } from '@/lib/referrals'
-import { awardSweepstakesPurchaseBonusForOrder } from '@/lib/sweepstakes'
 import { issuePaidTicketsForOrder } from '@/lib/paid-event-tickets'
 import type { RentalBookingLike } from '@/lib/rental-booking'
 import {
@@ -334,12 +333,6 @@ async function handleCheckoutComplete(session: Stripe.Checkout.Session) {
   // ── Referral reward on the buyer's first purchase (non-fatal) ────────────
   maybeRewardReferralOnOrder({ buyerClerkUserId: buyer_clerk_id || null, buyerEmail })
     .catch(e => console.error('[referrals] stripe:', e))
-  awardSweepstakesPurchaseBonusForOrder({
-    sellerId: shop_id,
-    orderId: order.id,
-    buyerEmail,
-    paidAt: new Date().toISOString(),
-  }).catch(e => console.error('[sweepstakes] stripe legacy:', e))
 
   // Mark winning offer paid, decline competing offers, and close the mirror listing.
   await markListingPurchased({ listingId: listing_id, offerId: offer_id })
@@ -512,14 +505,6 @@ async function handleMedusaCheckoutComplete(session: Stripe.Checkout.Session) {
       } : null,
     })
 
-    if (!isSupportPayment) {
-      awardSweepstakesPurchaseBonusForOrder({
-        sellerId: seller_id ?? null,
-        orderId: medusaOrderId,
-        buyerEmail,
-        paidAt: new Date().toISOString(),
-      }).catch(e => console.error('[sweepstakes] medusa stripe:', e))
-    }
   }
 
   // 3. Fire UCP webhook (non-fatal)
