@@ -9,6 +9,8 @@ import { AttrsSection, type Attrs, type ListingType } from '../../AttrsSection'
 import { ESTADOS, ESTADO_INEGI_BY_NAME } from '@/lib/mx-locations'
 import { CITIES_BY_STATE } from '@/lib/types'
 import PersonalizationSection from './PersonalizationSection'
+import StockByPlace from './StockByPlace'
+import { placesToCount, type VariantStock } from '@/lib/stock-locations'
 import OpcionesSection from './OpcionesSection'
 import { sanitizeFieldDefs, type CustomFieldDef } from '@/lib/personalization'
 import { SlugField, type SlugStatus } from '@/components/SlugField'
@@ -59,6 +61,7 @@ export default function EditForm({
   isActive = false,
   knownMultiVariant = false,
   variantCosts = {},
+  stock = null,
   variantMlPrices = {},
   excerptEnabled = false,
   initialExcerpt = '',
@@ -84,6 +87,8 @@ export default function EditForm({
    * cost input (sole variant) and the per-combination cost editors.
    */
   variantCosts?: Record<string, number | null>
+  /** Units in each of the shop's places; null when it could not be read. */
+  stock?: VariantStock[] | null
   /**
    * Optional Mercado Libre-specific price override, in centavos, keyed by
    * variant id — same seller-scoped GET/seller-private discipline as
@@ -191,7 +196,10 @@ export default function EditForm({
   const isMultiVariant = (priceGrid?.variants.length ?? 0) > 1 || knownMultiVariant
   const soleVariantHasTiers = priceGrid?.variants.length === 1 && priceGrid.variants[0].tiers.length > 1
   const hideFlatPrice = isMultiVariant || soleVariantHasTiers
-  const hideFlatQuantity = isMultiVariant
+  // With two or more places each one is counted on its own, so the single total is neither shown nor sent: a stale
+  // total saved with an unrelated change would undo those counts.
+  const countedByPlace = isMultiVariant ? null : placesToCount(stock)
+  const hideFlatQuantity = isMultiVariant || countedByPlace !== null
 
   // Price/quantity are only SENT when actually changed (dirty check by parsed
   // value, so "15" vs "15.00" isn't a change). Defense in depth alongside
@@ -440,6 +448,7 @@ export default function EditForm({
           isActive={isActive}
           currency={initial.currency}
           variantCosts={variantCosts}
+          stock={stock}
         />
       )}
 
@@ -563,6 +572,8 @@ export default function EditForm({
           </p>
         </div>
       )}
+
+      {isProduct && countedByPlace && <StockByPlace productId={id} initial={countedByPlace} />}
 
       {/* Inventory mode + quantity/restock — hidden for multi-variant listings (per-combination stock) */}
       {isProduct && !hideFlatQuantity && (

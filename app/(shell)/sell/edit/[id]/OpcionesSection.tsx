@@ -1,7 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import StockByPlace from './StockByPlace'
+import { placesToCount, type VariantStock } from '@/lib/stock-locations'
 import {
   readPriceGrid,
   type PriceGrid,
@@ -46,6 +48,7 @@ export default function OpcionesSection({
   isActive,
   currency,
   variantCosts = {},
+  stock = null,
 }: {
   productId: string
   priceGrid: PriceGrid | null
@@ -53,6 +56,7 @@ export default function OpcionesSection({
   currency: string
   /** Per-variant unit costs (COGS) by variant id — seller-private (US-1). */
   variantCosts?: Record<string, number | null>
+  stock?: VariantStock[] | null
 }) {
   const router = useRouter()
   // A post-save refetch overrides the server-provided grid until the server
@@ -64,7 +68,11 @@ export default function OpcionesSection({
   // Every router.refresh() re-serializes the server prop (fetched no-store),
   // so a fresh prop always supersedes the post-save override — without this,
   // the override would shadow prop updates until a full remount.
-  useEffect(() => { setLocalGrid(null) }, [priceGrid])
+  const [seenGrid, setSeenGrid] = useState(priceGrid)
+  if (seenGrid !== priceGrid) {
+    setSeenGrid(priceGrid)
+    setLocalGrid(null)
+  }
   const grid = localGrid ?? priceGrid
   const variants = grid?.variants ?? []
   const isMultiVariant = variants.length > 1
@@ -122,6 +130,7 @@ export default function OpcionesSection({
           dimensionTitles={dimensionTitles}
           currency={currency}
           variantCosts={variantCosts}
+          stock={stock}
           onSaved={refetchGrid}
         />
       ) : (
@@ -151,6 +160,7 @@ function ConfiguredView({
   dimensionTitles,
   currency,
   variantCosts,
+  stock,
   onSaved,
 }: {
   productId: string
@@ -158,6 +168,7 @@ function ConfiguredView({
   dimensionTitles: string[]
   currency: string
   variantCosts: Record<string, number | null>
+  stock: VariantStock[] | null
   onSaved: () => Promise<void>
 }) {
   return (
@@ -171,6 +182,7 @@ function ConfiguredView({
             dimensionTitles={dimensionTitles}
             currency={currency}
             initialCostCents={variantCosts[v.id] ?? null}
+            countedByPlace={placesToCount(stock, v.id)}
             onSaved={onSaved}
           />
         ))}
@@ -190,6 +202,7 @@ function VariantCard({
   dimensionTitles,
   currency,
   initialCostCents,
+  countedByPlace,
   onSaved,
 }: {
   productId: string
@@ -197,6 +210,7 @@ function VariantCard({
   dimensionTitles: string[]
   currency: string
   initialCostCents: number | null
+  countedByPlace: VariantStock | null
   onSaved: () => Promise<void>
 }) {
   const [open, setOpen] = useState(false)
@@ -233,7 +247,9 @@ function VariantCard({
             onSaved={onSaved}
           />
           {variant.manage_inventory && (
-            <StockEditor productId={productId} variantId={variant.id} onSaved={onSaved} />
+            countedByPlace
+              ? <StockByPlace productId={productId} initial={countedByPlace} />
+              : <StockEditor productId={productId} variantId={variant.id} onSaved={onSaved} />
           )}
         </div>
       )}
@@ -621,7 +637,6 @@ function DimensionsEditor({
 
   const allPriced = combos.length > 0 && combos.every(c => parsePesosToCents(prices[buildVariantComboKey(c)] ?? '') != null)
   const validation = validateDimensionsClient(sanitized)
-  const canSubmit = validation.ok && allPriced && !overComboCap && !saving
 
   function updateDim(key: number, patch: Partial<DimensionDraft>) {
     setDims(dims.map(d => (d.key === key ? { ...d, ...patch } : d)))

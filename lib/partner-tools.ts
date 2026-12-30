@@ -14,6 +14,8 @@ export const PARTNER_READ_TOOLS = new Set<string>([
   'list_my_listings',
   'get_share_kit', // share-kit S3.3 — public links + feed counts, no mutation; viewer-safe
   'list_my_collections',
+  'list_stock_locations',
+  'get_listing_stock',
   'list_orders',
   'get_domain_entitlement',
   'get_plan',

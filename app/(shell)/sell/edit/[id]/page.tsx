@@ -15,6 +15,7 @@ import { listingUrlFor } from '@/lib/market-url'
 import { SITE_ORIGIN } from '@/lib/market-seo'
 import type { Metadata } from 'next'
 import { activeShopHeader } from '@/lib/active-shop'
+import type { VariantStock } from '@/lib/stock-locations'
 
 export const metadata: Metadata = { title: 'Editar anuncio' }
 
@@ -136,15 +137,24 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
   // scoped GET, same seller-private discipline.
   const variantCosts: Record<string, number | null> = {}
   const variantMlPrices: Record<string, number | null> = {}
+  // Units in each of the shop's places. null = not read: the single total field is shown, as before.
+  let stock: VariantStock[] | null = null
   try {
     const clerkJwt = await getToken()
     if (clerkJwt) {
       const base = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
       const pub = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
-      const r = await fetch(`${base}/store/sellers/me/products/${medusaProductId}`, {
+      const asSeller = {
         headers: { 'x-publishable-api-key': pub, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
-        cache: 'no-store',
-      })
+        cache: 'no-store' as const,
+      }
+      const [r, s] = await Promise.all([
+        fetch(`${base}/store/sellers/me/products/${medusaProductId}`, asSeller),
+        listing.listing_type === 'product'
+          ? fetch(`${base}/store/sellers/me/products/${medusaProductId}/stock`, asSeller).catch(() => null)
+          : null,
+      ])
+      if (s?.ok) stock = ((await s.json().catch(() => null)) as { variants?: VariantStock[] } | null)?.variants ?? null
       if (r.ok) {
         const d = await r.json() as {
           variants?: Array<{ id: string; unit_cost_cents: number | null; ml_price_cents: number | null }>
@@ -236,6 +246,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
         knownMultiVariant={listing.metadata?.has_variants === true}
         variantCosts={variantCosts}
         variantMlPrices={variantMlPrices}
+        stock={stock}
         excerptEnabled={excerptEnabled}
         initialExcerpt={initialExcerpt}
         inventoryChannelsEnabled={inventoryChannelsEnabled}

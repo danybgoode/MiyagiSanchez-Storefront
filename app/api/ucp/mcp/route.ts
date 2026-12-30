@@ -23,6 +23,8 @@
  *   get_shop              Seller profile + their listings
  */
 
+import { describeStock, locationAddress, readLocationFields } from '@/lib/stock-locations'
+import { createLocation, listLocations, readStock, setStock, updateLocation } from '@/lib/stock-locations-internal'
 import { forAssistants, hiddenFromAssistants } from '@/lib/us-board'
 import { readShopFresh } from '@/lib/listings'
 import { readInputs as readBusinessInputs } from '@/lib/business-plan/model'
@@ -788,12 +790,71 @@ const TOOLS = [
         title:       { type: 'string', description: 'New title (max 100 chars)' },
         description: { type: 'string', description: 'New description' },
         price_mxn:   { type: 'number', description: 'New price in MXN pesos (e.g. 1500 = $1,500)' },
-        quantity:    { type: 'number', description: 'New stock quantity (physical products only)' },
+        quantity:    { type: 'number', description: 'New stock quantity (physical products only): the total across all places. For one place use set_listing_stock.' },
         capacity:    { type: 'number', description: 'New seats available for an EVENT listing (integer, 0 or more). Same field as quantity, named for events. Giving seats to an event that had none starts tracking them.' },
         collection_names: {
           type: 'array', items: { type: 'string' },
           description: 'Full replacement set of collection names (from list_my_collections) this listing should belong to. Omit to leave unchanged; pass [] to clear.',
         },
+      },
+    },
+  },
+  {
+    name: 'list_stock_locations',
+    description: "SELLER TOOL. List the places where YOUR OWN shop keeps its stock (store, warehouse, workshop), main one first. Requires the shop agent token, scoped to one shop. An empty list means the shop has not added one and keeps a single count per product.",
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'create_stock_location',
+    description: "SELLER TOOL. Add a place where YOUR OWN shop keeps stock. Requires the shop agent token, scoped to one shop. The FIRST location receives every unit the shop has for sale; units already sold stay reserved for their order. Later locations start at zero: fill them with set_listing_stock. Locations cannot be deleted here, so confirm the name and address with the seller first.",
+    inputSchema: {
+      type: 'object',
+      required: ['name', 'address'],
+      properties: {
+        name:        { type: 'string', description: 'Name the seller will recognise, e.g. "Tienda Centro" (max 80 chars)' },
+        address:     { type: 'string', description: 'Street and number' },
+        city:        { type: 'string', description: 'City or borough' },
+        province:    { type: 'string', description: 'State' },
+        postal_code: { type: 'string', description: 'Postal code' },
+      },
+    },
+  },
+  {
+    name: 'update_stock_location',
+    description: "SELLER TOOL. Change the name or address of one of YOUR OWN shop's stock locations. Requires the shop agent token, scoped to one shop. Send only the fields to change. Get location_id from list_stock_locations.",
+    inputSchema: {
+      type: 'object',
+      required: ['location_id'],
+      properties: {
+        location_id: { type: 'string', description: 'Location id from list_stock_locations' },
+        name:        { type: 'string', description: 'New name (max 80 chars)' },
+        address:     { type: 'string', description: 'Street and number' },
+        city:        { type: 'string', description: 'City or borough' },
+        province:    { type: 'string', description: 'State' },
+        postal_code: { type: 'string', description: 'Postal code' },
+      },
+    },
+  },
+  {
+    name: 'get_listing_stock',
+    description: "SELLER TOOL. How many units of one of YOUR OWN listings are for sale in each location, per variant, and how many are sold and waiting to ship. Requires the shop agent token, scoped to one shop. Get product_id from list_my_listings.",
+    inputSchema: {
+      type: 'object',
+      required: ['product_id'],
+      properties: { product_id: { type: 'string', description: 'Product id from list_my_listings' } },
+    },
+  },
+  {
+    name: 'set_listing_stock',
+    description: "SELLER TOOL. Set how many units of one of YOUR OWN listings are for sale at ONE location. Requires the shop agent token, scoped to one shop. The number replaces the count at that place (it is not added) and does not include units already sold. Other places keep theirs. Call get_listing_stock first for the ids. A single order line cannot combine units from two places.",
+    inputSchema: {
+      type: 'object',
+      required: ['product_id', 'location_id', 'quantity'],
+      properties: {
+        product_id:  { type: 'string', description: 'Product id from list_my_listings' },
+        location_id: { type: 'string', description: 'Location id from get_listing_stock' },
+        variant_id:  { type: 'string', description: 'Variant id from get_listing_stock. Required when the listing has several variants.' },
+        quantity:    { type: 'integer', minimum: 0, description: 'Units for sale at this place' },
       },
     },
   },
@@ -3489,6 +3550,66 @@ async function handleUpdateListing(args: Record<string, unknown>, authHeader?: s
   return { content: [{ type: 'text', text: `✅ Anuncio actualizado: ${fields.join(', ')}.` }] }
 }
 
+type ToolResult = { isError?: boolean; content: Array<{ type: string; text: string }> }
+const toolError = (text: string): ToolResult => ({ isError: true, content: [{ type: 'text', text }] })
+const toolAnswer = (text: string, data: unknown): ToolResult =>
+  ({ content: [{ type: 'text', text }, { type: 'text', text: JSON.stringify(data, null, 2) }] })
+
+/** The five stock-location tools. One handler: they share the same token check and the same backend door. */
+async function handleStockTool(tool: string, args: Record<string, unknown>, authHeader?: string | null): Promise<ToolResult> {
+  const agentAuth = await resolveToolShop(authHeader, args, tool)
+  if (!agentAuth.ok) return toolError(agentAuth.message ?? `Unauthorized. ${AGENT_AUTH_HINT}`)
+  const shop = agentAuth.shop
+  if (!shop.slug) return toolError('Tu tienda no tiene un identificador (slug) configurado.')
+  const productId = typeof args.product_id === 'string' ? args.product_id : ''
+  const locationId = typeof args.location_id === 'string' ? args.location_id : ''
+
+  if (tool === 'list_stock_locations') {
+    const r = await listLocations(shop.slug)
+    if (!r.ok) return toolError(`No se pudieron leer las ubicaciones: ${r.error}`)
+    const { locations } = r.data
+    if (!locations.length) return toolAnswer('Tu tienda no ha agregado ubicaciones: cada producto lleva una sola cantidad. Usa create_stock_location para agregar la primera.', { locations })
+    return toolAnswer(locations.map((l) => `• **${l.name}** (location_id: \`${l.id}\`)${l.main ? ' · principal' : ''}\n  ${locationAddress(l)}`).join('\n'), { locations })
+  }
+
+  if (tool === 'get_listing_stock') {
+    if (!productId) return toolError('product_id es obligatorio.')
+    const r = await readStock(shop.slug, productId)
+    return r.ok ? toolAnswer(describeStock(r.data.variants), r.data) : toolError(`No se pudo leer el inventario: ${r.error}`)
+  }
+
+  if (tool === 'set_listing_stock') {
+    const { quantity } = args
+    if (!productId || !locationId || typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 0) {
+      return toolError('Indica product_id, location_id y quantity (un número entero, de 0 en adelante).')
+    }
+    const r = await setStock(shop.slug, productId, {
+      location_id: locationId, quantity, ...(typeof args.variant_id === 'string' ? { variant_id: args.variant_id } : {}),
+    })
+    if (!r.ok) return toolError(`No se pudo guardar la cantidad: ${r.error}`)
+    await recordAgentListingAction(shop, { productId, fields: [`stock:${locationId}`] })
+    revalidateTag('listings', 'default')
+    revalidateTag('shops', 'default')
+    return toolAnswer(`✅ Cantidad guardada.\n${describeStock(r.data.variants)}`, r.data)
+  }
+
+  const input = readLocationFields(args)
+  if (tool === 'update_stock_location') {
+    if (!locationId || !Object.keys(input).length) return toolError('Indica location_id y al menos un dato a cambiar.')
+    const r = await updateLocation(shop.slug, locationId, input)
+    return r.ok ? toolAnswer(`✅ Ubicación actualizada: ${r.data.location.name}.`, r.data) : toolError(`No se pudo actualizar la ubicación: ${r.error}`)
+  }
+  const r = await createLocation(shop.slug, input)
+  if (!r.ok) return toolError(`No se pudo agregar la ubicación: ${r.error}`)
+  revalidateTag('listings', 'default')
+  revalidateTag('shops', 'default')
+  const { location, stock } = r.data
+  const moved = !stock ? 'Empieza en cero: usa set_listing_stock para poner cuántas piezas hay.'
+    : stock.failed_items ? `Pasaron ${stock.moved_units} piezas, pero ${stock.failed_items} productos no se pudieron pasar. Revísalos con get_listing_stock.`
+    : `Pasaron aquí las ${stock.moved_units} piezas que tenías a la venta.`
+  return toolAnswer(`✅ Ubicación agregada: ${location.name} (location_id: \`${location.id}\`). ${moved}`, r.data)
+}
+
 async function handleSetListingStatus(args: Record<string, unknown>, authHeader?: string | null) {
   const agentAuth = await resolveToolShop(authHeader, args, 'set_listing_status')
   if (!agentAuth.ok) return { isError: true, content: [{ type: 'text', text: agentAuth.message ?? `Unauthorized. ${AGENT_AUTH_HINT}` }] }
@@ -4407,6 +4528,11 @@ async function handleMcpMethod(
       case 'cancel_payment_link':       { const r = await paymentLinkTool(name, args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'list_orders':               { const r = await handleListOrders(args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'update_listing':            { const r = await handleUpdateListing(args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
+      case 'list_stock_locations':
+      case 'create_stock_location':
+      case 'update_stock_location':
+      case 'get_listing_stock':
+      case 'set_listing_stock':         { const r = await handleStockTool(name, args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'set_listing_status':        { const r = await handleSetListingStatus(args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'configure_listing_options': { const r = await handleConfigureListingOptions(args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'delete_listing':            { const r = await handleDeleteListing(args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
