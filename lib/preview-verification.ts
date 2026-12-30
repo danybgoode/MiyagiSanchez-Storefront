@@ -19,7 +19,7 @@
 import {
   makeCode,
   hashVerificationCode,
-  hashSweepstakesEmail,
+  hashEmail,
   cleanEmail,
   isValidEmail,
   safeCompare,
@@ -57,7 +57,7 @@ const NO_CONTACT_IN_HASH = ''
 
 /** Hash a contact (email or E.164 phone) for provable-but-not-stored linkage. */
 export function hashContact(contact: string): string {
-  return hashSweepstakesEmail(contact) // HMAC over the normalized contact
+  return hashEmail(contact) // HMAC over the normalized contact
 }
 
 /**

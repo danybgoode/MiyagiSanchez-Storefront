@@ -1,11 +1,11 @@
 import 'server-only'
 
 import { db } from '@/lib/supabase'
-import { resolveSweepstakesSeller } from '@/lib/sweepstakes-seller'
+import { resolveCurrentSeller } from '@/lib/current-seller'
 import type { MarketplaceEvent } from '@/lib/events-types'
 
 export async function resolveEventSeller() {
-  return resolveSweepstakesSeller()
+  return resolveCurrentSeller()
 }
 
 export async function getSellerEvent(eventId: string): Promise<{

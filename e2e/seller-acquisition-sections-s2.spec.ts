@@ -27,7 +27,7 @@ test.describe('seller acquisition · section redesign (US-2)', () => {
     // The sharpest premium props are present.
     const blob = JSON.stringify(config.premiumFeatures).toLowerCase()
     expect(blob).toContain('boletos')
-    expect(blob).toContain('sorteos')
+    expect(blob).toContain('cupones')
     expect(blob).toContain('suscripciones')
   })
 

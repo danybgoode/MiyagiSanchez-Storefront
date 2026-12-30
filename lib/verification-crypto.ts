@@ -1,7 +1,7 @@
 /**
  * lib/verification-crypto.ts
  *
- * The pure email/code verification crypto shared by the sweepstakes, launchpad and
+ * The pure email/code verification crypto shared by event sign-ups and
  * consent-preview (S4) flows. Extracted out of lib/sweepstakes.ts precisely so it
  * carries NO `server-only`, NO `db`, and NO `@/lib/dictionary` (which imports
  * `@/locales/es.json`) — those make the module unloadable from the Playwright `api`
@@ -33,7 +33,7 @@ export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail(email))
 }
 
-export function hashSweepstakesEmail(email: string): string {
+export function hashEmail(email: string): string {
   return createHmac('sha256', verificationSecret()).update(cleanEmail(email)).digest('hex')
 }
 
@@ -51,4 +51,8 @@ export function makeCode(): string {
   let out = ''
   for (let i = 0; i < 6; i++) out += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]
   return out
+}
+
+export function verificationCodeMatches(scopeId: string, emailHash: string, code: string, expectedHash: string): boolean {
+  return safeCompare(hashVerificationCode(scopeId, emailHash, code), expectedHash)
 }

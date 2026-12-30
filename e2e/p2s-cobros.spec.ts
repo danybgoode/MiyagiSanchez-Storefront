@@ -80,7 +80,7 @@ test('the preview asks the SAME endpoint with the SAME query CheckoutExperience 
   expect(calls).toHaveLength(1)
   const url = new URL(calls[0], 'https://x')
   expect(url.pathname).toBe('/api/checkout/options')
-  expect(Object.fromEntries(url.searchParams)).toEqual({ sellerId: 'tamales-la-abuela', listingType: 'product', isDigital: 'false', deliveryMode: 'carrier', market: 'mx' })
+  expect(Object.fromEntries(url.searchParams)).toEqual({ sellerId: 'tamales-la-abuela', listingType: 'product', isDigital: 'false', deliveryMode: 'carrier', market: 'mx', isEvent: 'false' })
 
   // …and those are checkout's own parameter names, read from the checkout source, not restated here.
   const checkout = read('app/(shell)/checkout/CheckoutExperience.tsx')

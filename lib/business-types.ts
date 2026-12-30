@@ -474,7 +474,7 @@ export const BUSINESS_TYPE_PAGES: Record<NewBusinessTypeSlug, BusinessTypePage> 
       { icon: 'iconoir-media-image', title: 'Cada pieza, con su historia', body: 'Fotos, de qué está hecha y cómo se hizo. Quien la mira entiende por qué vale lo que vale.' },
       { icon: 'iconoir-hand-cash', title: 'Ofertas de quien la quiere', body: 'Quien se enamora de una pieza te manda su oferta; aceptas, contraofertas o dejas reglas.' },
       { icon: 'iconoir-instagram', title: 'Tu catálogo para Instagram y WhatsApp', body: 'Un link, un PDF y el catálogo de Meta para que lo que subes aquí llegue a donde ya te siguen.' },
-      { icon: 'iconoir-gift', title: 'Sorteos para tus fechas fuertes', body: 'Arma un sorteo para el Buen Fin o la Navidad y haz crecer tu audiencia.' },
+      { icon: 'iconoir-percentage-circle', title: 'Cupones para tus fechas fuertes', body: 'Crea un cupón para el Buen Fin o la Navidad y dale a tu clientela una razón para volver.' },
     ],
     closingTitle: 'Que tus piezas se vendan también cuando el bazar cierra.',
     closingBody: 'Cuéntanos qué haces y mira tu tienda en segundos. Es tuya, con 0% de comisión.',

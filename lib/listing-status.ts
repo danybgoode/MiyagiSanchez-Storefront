@@ -6,7 +6,7 @@
  * `metadata.paused` fix (Medusa's native status alone can't tell "paused"
  * apart from "never-published draft"), the activation checkout-viability
  * gate, the Supabase `marketplace_listings` mirror, the pause → ML-close
- * cascade, and the launchpad first-publish notify. A bulk action that only
+ * cascade. A bulk action that only
  * sent `{status}` straight to the backend would silently reintroduce the
  * pausado/borrador regression for every bulk-paused product — see the
  * Sprint 3 plan's "mid-build correction" note.
@@ -18,7 +18,6 @@ import { puestoGate } from '@/lib/puesto-server'
 import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { closeMlProduct } from '@/lib/ml-publish-bridge'
-import { notifyWriterOnPublish } from '@/lib/launchpad'
 import { listingNotReadyRefusal, listingReadiness, ownerShopFacts, type ListingReadiness, type ReadinessMissing } from '@/lib/listing-readiness'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
@@ -145,7 +144,6 @@ export async function setListingStatus(
     .eq('medusa_product_id', id)
 
   if (target === 'paused') await bestEffortCloseMl(ctx.userId, id)
-  if (target === 'active') await notifyWriterOnPublish(id).catch(() => {})
 
   return { ok: true }
 }

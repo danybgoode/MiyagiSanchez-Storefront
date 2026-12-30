@@ -6,12 +6,12 @@ import { normalizeLocale, type Locale } from '@/lib/dictionary'
 import { SHORTLINK_ORIGIN } from '@/lib/shortlink'
 import {
   cleanEmail,
-  hashSweepstakesEmail,
+  hashEmail,
   hashVerificationCode,
   isValidEmail,
   makeCode,
   verificationCodeMatches,
-} from '@/lib/sweepstakes'
+} from '@/lib/verification-crypto'
 import { sendEventRegistrationConfirmation, sendEventVerificationCode } from '@/lib/email'
 import { absoluteTicketQrUrl, ensureFreeRegistrationTicket, ticketFromRegistration } from '@/lib/event-tickets'
 import type { MarketplaceEvent, MarketplaceEventRegistration, MarketplaceEventStats } from '@/lib/events-types'
@@ -109,7 +109,7 @@ export async function createOrRefreshEventVerification(input: {
 }> {
   const email = cleanEmail(input.email)
   const locale = normalizeLocale(input.locale)
-  const emailHash = hashSweepstakesEmail(email)
+  const emailHash = hashEmail(email)
 
   const { data: existing } = await db
     .from('marketplace_event_registrations')
@@ -188,7 +188,7 @@ export async function verifyEventRegistration(input: {
 }> {
   const email = cleanEmail(input.email)
   const locale = normalizeLocale(input.locale)
-  const emailHash = hashSweepstakesEmail(email)
+  const emailHash = hashEmail(email)
   const { data } = await db
     .from('marketplace_event_registrations')
     .select('*')

@@ -257,10 +257,12 @@ test.describe('readiness · offers only where THIS listing can be paid (S1.3, D5
     // and accept claims BEFORE creating a payment session.
     expect(respond).toContain(".update(patch).eq('id', id).eq('status', fromStatus)")
     expect(respond).toContain("if (opts.unexpired) q = q.gt('expires_at', new Date().toISOString())")
-    expect(respond).toContain("claim({ status: 'accepted' }, { unexpired: true })")
+    expect(respond).toContain("claim({ status: 'accepted', checkout_expires_at: checkoutExpires }, { unexpired: true })")
     expect(respond).not.toMatch(/update\(\{\s*status: '(accepted|countered|declined)'[^)]*\}\)\.eq\('id', id\)\s*$/m)
     const acceptAt = respond.indexOf("if (action === 'accept') {")
-    expect(respond.indexOf("claim({ status: 'accepted' }", acceptAt)).toBeLessThan(respond.indexOf('stripe.checkout.sessions.create', acceptAt))
+    // …and no payment session is created in either accept: the buyer pays from the conversation.
+    expect(respond.indexOf("claim({ status: 'accepted'", acceptAt)).toBeLessThan(respond.indexOf("emitConvEvent('offer_accepted'", acceptAt))
+    expect(respond).not.toContain('checkout.sessions.create')
     // 🚨 The buyer accepting the SELLER'S counter is an accept too (fresh-review catch, PR 497).
     const buyer = read('app/api/offers/[id]/buyer-respond/route.ts')
     const acceptBranch = buyer.slice(buyer.indexOf("if (action === 'accept-counter') {"))
@@ -268,9 +270,10 @@ test.describe('readiness · offers only where THIS listing can be paid (S1.3, D5
     expect(acceptBranch).toContain('if (collectRefusal) {')
     expect(acceptBranch.indexOf('if (collectRefusal) {')).toBeLessThan(acceptBranch.indexOf("status: 'accepted'"))
     // …and the buyer's accept is a conditional CLAIM from `countered`, before any payment session (security lens, PR 497).
-    expect(acceptBranch).toContain(".update({ status: 'accepted' }).eq('id', id).eq('status', 'countered')")
+    expect(acceptBranch).toContain(".update({ status: 'accepted', checkout_expires_at: checkoutExpires }).eq('id', id).eq('status', 'countered')")
     expect(acceptBranch).toContain(".gt('counter_expires_at', new Date().toISOString())")
-    expect(acceptBranch.indexOf(".eq('status', 'countered')")).toBeLessThan(acceptBranch.indexOf('stripe.checkout.sessions.create'))
+    expect(acceptBranch.indexOf(".eq('status', 'countered')")).toBeLessThan(acceptBranch.indexOf("emitConvEvent('offer_accepted'"))
+    expect(buyer).not.toContain('checkout.sessions.create')
     const pdp = read('app/(shell)/l/[id]/ListingRenderer.tsx')
     expect(pdp).toContain('const hasAnyPayment = commerceReadiness.ready && listingPayable')
     expect(pdp).toContain('const offersOpen = hasAnyPayment')

@@ -29,7 +29,7 @@
  * namespace here alongside actually wiring `getDictionary(locale)` at its call
  * site(s), never one without the other.
  */
-export const BILINGUAL_NAMESPACES = ['terms', 'sweepstakes', 'acerca', 'partnersRecruiting'] as const
+export const BILINGUAL_NAMESPACES = ['terms', 'acerca', 'partnersRecruiting'] as const
 
 export type BilingualNamespace = typeof BILINGUAL_NAMESPACES[number]
 

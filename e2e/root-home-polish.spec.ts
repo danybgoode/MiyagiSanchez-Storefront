@@ -45,7 +45,7 @@ test('every rotating example is a sendable description, and they are not the but
 
 test('the box animates its placeholder only while empty, and respects reduced motion', () => {
   const box = read('app/(shell)/mx/vende/_components/DescribeBox.tsx')
-  expect(box).toContain('useRotatingPlaceholder(DESCRIBE_COPY.rotatingExamples, text.length === 0')
+  expect(box).toContain('useRotatingPlaceholder(rotatingList, text.length === 0')
   expect(box).toContain('placeholder={rotating ?? DESCRIBE_COPY.placeholder}')
   expect(box).toContain('prefers-reduced-motion: reduce')
   // A cleared box restarts from the static placeholder, not the line the last run stopped on (fresh review, PR 457).

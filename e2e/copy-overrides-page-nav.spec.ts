@@ -69,13 +69,13 @@ test.describe('buildPageNavGroups', () => {
 
   test('a section whose route fails to resolve falls back to the humanized section key even in a non-uniform group', () => {
     const groups = buildPageNavGroups([
-      { namespace: 'sweepstakes', key: 'public.notFound' },
-      { namespace: 'sweepstakes', key: 'bogusSection.x' },
+      { namespace: 'events', key: 'public.notFound' },
+      { namespace: 'events', key: 'bogusSection.x' },
     ])
-    const sweepstakes = groups.find((g) => g.namespace === 'sweepstakes')!
-    expect(sweepstakes.uniformRoute).toBeNull()
-    expect(sweepstakes.sections.find((s) => s.section === 'bogusSection')?.route).toBeNull()
-    expect(sweepstakes.sections.find((s) => s.section === 'bogusSection')?.label).toBe('Bogus Section')
+    const events = groups.find((g) => g.namespace === 'events')!
+    expect(events.uniformRoute).toBeNull()
+    expect(events.sections.find((s) => s.section === 'bogusSection')?.route).toBeNull()
+    expect(events.sections.find((s) => s.section === 'bogusSection')?.label).toBe('Bogus Section')
   })
 
   test('uniformRoute is set when every section in a group shares the exact same destination', () => {
@@ -89,13 +89,13 @@ test.describe('buildPageNavGroups', () => {
   })
 
   test('uniformRoute is null when a group\'s sections genuinely point at different destinations', () => {
-    // Simulates `sweepstakes`: seller/public sections render on different surfaces (Sprint 4 routing fix).
+    // Simulates `events`: seller/public sections render on different surfaces (Sprint 4 routing fix).
     const groups = buildPageNavGroups([
-      { namespace: 'sweepstakes', key: 'public.notFound' },
-      { namespace: 'sweepstakes', key: 'seller.killSwitch' },
+      { namespace: 'events', key: 'public.notFound' },
+      { namespace: 'events', key: 'seller.roster' },
     ])
-    const sweepstakes = groups.find((g) => g.namespace === 'sweepstakes')!
-    expect(sweepstakes.uniformRoute).toBeNull()
+    const events = groups.find((g) => g.namespace === 'events')!
+    expect(events.uniformRoute).toBeNull()
   })
 
   test('a single-section group is trivially uniform', () => {

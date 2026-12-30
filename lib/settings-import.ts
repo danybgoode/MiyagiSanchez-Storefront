@@ -94,17 +94,6 @@ export interface StoreConfigManifest {
     faq?: { items?: Array<{ question?: string; answer?: string }> } | null
   }
   /**
-   * Bookshop launchpad (epic 03) — writer-submission opt-in + guidelines.
-   * Mirrors the length rule `app/api/sell/shop/route.ts`'s PATCH handler
-   * already enforces for `guidelines`; lifted here (mcp-parity-core S1.3)
-   * so a Storefront-as-Code manifest / the MCP `patch_store_configuration`
-   * tool can set it, not just the portal UI.
-   */
-  launchpad?: {
-    accepts_manuscripts?: boolean
-    guidelines?: string | null
-  }
-  /**
    * Support widget (mcp-parity-core S4.1) — validated by the existing
    * `normalizeSupportSettings` (lib/support-widget.ts) verbatim. NOTE:
    * enabling it is NOT pure config — the apply pipeline live-provisions a
@@ -148,7 +137,6 @@ export const CONFIG_BLOCKS: Array<{ key: keyof StoreConfigManifest; label: strin
   { key: 'returns_policy', label: 'Devoluciones', desc: 'Ventana, condiciones, quién paga el envío y nota personalizada.' },
   { key: 'scheduling', label: 'Enlaces de agenda', desc: 'Enlaces para agendar (etiqueta + URL). La conexión a Cal.com es aparte.' },
   { key: 'content', label: 'Acerca y FAQ', desc: 'Texto de Acerca de tu tienda y preguntas frecuentes (Políticas se toma de Devoluciones).' },
-  { key: 'launchpad', label: 'Convocatoria de manuscritos', desc: 'Si tu tienda acepta manuscritos de autores y las indicaciones de la convocatoria.' },
   { key: 'support', label: 'Apoyos (propinas)', desc: 'Widget de apoyos: tres montos sugeridos, rango del monto libre y visibilidad. Activarlo crea un producto real de apoyos en tu catálogo.' },
   { key: 'checkout', label: 'Presentación del checkout', desc: 'Modo de apoderado (escrow), botón de WhatsApp, mostrar teléfono y pago en efectivo al recoger. La CLABE/transferencia y el correo de contacto NO se configuran por aquí.' },
 ]
@@ -567,26 +555,6 @@ export function validateConfig(manifest: StoreConfigManifest): ValidatedConfig {
       }
     } else iss.push('el bloque "content" debe ser un objeto')
     record('content', f, iss)
-  }
-
-  // ── launchpad (writer-submission opt-in + guidelines) ──────────────────────
-  if (manifest.launchpad !== undefined) {
-    const f: string[] = []; const iss: string[] = []; const lp: Record<string, unknown> = {}
-    if (isObj(manifest.launchpad)) {
-      const l = manifest.launchpad
-      const ab = bool(l.accepts_manuscripts); if (ab !== undefined) { lp.accepts_manuscripts = ab; f.push('accepts_manuscripts') }
-      if (l.guidelines !== undefined) {
-        if (l.guidelines === null) {
-          lp.guidelines = null; f.push('guidelines (cleared)')
-        } else {
-          const g = str(l.guidelines)
-          if (g && g.length <= 2000) { lp.guidelines = g; f.push('guidelines') }
-          else iss.push('guidelines inválido (requerido, máx. 2000 caracteres)')
-        }
-      }
-      if (Object.keys(lp).length) settings.launchpad = lp
-    } else iss.push('el bloque "launchpad" debe ser un objeto')
-    record('launchpad', f, iss)
   }
 
   // ── support (widget config; enabling provisions a REAL product later) ──────

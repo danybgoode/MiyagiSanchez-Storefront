@@ -66,10 +66,6 @@ const IMMUTABLE_FRONTEND_DEFINITION_SEEDS = {
     description: 'Miyagi platform flag: growth.telemetry_enabled.',
     defaultVariantKey: 'on', polarity: 'enablement', criticality: 'low', enforcement: 'frontend',
   },
-  'launchpad.enabled': {
-    description: 'Portal de convocatorias para autores (bookshop launchpad). Actívala para abrir el envío de manuscritos, la revisión y las campañas de votación; apagada, esas páginas no existen.',
-    defaultVariantKey: 'on', polarity: 'enablement', criticality: 'low', enforcement: 'frontend',
-  },
   'mcp.apply_price.enabled': {
     description: 'Herramienta MCP apply_price: un agente puede aplicar un precio calculado a una variante en vivo (mismo flujo que el Aplicar del Analizador de ganancias). Actívala solo tras la prueba en vivo con carrito; apagada, la herramienta responde "no disponible".',
     defaultVariantKey: 'on', polarity: 'enablement', criticality: 'medium', enforcement: 'frontend',

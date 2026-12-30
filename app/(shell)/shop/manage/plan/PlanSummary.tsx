@@ -2,13 +2,16 @@ import Link from 'next/link'
 import type { Move, Plan } from '@/lib/business-plan/engine'
 import type { Explanation } from '@/lib/business-plan/explain-server'
 import { PLAN_COPY, SUMMARY_COPY } from '@/lib/business-plan/copy'
+import { createSellerFormat, DEFAULT_SELLER_FORMAT_CONTEXT } from '@/lib/seller-format'
 
 /**
  * «Tu plan» — the numbers the engine computed and the moves it picked (business-infrastructure S3.1–S3.3). Every
  * figure here comes from `computePlan`; the words come from `explanationFor` (template or guarded model text). Each
  * move is a link to the page that does it: nothing changes until the merchant confirms there (D9).
  */
-const pesos = (cents: number) => `$${Math.round(cents / 100).toLocaleString('es-MX')}`
+/** «Tu plan» is Mexico-only and written in Spanish, so its money is always Mexican pesos. */
+const mxn = createSellerFormat({ ...DEFAULT_SELLER_FORMAT_CONTEXT, locale: 'es', currency: 'MXN' })
+const pesos = (cents: number) => mxn.price(cents, 'MXN')
 
 function Stat({ label, value, testId }: { label: string; value: string; testId: string }) {
   return (

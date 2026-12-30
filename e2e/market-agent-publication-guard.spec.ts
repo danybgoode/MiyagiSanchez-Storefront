@@ -55,13 +55,8 @@ test.describe('seller-agent marketplace publication boundary', () => {
     expect(guard).toBeLessThan(body.indexOf('createSellerProductViaInternal('))
   })
 
-  test('refuses publication activation before status and campaign writes', () => {
-    const campaign = handlerBody('handleActivateCampaign', 'handleCancelCampaign')
+  test('refuses publication activation before the status write', () => {
     const listing = handlerBody('handleSetListingStatus', 'handleConfigureListingOptions')
-
-    const campaignGuard = campaign.indexOf("refuseMarketplacePublication(agentShop, 'activar una campaña')")
-    expect(campaignGuard).toBeGreaterThanOrEqual(0)
-    expect(campaignGuard).toBeLessThan(campaign.indexOf('activateCampaign(context, campaignId)'))
 
     const listingGuard = listing.indexOf("refuseMarketplacePublication(shop, 'activar un anuncio')")
     expect(listingGuard).toBeGreaterThanOrEqual(0)

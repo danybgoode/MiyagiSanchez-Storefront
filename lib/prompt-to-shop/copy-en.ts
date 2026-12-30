@@ -41,6 +41,7 @@ export const DESCRIBE_COPY_EN = {
     { label: 'Coffee', text: 'I roast specialty coffee and sell it whole bean or ground, in 12 oz and 2 lb bags' },
   ],
   submit: 'Build my shop',
+  submitPuesto: 'Build my Puesto',
   fileLink: 'Already have your catalog in a file?',
   manualLink: 'Build it by hand',
   unverifiable: "We couldn't verify it's you. Reload the page and try again.",

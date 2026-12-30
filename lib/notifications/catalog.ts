@@ -48,9 +48,7 @@ export const COMMUNICATION_DOMAINS = [
   'returns',
   'shipping',
   'print',
-  'launchpad',
   'events',
-  'sweepstakes',
   'promoter',
   'referrals',
   'agent',
@@ -392,50 +390,6 @@ export const COMMUNICATION_CATALOG: readonly CommunicationEntry[] = [
     sender: 'sendPrintSocialReceived', origin: 'app/api/print/social/route.ts',
   },
 
-  // ── Launchpad ───────────────────────────────────────────────────────────────
-  {
-    key: 'launchpad.verification_code',
-    trigger: 'Alguien pide un código para verificar su correo en Launchpad.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'launchpad',
-    sender: 'sendLaunchpadVerificationCode', origin: 'lib/launchpad.ts',
-  },
-  {
-    key: 'launchpad.status',
-    trigger: 'Cambia el estado de una propuesta en Launchpad.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'launchpad',
-    sender: 'sendLaunchpadStatusEmail', origin: 'lib/launchpad.ts',
-  },
-  {
-    key: 'launchpad.published',
-    trigger: 'Se publica una propuesta de Launchpad.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'launchpad',
-    sender: 'sendLaunchpadPublishedEmail', origin: 'lib/launchpad.ts',
-  },
-  {
-    key: 'launchpad.campaign_vote_code',
-    trigger: 'Alguien pide un código para votar en una campaña.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'launchpad',
-    sender: 'sendLaunchpadCampaignVoteCode', origin: 'lib/launchpad-campaigns.ts',
-  },
-  {
-    key: 'launchpad.campaign_coupon',
-    trigger: 'Una campaña alcanza su meta y se emite el cupón al votante.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'launchpad',
-    sender: 'sendLaunchpadCampaignCouponEmail', origin: 'lib/launchpad-campaign-automation.ts',
-  },
-  {
-    key: 'launchpad.campaign_result',
-    trigger: 'Cierra una campaña de Launchpad con resultado.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'launchpad',
-    sender: 'sendLaunchpadCampaignResultEmail', origin: 'lib/launchpad-campaign-automation.ts',
-  },
-  {
-    key: 'launchpad.campaign_voter_unmet',
-    trigger: 'Cierra una campaña sin alcanzar su meta.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'launchpad',
-    sender: 'sendLaunchpadCampaignVoterUnmet', origin: 'lib/launchpad-campaign-automation.ts',
-  },
-
   // ── Events & ticketing ──────────────────────────────────────────────────────
   {
     key: 'events.verification_code',
@@ -448,26 +402,6 @@ export const COMMUNICATION_CATALOG: readonly CommunicationEntry[] = [
     trigger: 'Se confirma el registro a un evento.',
     from: 'platform', to: 'buyer', channels: ['email'], domain: 'events',
     sender: 'sendEventRegistrationConfirmation', origin: 'lib/events.ts',
-  },
-
-  // ── Sweepstakes ─────────────────────────────────────────────────────────────
-  {
-    key: 'sweepstakes.verification_code',
-    trigger: 'Alguien pide un código para participar en un sorteo.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'sweepstakes',
-    sender: 'sendSweepstakesVerificationCode', origin: 'lib/sweepstakes.ts',
-  },
-  {
-    key: 'sweepstakes.winner',
-    trigger: 'Se sortea un ganador.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'sweepstakes',
-    sender: 'sendSweepstakesWinner', origin: 'lib/sweepstakes.ts',
-  },
-  {
-    key: 'sweepstakes.consolation',
-    trigger: 'Se sortea un ganador y se avisa al resto de participantes.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'sweepstakes',
-    sender: 'sendSweepstakesConsolation', origin: 'lib/sweepstakes.ts',
   },
 
   // ── Promoter / founding operator ────────────────────────────────────────────

@@ -64,7 +64,7 @@ export default function EditForm({
   knownMultiVariant = false,
   variantCosts = {},
   variantMlPrices = {},
-  launchpadEnabled = false,
+  excerptEnabled = false,
   initialExcerpt = '',
   inventoryChannelsEnabled = false,
   arrangedOnlyEnabled = false,
@@ -95,11 +95,11 @@ export default function EditForm({
    */
   variantMlPrices?: Record<string, number | null>
   /**
-   * Bookshop launchpad S2.1 — true only for a digital listing while
+   * Bookshop launchpad S2.1 — true only for a digital listing.
    * `launchpad.enabled` is ON (the page pre-ANDs the type + flag). Shows the
    * "Lee un adelanto" excerpt editor; the PDP viewer renders on presence.
    */
-  launchpadEnabled?: boolean
+  excerptEnabled?: boolean
   /** The stored excerpt text (from the Medusa product metadata), '' when none. */
   initialExcerpt?: string
   /**
@@ -303,7 +303,7 @@ export default function EditForm({
       // Excerpt (S2.1) — only sent when the field is available (digital + flag)
       // AND changed; the route normalizes + clears on empty. Sending the raw
       // value keeps the client dumb (the server owns the trim/cap rules).
-      if (launchpadEnabled && excerpt !== initialExcerpt) body.excerpt = excerpt
+      if (excerptEnabled && excerpt !== initialExcerpt) body.excerpt = excerpt
       // Arranged-only delivery (epic, S1.2) — flag-gated at the toggle UI
       // level, but dirty-check by value regardless (same discipline as
       // inventory_mode above).
@@ -397,9 +397,9 @@ export default function EditForm({
         />
       </div>
 
-      {/* Excerpt — "Lee un adelanto" free sample (digital + launchpad.enabled).
+      {/* Excerpt — "Lee un adelanto" free sample (digital listings).
           Stored on the product metadata; renders inline on the PDP. */}
-      {launchpadEnabled && (
+      {excerptEnabled && (
         <div>
           <label className="block text-sm font-medium text-[var(--color-text)] mb-1">
             Adelanto — &quot;Lee un adelanto&quot;

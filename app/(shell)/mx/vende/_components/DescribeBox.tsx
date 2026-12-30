@@ -268,7 +268,7 @@ export default function DescribeBox({
       ) : null}
 
       <Button type="submit" variant="primary" size="lg" disabled={!ready} data-testid="p2s-describe-submit">
-        {planHint === 'puesto' ? 'Armar mi Puesto' : DESCRIBE_COPY.submit}
+        {planHint === 'puesto' ? DESCRIBE_COPY.submitPuesto : DESCRIBE_COPY.submit}
         <i className="iconoir-arrow-right" aria-hidden="true" />
       </Button>
 

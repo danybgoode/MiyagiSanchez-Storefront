@@ -46,7 +46,6 @@ const REAL_MANAGE_ROUTES = new Set([
   '/shop/manage/subscriptions',
   '/shop/manage/content',
   '/shop/manage/eventos',
-  '/shop/manage/sweepstakes',
   '/shop/manage/import',
   '/shop/manage/mercadolibre',
   '/shop/manage/settings',
@@ -143,7 +142,7 @@ test.describe('seller-mode · SELLER_NAV config', () => {
     expect(SELLER_NAV[0].entries.map(e => e.label)).toEqual(['Resumen', 'Pedidos', 'Ofertas', 'Preguntas', 'Vender en persona', 'Cobrar con un link'])
     expect(SELLER_NAV[1].entries.map(e => e.label)).toEqual(['Anuncios', 'Colecciones', 'Canales', 'Mercado Libre', 'Importar catálogo'])
     expect(SELLER_NAV[2].entries.map(e => e.label)).toEqual([
-      'Cupones', 'Suscripciones', 'Contenido', 'Sorteos', 'Analíticas', 'Ganancias', 'Tu plan', 'Tu suscripción',
+      'Cupones', 'Suscripciones', 'Contenido', 'Analíticas', 'Ganancias', 'Tu plan', 'Tu suscripción',
     ])
     expect(SELLER_NAV[3].entries.map(e => e.label)).toEqual(['Mi tienda', 'Configuración'])
   })
@@ -182,7 +181,7 @@ test.describe('seller-mode · filterNavByEnabledFlags (R13 flag-safe nav parity)
     // Nothing else in Crecer was dropped — the group itself survives (7 of 8 left; «Tu plan» and «Tu suscripción» are not flagged).
     const crecer = filtered.find(g => g.key === 'crecer')
     expect(crecer?.entries.map(e => e.label)).toEqual([
-      'Cupones', 'Suscripciones', 'Contenido', 'Sorteos', 'Analíticas', 'Tu plan', 'Tu suscripción',
+      'Cupones', 'Suscripciones', 'Contenido', 'Analíticas', 'Tu plan', 'Tu suscripción',
     ])
   })
 
@@ -190,7 +189,7 @@ test.describe('seller-mode · filterNavByEnabledFlags (R13 flag-safe nav parity)
     const filtered = filterNavByEnabledFlags(SELLER_NAV, new Set<FlagKey>(['ops.profit_enabled']))
     const crecer = filtered.find(g => g.key === 'crecer')
     expect(crecer?.entries.map(e => e.label)).toEqual([
-      'Cupones', 'Suscripciones', 'Contenido', 'Sorteos', 'Analíticas', 'Ganancias', 'Tu plan', 'Tu suscripción',
+      'Cupones', 'Suscripciones', 'Contenido', 'Analíticas', 'Ganancias', 'Tu plan', 'Tu suscripción',
     ])
   })
 
@@ -310,7 +309,7 @@ test.describe('seller-mode · activeSellerNavHref', () => {
     expect(activeSellerNavHref('/shop/manage/analytics')).toBe('/shop/manage/analytics')
     expect(activeSellerNavHref('/shop/manage/subscriptions')).toBe('/shop/manage/subscriptions')
     expect(activeSellerNavHref('/shop/manage/content')).toBe('/shop/manage/content')
-    expect(activeSellerNavHref('/shop/manage/sweepstakes')).toBe('/shop/manage/sweepstakes')
+    expect(activeSellerNavHref('/shop/manage/promotions')).toBe('/shop/manage/promotions')
   })
 
   test('returns null off the seller surface', () => {

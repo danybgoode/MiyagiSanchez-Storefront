@@ -36,40 +36,4 @@ test.describe('seller public-shop share URLs', () => {
       expect(source, file).not.toMatch(/(?:liveUrl|shareUrl|href)=\{?['"`]\/mx\/s\//)
     }
   })
-
-  test('the manuscript-call management link keeps its shop subpath on the platform origin', () => {
-    expect(
-      marketplaceUrl(
-        'https://miyagisanchez.com',
-        '/s/editorial-demo/convocatoria',
-      ),
-    ).toBe('https://miyagisanchez.com/mx/s/editorial-demo/convocatoria')
-
-    const file = 'app/(shell)/shop/manage/convocatoria/page.tsx'
-    const source = readFileSync(path.join(ROOT, file), 'utf8')
-    expect(source).toContain("from '@/lib/market-url'")
-    expect(source).toContain("from '@/lib/market-seo'")
-    expect(source).toContain(
-      "publicUrl={marketplaceUrl(SITE_ORIGIN, `/s/${shop.slug}/convocatoria`, (await getMySeller())?.market)}",
-    )
-    expect(source).not.toContain('publicUrl={`/mx/s/')
-  })
-
-  test('the launchpad shelf API returns an absolute platform collection URL', () => {
-    expect(
-      marketplaceUrl(
-        'https://miyagisanchez.com',
-        '/s/editorial-demo/c/convocatoria',
-      ),
-    ).toBe('https://miyagisanchez.com/mx/s/editorial-demo/c/convocatoria')
-
-    const file = 'app/api/sell/launchpad/shelf/route.ts'
-    const source = readFileSync(path.join(ROOT, file), 'utf8')
-    expect(source).toContain("from '@/lib/market-url'")
-    expect(source).toContain("from '@/lib/market-seo'")
-    expect(source).toContain(
-      'marketplaceUrl(SITE_ORIGIN, `/s/${sellerSlug}/c/${shortSlug}`)',
-    )
-    expect(source).not.toContain('`/mx/s/${state.sellerSlug}/c/${shortSlug}`')
-  })
 })

@@ -199,15 +199,6 @@ test.describe('market route population', () => {
       expect(source, file).not.toContain('window.location.origin')
     }
 
-    const convocatoria = readFileSync(
-      path.join(ROOT, 'app/(shell)/shop/manage/convocatoria/page.tsx'),
-      'utf8',
-    )
-    expect(convocatoria).toContain(
-      'marketplaceUrl(SITE_ORIGIN, `/s/${shop.slug}/convocatoria`, (await getMySeller())?.market)',
-    )
-    expect(convocatoria).not.toContain('publicUrl={`/mx/s/')
-
     const comparte = readFileSync(
       path.join(ROOT, 'app/(shell)/shop/manage/canal-propio/ShareToolsSection.tsx'),
       'utf8',

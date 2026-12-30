@@ -9,11 +9,11 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/shop/manage/catalogo/page.tsx:122",
-        "app/api/ucp/mcp/route.ts:4258",
-        "app/api/ucp/mcp/route.ts:4298",
-        "lib/catalog-bulk.ts:252",
-        "lib/catalog-bulk.ts:504"
+        "app/(shell)/shop/manage/catalogo/page.tsx:124",
+        "app/api/ucp/mcp/route.ts:3863",
+        "app/api/ucp/mcp/route.ts:3903",
+        "lib/catalog-bulk.ts:283",
+        "lib/catalog-bulk.ts:542"
       ]
     },
     {
@@ -23,15 +23,15 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/l/[id]/ListingRenderer.tsx:403",
+        "app/(shell)/l/[id]/ListingRenderer.tsx:510",
         "app/(shell)/sell/edit/[id]/page.tsx:192",
-        "app/(shell)/shop/manage/catalogo/page.tsx:116",
-        "app/api/ucp/catalog/[id]/route.ts:84",
-        "app/api/ucp/catalog/route.ts:118",
-        "app/api/ucp/checkout-session/route.ts:622",
-        "app/api/ucp/mcp/route.ts:1243",
-        "app/api/ucp/mcp/route.ts:1347",
-        "app/api/ucp/mcp/route.ts:2064"
+        "app/(shell)/shop/manage/catalogo/page.tsx:118",
+        "app/api/ucp/catalog/[id]/route.ts:96",
+        "app/api/ucp/catalog/route.ts:135",
+        "app/api/ucp/checkout-session/route.ts:624",
+        "app/api/ucp/mcp/route.ts:1133",
+        "app/api/ucp/mcp/route.ts:1237",
+        "app/api/ucp/mcp/route.ts:1958"
       ]
     },
     {
@@ -42,7 +42,7 @@
       "enforcement": "both",
       "callsites": [
         "app/(shell)/sell/page.tsx:115",
-        "app/(shell)/shop/manage/catalogo/page.tsx:132",
+        "app/(shell)/shop/manage/catalogo/page.tsx:134",
         "lib/checkout-admission-flag.ts:25"
       ]
     },
@@ -53,9 +53,9 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/checkout/page.tsx:217",
-        "app/(shell)/l/[id]/ListingRenderer.tsx:446",
-        "app/api/ucp/checkout-session/route.ts:300"
+        "app/(shell)/checkout/page.tsx:238",
+        "app/(shell)/l/[id]/ListingRenderer.tsx:553",
+        "app/api/ucp/checkout-session/route.ts:301"
       ]
     },
     {
@@ -65,7 +65,7 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/api/checkout/options/route.ts:55"
+        "app/api/checkout/options/route.ts:57"
       ]
     },
     {
@@ -75,7 +75,7 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/(shell)/l/[id]/ListingRenderer.tsx:170"
+        "app/(shell)/l/[id]/ListingRenderer.tsx:225"
       ]
     },
     {
@@ -108,9 +108,9 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/(shell)/checkout/page.tsx:172",
-        "app/(shell)/l/[id]/ListingRenderer.tsx:479",
-        "app/api/ucp/checkout-session/route.ts:331"
+        "app/(shell)/checkout/page.tsx:190",
+        "app/(shell)/l/[id]/ListingRenderer.tsx:586",
+        "app/api/ucp/checkout-session/route.ts:332"
       ]
     },
     {
@@ -141,58 +141,13 @@
       ]
     },
     {
-      "key": "launchpad.enabled",
-      "compileDefault": false,
-      "polarity": "enablement",
-      "criticality": "low",
-      "enforcement": "frontend",
-      "callsites": [
-        "app/(shell)/s/[slug]/convocatoria/page.tsx:64",
-        "app/(shell)/sell/edit/[id]/page.tsx:187",
-        "app/(shell)/shop/manage/convocatoria/campanas/page.tsx:16",
-        "app/(shell)/shop/manage/convocatoria/page.tsx:17",
-        "app/(shell)/shop/manage/settings/page.tsx:53",
-        "app/(shell)/v/[slug]/page.tsx:19",
-        "app/(shell)/v/[slug]/page.tsx:48",
-        "app/api/cron/launchpad-campaigns/route.ts:27",
-        "app/api/launchpad/[slug]/submit/route.ts:39",
-        "app/api/launchpad/[slug]/upload/route.ts:27",
-        "app/api/launchpad/[slug]/verification/route.ts:23",
-        "app/api/launchpad/campaigns/[slug]/verification/route.ts:20",
-        "app/api/launchpad/campaigns/[slug]/vote/route.ts:30",
-        "app/api/sell/launchpad/campaigns/[id]/activate/route.ts:16",
-        "app/api/sell/launchpad/campaigns/[id]/cancel/route.ts:14",
-        "app/api/sell/launchpad/campaigns/[id]/qr/route.ts:15",
-        "app/api/sell/launchpad/campaigns/[id]/route.ts:15",
-        "app/api/sell/launchpad/campaigns/[id]/route.ts:28",
-        "app/api/sell/launchpad/campaigns/options/route.ts:33",
-        "app/api/sell/launchpad/campaigns/route.ts:16",
-        "app/api/sell/launchpad/campaigns/route.ts:27",
-        "app/api/sell/launchpad/shelf/route.ts:119",
-        "app/api/sell/launchpad/shelf/route.ts:97",
-        "app/api/sell/launchpad/submissions/[id]/download/route.ts:21",
-        "app/api/sell/launchpad/submissions/[id]/publish/route.ts:20",
-        "app/api/sell/launchpad/submissions/[id]/route.ts:22",
-        "app/api/sell/launchpad/submissions/route.ts:15",
-        "app/api/sell/listing/[id]/route.ts:156",
-        "app/api/ucp/mcp/route.ts:3525",
-        "app/api/ucp/mcp/route.ts:3571",
-        "app/api/ucp/mcp/route.ts:3600",
-        "app/api/ucp/mcp/route.ts:3640",
-        "app/api/ucp/mcp/route.ts:3709",
-        "app/api/ucp/mcp/route.ts:3744",
-        "app/api/ucp/mcp/route.ts:3778",
-        "app/api/ucp/mcp/route.ts:3813"
-      ]
-    },
-    {
       "key": "mcp.apply_price.enabled",
       "compileDefault": false,
       "polarity": "enablement",
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:4132"
+        "app/api/ucp/mcp/route.ts:3733"
       ]
     },
     {
@@ -202,7 +157,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:2449"
+        "app/api/ucp/mcp/route.ts:2344"
       ]
     },
     {
@@ -212,7 +167,7 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3954"
+        "app/api/ucp/mcp/route.ts:3555"
       ]
     },
     {
@@ -222,7 +177,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:4082"
+        "app/api/ucp/mcp/route.ts:3683"
       ]
     },
     {
@@ -232,7 +187,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:2446"
+        "app/api/ucp/mcp/route.ts:2341"
       ]
     },
     {
@@ -250,7 +205,7 @@
         "app/api/sell/shopify/import/parity/estimate/route.ts:23",
         "app/api/sell/shopify/import/parity/route.ts:17",
         "app/api/sell/shopify/import/route.ts:25",
-        "app/api/ucp/mcp/route.ts:4326",
+        "app/api/ucp/mcp/route.ts:3931",
         "lib/promoter-import-server.ts:60"
       ]
     },
@@ -262,7 +217,7 @@
       "enforcement": "frontend",
       "callsites": [
         "app/(shell)/shop/manage/mercadolibre/page.tsx:30",
-        "app/(shell)/shop/manage/settings/page.tsx:49",
+        "app/(shell)/shop/manage/settings/page.tsx:61",
         "app/api/sell/ml/callback/route.ts:22",
         "app/api/sell/ml/connect/route.ts:24",
         "app/api/sell/ml/disconnect/route.ts:17"
@@ -296,11 +251,11 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/sell/edit/[id]/page.tsx:177",
+        "app/(shell)/sell/edit/[id]/page.tsx:178",
         "app/api/sell/ml/predict/route.ts:18",
         "app/api/sell/ml/publish/route.ts:19",
-        "app/api/ucp/mcp/route.ts:4107",
-        "lib/listing-status.ts:53"
+        "app/api/ucp/mcp/route.ts:3708",
+        "lib/listing-status.ts:51"
       ]
     },
     {
@@ -332,13 +287,13 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/orders/[id]/return-request/[requestId]/route.ts:98",
-        "app/api/orders/[id]/ship-manual/route.ts:59",
-        "app/api/orders/[id]/ship/route.ts:120",
-        "app/api/webhooks/mercadopago/route.ts:176",
-        "app/api/webhooks/mercadopago/route.ts:544",
-        "app/api/webhooks/stripe/route.ts:463",
-        "lib/orders/manual-order-emails.ts:158"
+        "app/api/orders/[id]/return-request/[requestId]/route.ts:100",
+        "app/api/orders/[id]/ship-manual/route.ts:60",
+        "app/api/orders/[id]/ship/route.ts:121",
+        "app/api/webhooks/mercadopago/route.ts:175",
+        "app/api/webhooks/mercadopago/route.ts:537",
+        "app/api/webhooks/stripe/route.ts:459",
+        "lib/orders/manual-order-emails.ts:160"
       ]
     },
     {
@@ -358,7 +313,7 @@
       "criticality": "medium",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/shop/manage/catalogo/page.tsx:127",
+        "app/(shell)/shop/manage/catalogo/page.tsx:129",
         "app/(shell)/shop/manage/profit/page.tsx:32"
       ]
     },
@@ -397,7 +352,7 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/(shell)/l/[id]/ListingRenderer.tsx:424"
+        "app/(shell)/l/[id]/ListingRenderer.tsx:531"
       ]
     },
     {
@@ -426,7 +381,7 @@
         "app/(shell)/mx/vende/promotor/page.tsx:45",
         "app/(shell)/promotor/[code]/page.tsx:39",
         "app/(shell)/promotor/cerrar/page.tsx:20",
-        "app/(shell)/shop/manage/canal-propio/page.tsx:54",
+        "app/(shell)/shop/manage/canal-propio/page.tsx:60",
         "app/api/print/submissions/[id]/checkout/route.ts:100",
         "app/api/promoter/attribute/route.ts:23",
         "app/api/promoter/claim/link/route.ts:23",
@@ -440,6 +395,7 @@
         "app/api/promoter/me/bind/route.ts:24",
         "app/api/promoter/preview/activate/route.ts:57",
         "app/api/promoter/preview/route.ts:38",
+        "app/api/promoter/report/route.ts:20",
         "app/api/promoter/shop/setup/route.ts:33",
         "app/api/promoter/validate-code/route.ts:24",
         "lib/domain-subscription-checkout.ts:90",
@@ -548,9 +504,10 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/sell/armar/cobros/page.tsx:38",
-        "app/(shell)/sell/armar/page.tsx:71",
-        "app/(shell)/shop/manage/settings/[section]/page.tsx:97"
+        "app/(shell)/sell/armar/cobros/page.tsx:40",
+        "app/(shell)/sell/armar/page.tsx:76",
+        "app/(shell)/shop/manage/settings/[section]/page.tsx:103",
+        "app/api/sell/readiness/route.ts:53"
       ]
     },
     {
@@ -560,9 +517,9 @@
       "criticality": "high",
       "enforcement": "both",
       "callsites": [
-        "app/(shell)/shop/manage/settings/[section]/page.tsx:80",
-        "app/api/orders/[id]/ship/route.ts:187",
-        "app/api/orders/[id]/ship/route.ts:392"
+        "app/(shell)/shop/manage/settings/[section]/page.tsx:86",
+        "app/api/orders/[id]/ship/route.ts:189",
+        "app/api/orders/[id]/ship/route.ts:394"
       ]
     },
     {
@@ -577,6 +534,6 @@
     }
   ],
   "typedDynamicCallsites": [
-    "app/(shell)/shop/manage/_components/SellerShellChrome.tsx:46"
+    "app/(shell)/shop/manage/_components/SellerShellChrome.tsx:47"
   ]
 }

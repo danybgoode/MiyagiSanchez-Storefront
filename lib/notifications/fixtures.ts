@@ -420,24 +420,6 @@ export const COMMUNICATION_FIXTURES: Record<string, CommunicationFixture> = {
     mineUrl: `${URL}/impreso/social/muestra`,
   }),
 
-  // ── Launchpad ───────────────────────────────────────────────────────────────
-  'launchpad.verification_code': (to) => email.sendLaunchpadVerificationCode({ to, code: '482913', shopName: SHOP }),
-  'launchpad.status': (to) => email.sendLaunchpadStatusEmail({
-    to, authorName: 'Autor de Muestra', title: 'Cuentos del barrio', shopName: SHOP,
-    status: 'in_review', note: 'Lo estamos leyendo esta semana.',
-  }),
-  'launchpad.published': (to) => email.sendLaunchpadPublishedEmail({
-    to, authorName: 'Autor de Muestra', title: 'Cuentos del barrio', shopName: SHOP, url: LISTING,
-  }),
-  'launchpad.campaign_vote_code': (to) => email.sendLaunchpadCampaignVoteCode({ to, code: '739104', campaignTitle: 'Cuentos del barrio' }),
-  'launchpad.campaign_coupon': (to) => email.sendLaunchpadCampaignCouponEmail({
-    to, campaignTitle: 'Cuentos del barrio', couponCode: 'MUESTRA20', percent: 20, productUrl: LISTING, expiresAt: soon(),
-  }),
-  'launchpad.campaign_result': (to) => email.sendLaunchpadCampaignResultEmail({
-    to, campaignTitle: 'Cuentos del barrio', met: true, voteCount: 128, threshold: 100, couponCode: 'MUESTRA20',
-  }),
-  'launchpad.campaign_voter_unmet': (to) => email.sendLaunchpadCampaignVoterUnmet({ to, campaignTitle: 'Cuentos del barrio' }),
-
   // ── Events & ticketing ──────────────────────────────────────────────────────
   'events.verification_code': (to) => email.sendEventVerificationCode({
     to, code: '204815', locale: 'es', eventTitle: 'Taller de cerámica', eventUrl: LISTING,
@@ -445,19 +427,6 @@ export const COMMUNICATION_FIXTURES: Record<string, CommunicationFixture> = {
   'events.registration_confirmation': (to) => email.sendEventRegistrationConfirmation({
     to, locale: 'es', eventTitle: 'Taller de cerámica', eventUrl: LISTING,
     startsAt: soon(), venueName: 'Casa Ejemplo', venueAddress: 'Av. Ejemplo 123, Roma Norte, CDMX',
-  }),
-
-  // ── Sweepstakes ─────────────────────────────────────────────────────────────
-  'sweepstakes.verification_code': (to) => email.sendSweepstakesVerificationCode({
-    to, code: '618402', locale: 'es', campaignTitle: 'Sorteo de muestra', campaignUrl: LISTING,
-  }),
-  'sweepstakes.winner': (to) => email.sendSweepstakesWinner({
-    to, locale: 'es', campaignTitle: 'Sorteo de muestra', campaignUrl: LISTING,
-  }),
-  'sweepstakes.consolation': (to) => email.sendSweepstakesConsolation({
-    to, locale: 'es', campaignTitle: 'Sorteo de muestra', campaignUrl: LISTING,
-    message: 'Gracias por participar. La próxima puede ser la tuya.',
-    couponCode: 'GRACIAS10',
   }),
 
   // ── Promoter / founding operator ────────────────────────────────────────────

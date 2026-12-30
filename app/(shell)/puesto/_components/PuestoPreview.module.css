@@ -189,7 +189,7 @@
 .wa { background: var(--provider-whatsapp); color: var(--fg-inverse); border-radius: var(--r-pill); }
 .qr summary { list-style: none; display: flex; gap: 6px; align-items: center; justify-content: center; padding: 4px; font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer; }
 .qr summary::-webkit-details-marker { display: none; }
-.qr img { display: block; margin: 8px auto 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.qr img { display: block; margin: 8px auto 0; border: 1px solid var(--border); border-radius: 8px; background: white; }
 .rows > * { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-decoration: none; color: var(--fg); border: 0; border-top: 1px solid var(--border); background: transparent; width: 100%; text-align: left; font: inherit; font-size: 14px; }
 .rows > :first-child { border-top: 0; }
 .rowIcon { width: 34px; height: 34px; border-radius: 50%; background: var(--bg-sunk); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
