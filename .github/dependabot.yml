@@ -1,0 +1,30 @@
+# Dependency updates (1 Dec 2026). The shop had none: no bump ever arrived, security fixes included.
+# oracle-edge mac/deps.py merges what is green (patch/minor, Actions), has an on-call agent review green majors, and
+# lets one adapt the code when a bump breaks CI; what it cannot settle is sent to the devops chat.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # Same reason as the backend: the Medusa SDK moves with the engine, keep it legible on its own.
+      medusa:
+        patterns: ["@medusajs/*"]
+      next-react:
+        patterns: ["next", "react", "react-dom", "@types/react", "@types/react-dom", "eslint-config-next"]
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
