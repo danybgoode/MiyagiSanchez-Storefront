@@ -11,7 +11,9 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const NETWORK = /ECONNREFUSED|fetch failed|connect /
+// Only the first line, and never a failed `expect`: a source-reading spec prints the file it read, and one that merely
+// contained the word "connect" used to pass for a network error and hide a real failure.
+const isNetwork = (message) => !/^(Error: )?expect\(/.test(message) && /ECONNREFUSED|fetch failed|connect /.test(message.split('\n')[0])
 // Specs that inspect `next build` output say so when there is none. CI runs this after the build, so there they count.
 const NO_BUILD = /^Error: UNAVAILABLE — buil[dt]/
 const built = existsSync('.next/BUILD_ID')
@@ -30,7 +32,7 @@ const visit = (suite) => {
     const last = test.results.at(-1)
     if (!last || last.status === 'passed' || last.status === 'skipped') continue
     const message = (last.error?.message ?? last.status).replace(/\u001b\[[0-9;]*m/g, '')
-    if (NETWORK.test(message)) network++
+    if (isNetwork(message)) network++
     else if (!built && NO_BUILD.test(message)) needBuild++
     else real.push(`${spec.file} :: ${spec.title}\n    ${message.split('\n').slice(0, 14).join('\n    ')}`)
   }
