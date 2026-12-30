@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- seller logos are R2/remote, outside the Next Image allow-list. */
 
 import Link from 'next/link'
+import { thumbSrc } from '@/lib/photo'
 import { navEntries } from '@/lib/shop-presentation/sections'
 import { shopInitials } from '@/lib/shop-presentation/chrome'
 import type { SectionConfig, SectionAvailability, SectionKey } from '@/lib/shop-presentation/types'
@@ -64,7 +65,7 @@ export default function ShopHeader({
         {shopName ? (
         <Link href={basePath || '/'} className="shop-identity" aria-label={shopName}>
           {logoUrl ? (
-            <img src={logoUrl} alt="" className="shop-avatar" />
+            <img src={thumbSrc(logoUrl)} alt="" className="shop-avatar" />
           ) : (
             <span className="shop-avatar shop-avatar-fallback" style={{ background: accent, color: accentTextColor }}>
               {shopInitials(shopName)}

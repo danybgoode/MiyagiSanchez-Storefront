@@ -1,6 +1,7 @@
 'use client'
 
 import { BuyerCopyText, useBuyerCopy, useBuyerFormatters } from '@/app/components/BuyerPresentationContext'
+import { thumbSrc } from '@/lib/photo'
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useCart, type CartItem } from './CartContext'
@@ -67,7 +68,7 @@ function SellerGroup({ sellerId, items }: { sellerId: string; items: CartItem[] 
               {item.imageUrl
                 ? (
                   // eslint-disable-next-line @next/next/no-img-element -- seller image URLs are already normalized by the catalog
-                  <img src={item.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  <img src={thumbSrc(item.imageUrl)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 )
                 : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <i className="iconoir-package" style={{ fontSize: 20, color: 'var(--fg-subtle)' }} />

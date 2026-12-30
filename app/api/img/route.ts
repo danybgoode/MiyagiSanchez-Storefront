@@ -33,7 +33,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { imageVaryHeader, resolveImageVariant, selectImageFormat } from '@/lib/image-variant'
-import { encodeImage } from '@/lib/image-encode'
+import { makeVariant, readVariant, type Encoded } from '@/lib/image-variant-store'
 import { resizableImageHosts as allowedHosts } from '@/lib/image-hosts'
 
 export const runtime = 'nodejs'
@@ -41,6 +41,64 @@ export const runtime = 'nodejs'
 const FETCH_TIMEOUT_MS = 10_000
 // Guard against a runaway origin response inflating memory before sharp gets to shrink it.
 const MAX_SOURCE_BYTES = 25 * 1024 * 1024
+
+class SourceError extends Error {
+  constructor(message: string, readonly status: number) { super(message) }
+}
+
+/** Download the original, bounded in time and size. Throws a SourceError carrying the status to answer. */
+async function loadSource(parsed: URL): Promise<Buffer> {
+  let upstream: Response
+  try {
+    // redirect: 'error' — the hostname allow-list above only validated the
+    // INITIAL url. Without this, Node would transparently follow up to 20
+    // redirects and never re-check the Location host, so a 3xx response from
+    // an allow-listed origin (the Supabase project host especially — it's a
+    // generic multi-tenant domain, not one we control end-to-end) could pivot
+    // this server-side fetch anywhere. Our own R2/Supabase image URLs never
+    // legitimately redirect, so erroring out is correct, not just safe.
+    upstream = await fetch(parsed.toString(), { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), redirect: 'error' })
+  } catch {
+    throw new SourceError('no se pudo descargar la imagen de origen.', 502)
+  }
+  if (!upstream.ok || !upstream.body) {
+    throw new SourceError('imagen de origen no disponible.', 502)
+  }
+  const upstreamType = upstream.headers.get('content-type') ?? ''
+  if (!upstreamType.startsWith('image/')) {
+    throw new SourceError('el recurso de origen no es una imagen.', 415)
+  }
+  const upstreamLen = Number(upstream.headers.get('content-length') ?? '0')
+  if (upstreamLen > MAX_SOURCE_BYTES) {
+    throw new SourceError('imagen de origen demasiado grande.', 413)
+  }
+
+  // Stream with a running byte counter instead of `await upstream.arrayBuffer()`
+  // — content-length is advisory (absent on a chunked response, or simply
+  // wrong), and arrayBuffer() would buffer the ENTIRE body into memory before
+  // any size check ran. Cancel the read the moment the running total crosses
+  // the cap, so a chunked large image — even from an allowed origin — can't
+  // spike memory regardless of what header it claimed.
+  const reader = upstream.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      if (total > MAX_SOURCE_BYTES) {
+        await reader.cancel('source too large').catch(() => {})
+        throw new SourceError('imagen de origen demasiado grande.', 413)
+      }
+      chunks.push(value)
+    }
+  } catch (error) {
+    if (error instanceof SourceError) throw error
+    throw new SourceError('no se pudo descargar la imagen de origen.', 502)
+  }
+  return Buffer.concat(chunks)
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
@@ -62,73 +120,23 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'host de origen no permitido.' }, { status: 400 })
   }
 
-  let upstream: Response
-  try {
-    // redirect: 'error' — the hostname allow-list above only validated the
-    // INITIAL url. Without this, Node would transparently follow up to 20
-    // redirects and never re-check the Location host, so a 3xx response from
-    // an allow-listed origin (the Supabase project host especially — it's a
-    // generic multi-tenant domain, not one we control end-to-end) could pivot
-    // this server-side fetch anywhere. Our own R2/Supabase image URLs never
-    // legitimately redirect, so erroring out is correct, not just safe.
-    upstream = await fetch(parsed.toString(), { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), redirect: 'error' })
-  } catch {
-    return NextResponse.json({ error: 'no se pudo descargar la imagen de origen.' }, { status: 502 })
-  }
-  if (!upstream.ok || !upstream.body) {
-    return NextResponse.json({ error: 'imagen de origen no disponible.' }, { status: 502 })
-  }
-  const upstreamType = upstream.headers.get('content-type') ?? ''
-  if (!upstreamType.startsWith('image/')) {
-    return NextResponse.json({ error: 'el recurso de origen no es una imagen.' }, { status: 415 })
-  }
-  const upstreamLen = Number(upstream.headers.get('content-length') ?? '0')
-  if (upstreamLen > MAX_SOURCE_BYTES) {
-    return NextResponse.json({ error: 'imagen de origen demasiado grande.' }, { status: 413 })
-  }
-
-  // Stream with a running byte counter instead of `await upstream.arrayBuffer()`
-  // — content-length is advisory (absent on a chunked response, or simply
-  // wrong), and arrayBuffer() would buffer the ENTIRE body into memory before
-  // any size check ran. Cancel the read the moment the running total crosses
-  // the cap, so a chunked large image — even from an allowed origin — can't
-  // spike memory regardless of what header it claimed.
-  const reader = upstream.body.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  try {
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      total += value.byteLength
-      if (total > MAX_SOURCE_BYTES) {
-        await reader.cancel('source too large').catch(() => {})
-        return NextResponse.json({ error: 'imagen de origen demasiado grande.' }, { status: 413 })
-      }
-      chunks.push(value)
-    }
-  } catch {
-    return NextResponse.json({ error: 'no se pudo descargar la imagen de origen.' }, { status: 502 })
-  }
-  const srcBuf = Buffer.concat(chunks)
-
   const format = selectImageFormat(fixedFormat, req.headers.get('accept') ?? '')
+  const shape = { width, quality, format }
 
-  let outBuf: Buffer
-  let outType: string
+  // Stored already? Then no download and no encode. Otherwise make it once, queued (lib/image-variant-store.ts).
+  let encoded: Encoded
   try {
-    const encoded = await encodeImage(srcBuf, { width, quality, format })
-    outBuf = encoded.body
-    outType = encoded.contentType
+    encoded = (await readVariant(src, shape)) ?? (await makeVariant(src, shape, () => loadSource(parsed)))
   } catch (err) {
+    if (err instanceof SourceError) return NextResponse.json({ error: err.message }, { status: err.status })
     console.error('[api/img] sharp transform failed:', err instanceof Error ? err.message : err)
     return NextResponse.json({ error: 'no se pudo procesar la imagen.' }, { status: 500 })
   }
 
-  return new NextResponse(new Uint8Array(outBuf), {
+  return new NextResponse(new Uint8Array(encoded.body), {
     status: 200,
     headers: {
-      'Content-Type': outType,
+      'Content-Type': encoded.contentType,
       // Long-lived + immutable: the URL fully encodes (source url, width, quality),
       // so a different image is a different URL. Matches the bucket-level
       // Cache-Control this sprint also sets on new R2 uploads (lib/r2.ts).

@@ -1,4 +1,5 @@
 import type { Listing, Shop } from '@/lib/types'
+import { photoAttrs } from '@/lib/photo'
 import type { HeroSettings } from '@/lib/shop-settings/types'
 import { formatPrice } from '@/lib/listings'
 import { httpUrl } from '@/lib/settings-import'
@@ -88,7 +89,7 @@ export default function HeroSection({
         {/* Remote seller-authored URLs are not constrained to a Next Image allow-list. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={promoImage}
+          {...photoAttrs(promoImage, '(min-width: 1152px) 1120px, 100vw')}
           alt=""
           className="absolute inset-0 w-full h-full object-cover"
         />

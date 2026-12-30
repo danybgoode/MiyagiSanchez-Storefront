@@ -1,6 +1,7 @@
 import type { Listing } from './types'
 import { CATEGORIES } from './types'
 import { CACHE } from './cache-policy'
+import { isShopClaimed } from './claim'
 
 /**
  * Homepage Polish — Dirección B · Sprint 2: the curation + category-count logic,
@@ -127,6 +128,14 @@ function ageMs(createdAt: string, now: number): number {
 }
 
 /**
+ * What the Mexico home may show (Daniel, 2026-12-30): a photo, and a shop somebody has claimed, since nobody can buy from
+ * an unclaimed import. Those shops keep their own pages and stay in search. Applies to pins too.
+ */
+export function onMexicoHome(l: Listing): boolean {
+  return (l.images?.length ?? 0) > 0 && isShopClaimed(l.shop)
+}
+
+/**
  * Qualifies for the Selección. Every listing must be active/published with ≥1 image
  * (no broken Destacado). A **pin is authoritative** past there: it qualifies
  * regardless of price (the "Sin precio" events/agenda/art the admin curates) and
@@ -140,6 +149,8 @@ export function isQualifying(l: Listing, now: number): boolean {
   if (isPinned(l)) return true // a pin overrides BOTH the price and the freshness gates
   const hasPrice = l.price_cents != null
   if (!hasPrice) return false
+  // The age limit kept stale imports out. A claimed shop's product is on sale until its owner says otherwise.
+  if (isShopClaimed(l.shop)) return true
   return ageMs(l.created_at, now) <= MAX_AGE_DAYS * DAY_MS
 }
 

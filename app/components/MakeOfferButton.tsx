@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- offer previews preserve arbitrary seller-hosted image URLs. */
 
 import { BuyerCopyText, useBuyerCopy } from '@/app/components/BuyerPresentationContext'
+import { thumbSrc } from '@/lib/photo'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { usePathname, useRouter } from 'next/navigation'
@@ -378,7 +379,7 @@ export default function MakeOfferButton({ listing, isSignedIn, skipActiveOfferRe
             {/* Listing context */}
             <div className="flex items-center gap-3" style={{ margin: '0 20px 16px', padding: '12px', background: 'var(--bg-sunk)', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
               {listing.imageUrl ? (
-                <img src={listing.imageUrl} alt={listing.title} style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
+                <img src={thumbSrc(listing.imageUrl)} alt={listing.title} style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
               ) : (
                 <div style={{ width: 48, height: 48, background: 'var(--bg-sunk)', borderRadius: 8, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <i className="iconoir-package" style={{ fontSize: 24, color: 'var(--fg-subtle)' }} />

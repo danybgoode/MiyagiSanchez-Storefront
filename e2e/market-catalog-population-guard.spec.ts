@@ -309,7 +309,8 @@ test.describe('population guard · owned detail is a real seller boundary', () =
     expect(listingPage).toContain('getOwnedShopListing(channelSlug, id)')
     expect(listingPage).toContain('getOwnedShopPriceGrid(channelSlug, id)')
     expect(listingPage).toContain('resolveOwnedPriceGridForPdp')
-    expect(listingPage).toMatch(/if\s*\(\s*channelSlug\s*&&\s*!priceGrid\s*\)\s*notFound\(\)/)
+    // A priced product whose ladder cannot be read is refused; one with no price at all opens («Precio a consultar»).
+    expect(listingPage).toMatch(/if\s*\(\s*channelSlug\s*&&\s*!priceGrid\s*&&\s*listing\.price_cents\s*!=\s*null\s*\)\s*notFound\(\)/)
     expect(listingPage).not.toContain('searchParams')
   })
 

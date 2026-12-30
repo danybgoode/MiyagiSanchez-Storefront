@@ -6,6 +6,7 @@ import { BuyerCopyText, useBuyerCopy } from '@/app/components/BuyerPresentationC
 import { useState, useRef, useEffect, useCallback, type ReactNode, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { wrapIndex, indexFromScroll } from '@/lib/gallery'
+import { photoAttrs, thumbSrc } from '@/lib/photo'
 
 type GalleryImage = { url: string; alt?: string | null }
 
@@ -182,7 +183,7 @@ export default function Gallery({
           {images.map((img, i) => (
             <img
               key={i}
-              src={img.url}
+              {...photoAttrs(img.url, '(min-width: 768px) 46vw, 100vw')}
               alt={img.alt ?? `${title} — imagen ${i + 1} de ${count}`}
               onClick={() => {
                 setActive(i)
@@ -198,7 +199,7 @@ export default function Gallery({
 
         {/* DESKTOP — single active image */}
         <img
-          src={images[active].url}
+          {...photoAttrs(images[active].url, '(min-width: 768px) 46vw, 100vw')}
           alt={images[active].alt ?? `${title} — imagen ${active + 1} de ${count}`}
           onClick={() => setLightbox(true)}
           fetchPriority={active === 0 ? 'high' : undefined}
@@ -304,7 +305,7 @@ export default function Gallery({
               }}
             >
               <img
-                src={img.url}
+                src={thumbSrc(img.url)}
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -412,7 +413,7 @@ function Lightbox({
       </button>
 
       <img
-        src={images[index].url}
+        {...photoAttrs(images[index].url, '92vw')}
         alt={images[index].alt ?? `${title} — imagen ${index + 1} de ${count}`}
         onClick={(e) => e.stopPropagation()}
         style={{ maxWidth: '92vw', maxHeight: '88vh', objectFit: 'contain', display: 'block' }}

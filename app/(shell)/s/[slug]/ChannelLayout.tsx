@@ -1,4 +1,5 @@
 import { BuyerCopyText } from '@/app/components/BuyerPresentationContext'
+import { thumbSrc } from '@/lib/photo'
 import LanguageSwitch from '@/app/components/LanguageSwitch'
 import type { SiteLanguage } from '@/lib/site-language'
 /* eslint-disable @next/next/no-img-element -- seller-hosted logos are rendered from arbitrary remote domains. */
@@ -67,7 +68,7 @@ export default function ChannelLayout({
           <Link href="/" className="flex items-center gap-2.5 no-underline min-w-0">
             {logoUrl ? (
               <img
-                src={logoUrl}
+                src={thumbSrc(logoUrl)}
                 alt={shopName}
                 className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-black/10"
               />

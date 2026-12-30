@@ -1,4 +1,5 @@
 import { BuyerCopyText } from '@/app/components/BuyerPresentationContext'
+import { thumbSrc } from '@/lib/photo'
 /* eslint-disable @next/next/no-img-element -- seller logos may use arbitrary remote hosts */
 import Link from 'next/link'
 import type { Shop } from '@/lib/types'
@@ -57,7 +58,7 @@ export default function SellerTrustCard({
         <div className="flex items-center gap-3" style={{ padding: '14px 16px' }}>
           <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--accent-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             {shop.logo_url ? (
-              <img src={shop.logo_url as unknown as string} alt={shop.name} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} />
+              <img src={thumbSrc(shop.logo_url as unknown as string)} alt={shop.name} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} />
             ) : (
               <i className="iconoir-shop" style={{ fontSize: 20, color: 'var(--accent)' }} />
             )}

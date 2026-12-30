@@ -22,14 +22,9 @@ import { logPersonalizationFetchFailure, type HomePersonalization } from '@/lib/
  * collapsed to `data === null` and both slots just returned `null` until the fetch
  * landed, which is what caused the homepage pop-in.
  *
- * `storeUrl`/`publishableApiKey` are passed as props from the Server Component parent
- * (`app/(site)/page.tsx`), which reads them server-side at request time — the same
- * pattern `<ClerkProvider>` (`app/layout.tsx`) uses internally. Reading them here via
- * `process.env.NEXT_PUBLIC_*` directly (the original approach) requires Next to inline
- * the value at `next build` time; the Cloud Run image build never passes those as Docker
- * build-args, so the client bundle silently fell back to `http://localhost:9000` / `""`
- * for every visitor since the Vercel→Cloud Run cutover — not a CORS issue, despite what
- * this comment used to say (see `sprint-1.md` Story 1.1 for the live-bundle evidence).
+ * The browser asks OUR site (`/api/home/personalization`), which asks the backend. It used to call the backend by the
+ * address the server uses, `http://medusa:8080` since the Oracle move, which no browser can reach, so every signed-in
+ * visitor silently got nothing (audit, 2026-12-30). `publishableApiKey` still comes from the page: it names the market.
  */
 
 type HomePersonalizationContextValue = {
@@ -45,9 +40,7 @@ type HomePersonalizationContextValue = {
    * `isSignedIn && !data` is ambiguous on its own: it means "in flight" before the fetch
    * settles and "we tried and got nothing" after. Without this third state a failed fetch
    * shimmers a skeleton forever instead of degrading to nothing, and failure is a routine
-   * outcome here, not a corner case — the S3 endpoint's CORS admits the prod origin only
-   * (so every preview fails it), and the bundle once fell back to `localhost:9000` for
-   * every visitor (see the storeUrl note above). Skeleton on `!settled`, never on `!data`. */
+   * outcome here, not a corner case (see the note above). Skeleton on `!settled`, never on `!data`. */
   settled: boolean
 }
 
@@ -64,11 +57,9 @@ export function useHomePersonalization(): HomePersonalizationContextValue {
 
 export default function HomePersonalizationProvider({
   children,
-  storeUrl,
   publishableApiKey,
 }: {
   children: React.ReactNode
-  storeUrl: string
   publishableApiKey: string
 }) {
   const { isLoaded, isSignedIn, userId, getToken } = useAuth()
@@ -97,7 +88,7 @@ export default function HomePersonalizationProvider({
       try {
         const token = await getToken()
         if (!token || cancelled) return
-        const res = await fetch(`${storeUrl}/store/home/personalization`, {
+        const res = await fetch('/api/home/personalization', {
           headers: {
             'x-publishable-api-key': publishableApiKey,
             Authorization: `Bearer ${token}`,
@@ -125,7 +116,7 @@ export default function HomePersonalizationProvider({
     return () => {
       cancelled = true
     }
-  }, [isLoaded, isSignedIn, userId, sessionKey, getToken, storeUrl, publishableApiKey])
+  }, [isLoaded, isSignedIn, userId, sessionKey, getToken, publishableApiKey])
 
   // A result only counts for the session that produced it — see the `fetched` note above.
   const settled = fetched?.key === sessionKey
