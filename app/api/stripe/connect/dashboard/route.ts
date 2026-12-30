@@ -11,6 +11,7 @@ import { currentUser } from '@clerk/nextjs/server'
 import { stripe } from '@/lib/stripe'
 import { db } from '@/lib/supabase'
 import { getShopStripe } from '@/lib/stripe'
+import { ownShop } from '@/lib/active-shop'
 
 export async function GET() {
   // These are all internal redirects (never sent to a third party as a
@@ -29,9 +30,7 @@ export async function GET() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
 
   if (!shop) {

@@ -4,6 +4,7 @@ import { isEnabled } from '@/lib/flags'
 import { db } from '@/lib/supabase'
 import { decideSatisfaction, satisfactionAnswered, withSatisfactionAnswered } from '@/lib/growth-track'
 import { sendGrowthSatisfaction } from '@/lib/growth-engine'
+import { ownShop } from '@/lib/active-shop'
 
 // A merchant's answer to "¿Te ayudó la guía?" (golden-frijoles satisfied-ask), forwarded as Golden Frijoles' standard
 // rating. Same shape as ../track: Clerk-authed (the user id is the session's, never the body's), gated by
@@ -39,9 +40,7 @@ export async function POST(req: NextRequest) {
   const { data: shop, error: shopErr } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   if (shopErr) return NextResponse.json({ error: 'shop_lookup_failed' }, { status: 500 })
   if (!shop) return NextResponse.json({ error: 'no_shop' }, { status: 404 })

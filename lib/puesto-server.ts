@@ -13,9 +13,11 @@ import { db } from '@/lib/supabase'
 import { ensureShop } from '@/lib/ensure-shop'
 import { lookupSeller } from '@/lib/prompt-to-shop/claim-server'
 import { tg } from '@/lib/telegram'
-import { readOwnedShop, resolvePlan } from '@/lib/plan-server'
+import { resolvePlan } from '@/lib/plan-server'
+import { readOwnedShop } from '@/lib/owned-shop-server'
 import { PLAN_PUESTO_KEY, buildPlanPuesto, guardFor, hasPuestoMarker } from '@/lib/plan'
 import { decidePuestoCap, liveFromStatusCounts, puestoName, PUESTO_FULL_MESSAGE, type CapDecision } from '@/lib/puesto'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -79,7 +81,7 @@ export async function stampPuestoMarker(userId: string): Promise<boolean> {
 export async function countLiveListings(clerkJwt: string): Promise<number | null> {
   try {
     const res = await fetch(`${MEDUSA_BASE}/store/sellers/me/products?limit=1`, {
-      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       cache: 'no-store',
     })
     if (res.status === 404) return 0

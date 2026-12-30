@@ -14,6 +14,7 @@ import type {
   ReturnsPolicySettings, SettingsTree, OffersSettings, OrdersSettings, NotificationsSettings,
 } from '@/lib/shop-settings/types'
 import type { Metadata } from 'next'
+import { ownShop } from '@/lib/active-shop'
 
 // Per-section registry. Every section now lives in its own component, code-split
 // into its own chunk via next/dynamic (the 4,200-line monolith was deleted in
@@ -68,9 +69,7 @@ export default async function SettingsSectionPage({
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, name, description, location, logo_url, metadata, mp_enabled, ucp_webhook_url, ucp_webhook_secret, calcom_api_key, custom_domain, custom_domain_verified')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
 
   if (!shop) redirect('/sell')

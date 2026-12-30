@@ -10,6 +10,7 @@
  */
 
 import type { CatalogImportRow } from './catalog-import'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -74,7 +75,7 @@ export async function createSellerProduct(
 ): Promise<CreateProductResult> {
   const res = await deps.fetch(`${MEDUSA_BASE}/store/sellers/me/products`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+    headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
     body: JSON.stringify(body),
     ...(options.timeoutMs ? { signal: AbortSignal.timeout(options.timeoutMs) } : {}),
   })

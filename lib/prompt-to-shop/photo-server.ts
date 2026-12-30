@@ -9,7 +9,7 @@ import { shapeOf } from '@/lib/business-shape'
 import 'server-only'
 import { screenText } from './screen'
 import { screenDeps } from './screen-server'
-import { resolveMyPlan } from '@/lib/plan-server'
+import { resolveMyPlan } from '@/lib/owned-shop-server'
 import { allowanceFor } from '@/lib/plan-allowances'
 import { db } from '@/lib/supabase'
 import { checkRateLimit } from '@/lib/ratelimit'
@@ -29,6 +29,7 @@ import {
   type PhotoHosts,
 } from './photo'
 import { MODEL_CONFIGURED, MODEL_VIA, callModelBody } from './server'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -195,7 +196,7 @@ const MAX_PAGES = 10
 async function productsPage(clerkJwt: string, offset: number): Promise<{ listings: SellerListing[]; count: number } | null> {
   try {
     const res = await fetch(`${MEDUSA_BASE}/store/sellers/me/products?limit=${PAGE}&offset=${offset}`, {
-      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       cache: 'no-store',
     })
     if (!res.ok) return null

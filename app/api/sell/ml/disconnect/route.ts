@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { disconnectMlForSeller } from '@/lib/ml-connection'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * DELETE /api/sell/ml/disconnect — disconnect the seller's Mercado Libre account.
@@ -21,9 +22,7 @@ export async function DELETE() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (!shop?.slug) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 

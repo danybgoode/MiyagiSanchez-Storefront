@@ -17,6 +17,7 @@ import { applyStoreConfig } from '@/lib/apply-config-manifest'
 import { chatTokenSecret } from './server'
 import { purgeCutoff, type ClaimedThread, type HandoffShop, type LeaveDeps, type ReplyDeps } from './handoff'
 import { withEmailMarket } from '@/lib/email-market'
+import { ownShop } from '@/lib/active-shop'
 
 const escapeHtml = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string)
 
@@ -128,7 +129,7 @@ export function replyDeps(owner: { clerkUserId: string; clerkJwt: string | null 
       if (read.shop.clerk_user_id !== owner.clerkUserId) return 'unavailable'
       // …and it must be the shop the write lands on: `applyStoreConfig` writes the caller's OLDEST shop. Today no owner
       // has two (checked 2026-11-04), but nothing enforces it — never write one shop's FAQ into another (PR #470 review).
-      const { data: target } = await db.from('marketplace_shops').select('slug').eq('clerk_user_id', owner.clerkUserId).order('created_at', { ascending: true }).limit(1).maybeSingle()
+      const { data: target } = await db.from('marketplace_shops').select('slug').match(await ownShop(owner.clerkUserId)).maybeSingle()
       if ((target as { slug?: string } | null)?.slug !== shopSlug) return 'unavailable'
       return ((read.shop.metadata as { settings?: { faq?: unknown } } | null)?.settings?.faq) ?? null
     },

@@ -4903,7 +4903,6 @@
     "s_5734594d58c2866a": "Solo los compradores más confiables de la plataforma.",
     "s_574666cd62b6c458": "Selecciona un estado",
     "s_57f6f09bbdd77eb5": "Cal.com conectado correctamente.",
-    "s_57fb63109d5f6b20": "Esta tienda es \"muy personalizada\".",
     "s_588020a65eabf83e": "¿Tu catálogo está en un CSV o en Mercado Libre? Tráelo como lo tengas →",
     "s_58c605f58fd9878d": "Cantidad disponible",
     "s_58d681832261b179": "(punto medio)",
@@ -6286,7 +6285,10 @@
     "s_fce4e714eca4e074": "Pon $0 si el evento es gratis: la gente se registra y recibe su boleto por correo.",
     "s_fef12c38e9cee1a0": "No se pudo iniciar el pago. Intenta de nuevo.",
     "s_ffe16d46910d58f4": "Guardar como pregunta frecuente (el chat la responde la próxima vez)",
-    "s_42a4354b1bb2507f": "Las suscripciones todavía no están disponibles para tiendas de Estados Unidos."
+    "s_42a4354b1bb2507f": "Las suscripciones todavía no están disponibles para tiendas de Estados Unidos.",
+    "s_3e33fa6e20411529": "Tienda en la que estás trabajando",
+    "s_3f88850d85737f6e": "No se pudo cambiar. Intenta de nuevo.",
+    "s_6166f40242191064": "Esta tienda es «muy personalizada»."
   },
   "promotorPanel": {
     "header": {

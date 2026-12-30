@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
-import { resolveMyPlan } from '@/lib/plan-server'
+import { resolveMyPlan } from '@/lib/owned-shop-server'
 import { readPlanLegacyState } from '@/lib/plan'
 import { hasPlanPause } from '@/lib/plan-pause'
 import { negocioPageView } from '@/lib/negocio-page'

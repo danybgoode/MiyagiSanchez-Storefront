@@ -33,6 +33,7 @@
     "app/(shell)/shop/manage/SetupGuideCard.tsx",
     "app/(shell)/shop/manage/SetupGuideSatisfaction.tsx",
     "app/(shell)/shop/manage/_components/SellerShellChrome.tsx",
+    "app/(shell)/shop/manage/_components/ShopSwitcher.tsx",
     "app/(shell)/shop/manage/analytics/AnalyticsClient.tsx",
     "app/(shell)/shop/manage/analytics/page.tsx",
     "app/(shell)/shop/manage/canal-propio/CanalPropioClient.tsx",
@@ -946,7 +947,9 @@
       "keys": [
         "s_2b7e61fedd557d8c",
         "s_a59bdfb20a4ebc28",
+        "s_3f88850d85737f6e",
         "s_01498fa31d5a344a",
+        "s_3e33fa6e20411529",
         "s_f9e63aa43ae0cd57",
         "s_60f80e121d2db2a8"
       ]
@@ -3146,7 +3149,7 @@
     {
       "file": "app/(shell)/shop/manage/shopify/import/parity/[batchId]/page.tsx",
       "keys": [
-        "s_57fb63109d5f6b20",
+        "s_6166f40242191064",
         "s_51018a07d1a47964",
         "s_8cd693abb7c47ac6",
         "s_e7f0e6d956c17ec8",
@@ -7915,6 +7918,10 @@
       "source": "Nueva etiqueta…"
     },
     {
+      "key": "s_3e33fa6e20411529",
+      "source": "Tienda en la que estás trabajando"
+    },
+    {
       "key": "s_3e4b78c02901e1a1",
       "source": "El primer nivel debe empezar en 1 pieza."
     },
@@ -7977,6 +7984,10 @@
     {
       "key": "s_3f7a2a0a7f88363d",
       "source": "Validando…"
+    },
+    {
+      "key": "s_3f88850d85737f6e",
+      "source": "No se pudo cambiar. Intenta de nuevo."
     },
     {
       "key": "s_3fbc59fee4ead018",
@@ -9019,10 +9030,6 @@
       "source": "Cal.com conectado correctamente."
     },
     {
-      "key": "s_57fb63109d5f6b20",
-      "source": "Esta tienda es \"muy personalizada\"."
-    },
-    {
       "key": "s_5835c4b354bc6c21",
       "source": "API key inválida: {0}"
     },
@@ -9437,6 +9444,10 @@
     {
       "key": "s_614984de9909b9d3",
       "source": "Cuando tu pedido se envía y cuando llega."
+    },
+    {
+      "key": "s_6166f40242191064",
+      "source": "Esta tienda es «muy personalizada»."
     },
     {
       "key": "s_616cb218a65b982f",

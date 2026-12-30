@@ -12,17 +12,18 @@ import 'server-only'
 import { db } from '@/lib/supabase'
 import { closeMlProduct, publishMlProduct } from '@/lib/ml-publish-bridge'
 import { resolveMlSyncEntitlement } from '@/lib/ml-sync-entitlement-server'
+import { ownShop, activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 
-function medusaFetch(path: string, clerkJwt: string, options?: RequestInit) {
+async function medusaFetch(path: string, clerkJwt: string, options?: RequestInit) {
   return fetch(`${MEDUSA_BASE}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
       ...(options?.headers ?? {}),
     },
   })
@@ -32,9 +33,7 @@ export async function getShopSlug(userId: string): Promise<string | null> {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   return shop?.slug ?? null
 }
@@ -49,9 +48,7 @@ export async function isMlSyncEntitled(userId: string): Promise<boolean> {
     const { data: shop } = await db
       .from('marketplace_shops')
       .select('id, metadata')
-      .eq('clerk_user_id', userId)
-      .order('created_at', { ascending: true })
-      .limit(1)
+      .match(await ownShop(userId))
       .maybeSingle()
     const entitlement = await resolveMlSyncEntitlement(shop?.metadata, { sellerClerkId: userId, shopId: shop?.id })
     return entitlement.entitled

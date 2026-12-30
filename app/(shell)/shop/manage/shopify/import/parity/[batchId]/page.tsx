@@ -8,6 +8,7 @@ import { VERY_CUSTOM_LISTING_THRESHOLD, type ParityVerdict } from '@/lib/migrati
 import { SellerBreadcrumb } from '../../../../SellerBreadcrumb'
 import MigrationEstimateCard from './MigrationEstimateCard'
 import type { Metadata } from 'next'
+import { ownShop } from '@/lib/active-shop'
 
 export const metadata: Metadata = { title: 'Reporte de paridad — Shopify' }
 
@@ -39,9 +40,7 @@ export default async function ShopifyParityPage({
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   if (!shop?.slug) redirect('/sell')
 
@@ -82,7 +81,7 @@ export default async function ShopifyParityPage({
             background: 'var(--warning-soft)', color: 'var(--warning)', fontSize: 14,
           }}
         >
-          <strong>Esta tienda es "muy personalizada".</strong> {report.veryCustomReason}{' '}
+          <strong>Esta tienda es «muy personalizada».</strong> {report.veryCustomReason}{' '}
           Un consultor de Miyagi te contactará directamente para revisar tu caso.
         </div>
       )}

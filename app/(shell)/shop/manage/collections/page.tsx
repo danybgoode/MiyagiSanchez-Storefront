@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { currentUser, auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import CollectionsClient, { type Collection } from './CollectionsClient'
+import { ownShop, activeShopHeader } from '@/lib/active-shop'
 
 export const metadata = { title: 'Colecciones — Mi tienda' }
 
@@ -15,9 +16,7 @@ export default async function CollectionsPage() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, name')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
 
   if (!shop) redirect('/sell')
@@ -30,7 +29,7 @@ export default async function CollectionsPage() {
       const res = await fetch(`${MEDUSA_BASE}/store/sellers/me/collections`, {
         headers: {
           'x-publishable-api-key': PUB_KEY,
-          Authorization: `Bearer ${clerkJwt}`,
+          Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
         },
         cache: 'no-store',
       })

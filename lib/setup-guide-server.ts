@@ -7,6 +7,7 @@ import 'server-only'
 import { db } from '@/lib/supabase'
 import { DELETED_STATUS } from '@/lib/listing-lifecycle'
 import { GUIDE_SHOP_COLUMNS, type GuideShopRow } from './setup-guide-source'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * The merchant's guide row: their FIRST `marketplace_shops` row by creation, exactly as Resumen has always read it.
@@ -16,9 +17,7 @@ export async function fetchGuideShop(clerkUserId: string): Promise<(GuideShopRow
   const { data, error } = await db
     .from('marketplace_shops')
     .select(`id, ${GUIDE_SHOP_COLUMNS}`)
-    .eq('clerk_user_id', clerkUserId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(clerkUserId))
     .maybeSingle()
   if (error) return undefined
   return (data as (GuideShopRow & { id: string }) | null) ?? null

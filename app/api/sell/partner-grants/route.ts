@@ -23,6 +23,7 @@ import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { tg } from '@/lib/telegram'
+import { ownShop } from '@/lib/active-shop'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,9 +37,7 @@ async function getOwnShop(userId: string): Promise<OwnShop | null> {
   const { data: shop, error } = await db
     .from('marketplace_shops')
     .select('id, slug, name')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (error || !shop) return null
   return shop as OwnShop

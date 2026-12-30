@@ -8,6 +8,7 @@ import { orderedSections, MANUAL_KEYS } from '@/lib/shop-settings/taxonomy'
 import { isEnabled } from '@/lib/flags'
 import { computeShopCompletion, completedSectionKeys, type ShopRow } from '@/lib/setup-guide'
 import GuideRestoreToggle from './GuideRestoreToggle'
+import { ownShop } from '@/lib/active-shop'
 
 export const metadata = { title: { absolute: 'Configuración — Miyagi Sánchez' } }
 
@@ -45,9 +46,7 @@ export default async function SettingsIndexPage() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, name, description, logo_url, metadata, mp_enabled, custom_domain, ucp_webhook_url')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
 
   if (!shop) redirect('/sell')

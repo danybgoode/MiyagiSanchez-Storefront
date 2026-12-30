@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 
-function medusaFetch(path: string, clerkJwt: string, options?: RequestInit) {
+async function medusaFetch(path: string, clerkJwt: string, options?: RequestInit) {
   return fetch(`${MEDUSA_BASE}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
       ...(options?.headers ?? {}),
     },
   })

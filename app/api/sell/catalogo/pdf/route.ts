@@ -5,6 +5,7 @@ import { getClientIp } from '@/lib/ratelimit'
 import { serveCatalogPdf } from '@/lib/share-kit/catalog-pdf'
 import { catalogPdfDeps } from '@/lib/share-kit/catalog-pdf-server'
 import { catalogPdfResponse } from '@/lib/share-kit/catalog-pdf-response'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * GET /api/sell/catalogo/pdf — the signed-in merchant's own catalog PDF (share-kit S2.3, D16), the «Descargar» button.
@@ -22,9 +23,7 @@ export async function GET(req: Request) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (!shop?.slug) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 

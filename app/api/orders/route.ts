@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
+import { ownShop } from '@/lib/active-shop'
 
 export async function GET(req: NextRequest) {
   const user = await currentUser()
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
     const { data: shop } = await db
       .from('marketplace_shops')
       .select('id')
-      .eq('clerk_user_id', user.id)
+      .match(await ownShop(user.id))
       .maybeSingle()
 
     if (!shop) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })

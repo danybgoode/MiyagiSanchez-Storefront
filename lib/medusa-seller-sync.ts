@@ -1,3 +1,5 @@
+import { activeShopHeader } from '@/lib/active-shop'
+
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 
@@ -12,7 +14,7 @@ export async function syncMedusaSellerProfile(
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
     },
     body: JSON.stringify(payload),
   })

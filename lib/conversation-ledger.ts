@@ -13,6 +13,7 @@ import 'server-only'
 import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { buildTransactionLedger, type LedgerOffer, type LedgerOrder, type LedgerView } from '@/lib/transaction-ledger'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -62,7 +63,7 @@ export async function resolveConversationLedger(
             const res = await fetch(endpoint, {
               headers: {
                 'x-publishable-api-key': MEDUSA_PUB_KEY,
-                ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : {}),
+                ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) } : {}),
               },
               cache: 'no-store',
             })
@@ -89,7 +90,7 @@ export async function resolveConversationLedger(
       const res = await fetch(endpoint, {
         headers: {
           'x-publishable-api-key': MEDUSA_PUB_KEY,
-          ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : {}),
+          ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) } : {}),
         },
         cache: 'no-store',
       })

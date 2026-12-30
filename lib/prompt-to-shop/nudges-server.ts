@@ -18,6 +18,7 @@ import type { PrefRow } from '@/lib/notifications/preferences'
 import { nudgeCopy } from './copy-en'
 import { readLocale, readMarketHint } from './locale'
 import { NUDGE_WINDOW_DAYS, sentNudges, withNudge, type NudgeCandidate, type NudgeCronDeps, type NudgeDay } from './nudges'
+import { ownShop } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const INTERNAL_SECRET = process.env.MEDUSA_INTERNAL_SECRET ?? ''
@@ -87,9 +88,7 @@ async function candidateFor(row: DraftRow): Promise<NudgeCandidate> {
   const [shopRead, prefsRead] = await Promise.all([
     db.from('marketplace_shops')
       .select(`id, slug, ${GUIDE_SHOP_COLUMNS}`)
-      .eq('clerk_user_id', row.claimed_by)
-      .order('created_at', { ascending: true })
-      .limit(1)
+      .match(await ownShop(row.claimed_by))
       .maybeSingle(),
     db.from('notification_preferences').select('channel, event_group, enabled').eq('clerk_user_id', row.claimed_by),
   ])

@@ -4,6 +4,7 @@ import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { resolveMlSyncEntitlement } from '@/lib/ml-sync-entitlement-server'
 import { getSellerSyncEnabled, setSellerSyncEnabled } from '@/lib/ml-sync-settings'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * GET/POST /api/sell/ml/sync-settings — the seller-facing two-way ML stock-sync
@@ -30,9 +31,7 @@ export async function GET() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (!shop?.slug) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 
@@ -64,9 +63,7 @@ export async function POST(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (!shop?.slug) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 

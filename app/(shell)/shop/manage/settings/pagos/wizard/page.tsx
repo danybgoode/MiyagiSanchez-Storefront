@@ -4,6 +4,7 @@ import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import CobrosWizardClient from './CobrosWizardClient'
 import type { Metadata } from 'next'
+import { ownShop } from '@/lib/active-shop'
 
 export const metadata: Metadata = { title: 'Cobros — Configuración' }
 
@@ -30,9 +31,7 @@ export default async function CobrosWizardPage({
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, name, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
 
   if (!shop) redirect('/sell')

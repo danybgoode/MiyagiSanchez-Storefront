@@ -10,6 +10,7 @@ import { getSellerSyncEnabled } from '@/lib/ml-sync-settings'
 import { SellerBreadcrumb } from '../SellerBreadcrumb'
 import MercadoLibreStatus from './MercadoLibreStatus'
 import type { Metadata } from 'next'
+import { ownShop } from '@/lib/active-shop'
 
 export const metadata: Metadata = { title: 'Mercado Libre — Configuración' }
 
@@ -35,9 +36,7 @@ export default async function MercadoLibrePage({
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   if (!shop?.slug) redirect('/sell')
 

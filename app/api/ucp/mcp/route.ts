@@ -2345,7 +2345,7 @@ async function handlePatchStoreConfiguration(args: Record<string, unknown>, auth
     return { isError: true, content: [{ type: 'text', text: 'El bloque "checkout" aún no está disponible por agente. Reintenta sin ese bloque, o configúralo desde el portal.' }] }
   }
 
-  const result = await applyStoreConfig(shop.clerk_user_id, null, raw as StoreConfigManifest)
+  const result = await applyStoreConfig(shop.clerk_user_id, null, raw as StoreConfigManifest, shop.id)
 
   if (!result.ok) {
     const issues = result.blocks.flatMap((b) => b.issues.map((i) => `- ${b.label}: ${i}`)).join('\n')

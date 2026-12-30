@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { generateEmbedKey, EMBED_KEY_PREFIX } from '@/lib/embed-auth'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * GET    /api/sell/embed-key — return the shop's embed key, creating one if absent (get-or-create).
@@ -17,9 +18,7 @@ async function getOwnShop(userId: string) {
   const { data: shop, error } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (error || !shop) return null
   return shop as { id: string; metadata: Record<string, unknown> | null }

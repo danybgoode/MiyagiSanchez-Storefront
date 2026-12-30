@@ -28,6 +28,7 @@ import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { tg } from '@/lib/telegram'
 import { setEmailMarketFromCurrency } from '@/lib/email-market'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE    = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -71,7 +72,7 @@ export async function POST(
       headers: {
         'Content-Type': 'application/json',
         'x-publishable-api-key': MEDUSA_PUB_KEY,
-        Authorization: `Bearer ${clerkJwt}`,
+        Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
       },
       body: JSON.stringify({
         weightGrams: body.weightGrams,
@@ -101,7 +102,7 @@ export async function POST(
     // Fetch minimal order info for notifications
     try {
       const orderRes = await fetch(`${MEDUSA_BASE}/store/sellers/me/orders/${id}`, {
-        headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+        headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       })
       if (orderRes.ok) {
         const { order } = await orderRes.json() as { order: Record<string, unknown> }
@@ -336,10 +337,10 @@ export async function GET(
 
     const [orderRes, sellerRes] = await Promise.all([
       fetch(`${MEDUSA_BASE}/store/sellers/me/orders/${id}`, {
-        headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+        headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       }),
       fetch(`${MEDUSA_BASE}/store/sellers/me`, {
-        headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+        headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       }),
     ])
     if (!orderRes.ok) return NextResponse.json({ error: 'Pedido no encontrado.' }, { status: 404 })

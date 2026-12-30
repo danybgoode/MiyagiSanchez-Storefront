@@ -28,6 +28,7 @@ import {
   type EventTicket,
 } from './event-ticket-state'
 import { admitMarketCheckout, marketCheckoutRefusalMessage } from './checkout-market-strategy'
+import { activeShopHeader } from '@/lib/active-shop'
 
 /**
  * The line-item body fragment that carries buyer personalization onto the Medusa
@@ -68,7 +69,7 @@ const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 // manual-order-email route. That call is gone — see the comment at its old site — and
 // so is the constant.)
 
-function medusaFetch(path: string, options?: RequestInit) {
+async function medusaFetch(path: string, options?: RequestInit) {
   return fetch(`${MEDUSA_BASE}${path}`, {
     ...options,
     headers: {
@@ -469,7 +470,7 @@ export async function startCheckout(params: StartCheckoutParams): Promise<StartC
   )
 
   const authHeaders: Record<string, string> = clerkJwt
-    ? { Authorization: `Bearer ${clerkJwt}` }
+    ? { Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) }
     : {}
 
   // 1. Sync buyer as a Medusa customer (find-or-create)

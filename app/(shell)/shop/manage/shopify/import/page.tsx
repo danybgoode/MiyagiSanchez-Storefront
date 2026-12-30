@@ -5,6 +5,7 @@ import { isEnabled } from '@/lib/flags'
 import { SellerBreadcrumb } from '../../SellerBreadcrumb'
 import ShopifyImport from './ShopifyImport'
 import type { Metadata } from 'next'
+import { ownShop } from '@/lib/active-shop'
 
 export const metadata: Metadata = { title: 'Migrar desde Shopify — Configuración' }
 
@@ -23,9 +24,7 @@ export default async function ShopifyImportPage() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   if (!shop?.slug) redirect('/sell')
 

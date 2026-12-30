@@ -16,6 +16,7 @@ import { dispatchToBuyer } from '@/lib/notifications/dispatch'
 import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
 import { tg } from '@/lib/telegram'
 import { setEmailMarketFromCurrency } from '@/lib/email-market'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 
@@ -70,7 +71,7 @@ export async function GET(
         {
           headers: {
             'x-publishable-api-key': process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
-            ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : {}),
+            ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) } : {}),
           },
         }
       )
@@ -159,7 +160,7 @@ export async function PATCH(
       headers: {
         'Content-Type': 'application/json',
         'x-publishable-api-key': PUB_KEY,
-        ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : {}),
+        ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) } : {}),
       },
       body: JSON.stringify({ status: newStatus, carrier: body.carrier, tracking_number: body.tracking_number }),
     })
@@ -211,7 +212,7 @@ export async function PATCH(
         headers: {
           'Content-Type': 'application/json',
           'x-publishable-api-key': process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
-          ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : {}),
+          ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) } : {}),
         },
         body: JSON.stringify({ status: newStatus, carrier: body.carrier, tracking_number: body.tracking_number }),
       }).catch(e => console.error('[orders PATCH] Medusa update error:', e))

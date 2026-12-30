@@ -11,6 +11,7 @@ import { ingestImageUrls } from '@/lib/image-ingest'
 import { buildCreateBody, createSellerProduct } from '@/lib/seller-product-create'
 import { puestoGate } from '@/lib/puesto-server'
 import { PUESTO_LISTING_CAP } from '@/lib/puesto'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -19,13 +20,13 @@ const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
  *  this size and renders live progress, so no single request can time out. */
 const CHUNK_MAX = 25
 
-function medusaFetch(path: string, clerkJwt: string, options?: RequestInit) {
+async function medusaFetch(path: string, clerkJwt: string, options?: RequestInit) {
   return fetch(`${MEDUSA_BASE}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
       ...(options?.headers ?? {}),
     },
   })

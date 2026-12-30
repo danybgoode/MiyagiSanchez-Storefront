@@ -15,6 +15,7 @@ import {
   getCalBookingUrl,
   type CalcomShopSettings,
 } from '@/lib/calcom'
+import { ownShop } from '@/lib/active-shop'
 
 // ── POST — connect ─────────────────────────────────────────────────────────────
 
@@ -58,9 +59,7 @@ export async function POST(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   if (!shop) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
@@ -119,23 +118,22 @@ export async function POST(req: NextRequest) {
 
 // ── DELETE — disconnect ────────────────────────────────────────────────────────
 
-export async function DELETE(_req: NextRequest) {
+export async function DELETE() {
   const { userId, getToken } = await auth()
   if (!userId) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
 
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   if (!shop) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 
   const existingMeta = (shop.metadata ?? {}) as Record<string, unknown>
   const existingSettings = (existingMeta.settings ?? {}) as Record<string, unknown>
-  const { calcom: _removed, ...settingsWithout } = existingSettings as Record<string, unknown> & { calcom?: unknown }
+  const settingsWithout: Record<string, unknown> = { ...existingSettings }
+  delete settingsWithout.calcom
 
   await db
     .from('marketplace_shops')

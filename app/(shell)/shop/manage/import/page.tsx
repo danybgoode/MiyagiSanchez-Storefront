@@ -6,6 +6,7 @@ import { ensureShop } from '@/lib/ensure-shop'
 import { db } from '@/lib/supabase'
 import { computeShopCompletion, type ShopRow } from '@/lib/setup-guide'
 import ImportClient from './ImportClient'
+import { ownShop } from '@/lib/active-shop'
 
 export const metadata = {
   title: { absolute: 'Importar catálogo — Miyagi Sánchez' },
@@ -48,9 +49,7 @@ export default async function ImportPage() {
   const { data: guideShop } = await db
     .from('marketplace_shops')
     .select('name, description, metadata, mp_enabled, custom_domain, ucp_webhook_url')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   const pagosConfigured = guideShop ? computeShopCompletion(guideShop as ShopRow).pagos : false
 

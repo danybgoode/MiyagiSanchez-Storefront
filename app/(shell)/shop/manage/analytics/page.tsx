@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import AnalyticsClient from './AnalyticsClient'
+import { ownShop } from '@/lib/active-shop'
 
 export const metadata = { title: 'Analíticas — Mi tienda' }
 export default async function AnalyticsPage() {
@@ -13,9 +14,7 @@ export default async function AnalyticsPage() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, name, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
 
   if (!shop) redirect('/sell')

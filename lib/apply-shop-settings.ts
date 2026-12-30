@@ -12,6 +12,7 @@
 import { db } from './supabase'
 import { syncMedusaSellerProfile } from './medusa-seller-sync'
 import type { ShopPatchBody } from './settings-import'
+import { ownShop } from '@/lib/active-shop'
 
 function deepMerge(base: Record<string, unknown>, override: Record<string, unknown>): Record<string, unknown> {
   const result = { ...base }
@@ -32,13 +33,13 @@ export async function applyShopSettings(
   userId: string,
   clerkJwt: string | null,
   body: ShopPatchBody,
+  /** The exact `marketplace_shops.id`, for a caller already bound to one shop (an agent token). */
+  shopId?: string,
 ): Promise<{ ok: boolean; error?: string }> {
   const { data: shop, error: fetchErr } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(shopId ? { clerk_user_id: userId, id: shopId } : await ownShop(userId))
     .maybeSingle()
 
   if (fetchErr || !shop) return { ok: false, error: 'Tienda no encontrada.' }

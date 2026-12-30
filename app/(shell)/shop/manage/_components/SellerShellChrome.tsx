@@ -12,7 +12,9 @@ import { computeShopCompletion, completedSectionKeys, type ShopRow } from '@/lib
 import { orderedSections } from '@/lib/shop-settings/taxonomy'
 import { getMySeller } from '@/lib/get-my-seller'
 import { resolveSellerLocale } from '@/lib/seller-locale'
+import ShopSwitcher from './ShopSwitcher'
 import LanguageSwitch from '@/app/components/LanguageSwitch'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * The seller-distinct shell chrome — dark brand top bar ("Volver a comprar") +
@@ -56,9 +58,7 @@ export default async function SellerShellChrome({ children }: { children: React.
     ? await db
         .from('marketplace_shops')
         .select('id, slug, name, description, metadata, mp_enabled, custom_domain, ucp_webhook_url')
-        .eq('clerk_user_id', user.id)
-        .order('created_at', { ascending: true })
-        .limit(1)
+        .match(await ownShop(user.id))
         .maybeSingle()
     : { data: null, error: null }
   if (shopError) console.error('[SellerShellChrome] shop lookup failed:', shopError)
@@ -134,10 +134,19 @@ export default async function SellerShellChrome({ children }: { children: React.
             }}
           >
             <i className="iconoir-shop" style={{ fontSize: 18, lineHeight: 1, flexShrink: 0 }} />
-            <span className="truncate">
-              <span className="hidden sm:inline">Miyagi Sánchez · </span>
-              {locale === 'en' ? 'Seller' : 'Vendedor'}
-            </span>
+            {seller && seller.shops.length > 1 ? (
+              <ShopSwitcher
+                shops={seller.shops}
+                current={seller.id}
+                label={locale === 'en' ? 'Shop you are working in' : 'Tienda en la que estás trabajando'}
+                failed={locale === 'en' ? 'Could not switch. Try again.' : 'No se pudo cambiar. Intenta de nuevo.'}
+              />
+            ) : (
+              <span className="truncate">
+                <span className="hidden sm:inline">Miyagi Sánchez · </span>
+                {locale === 'en' ? 'Seller' : 'Vendedor'}
+              </span>
+            )}
           </span>
 
           <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>

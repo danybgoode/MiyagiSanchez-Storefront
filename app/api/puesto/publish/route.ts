@@ -9,6 +9,7 @@ import { buildCreateBody, createSellerProduct } from '@/lib/seller-product-creat
 import { validatePuestoListing, puestoRow, puestoUrl, puestoListingUrl } from '@/lib/puesto'
 import { openPuesto, puestoGate } from '@/lib/puesto-server'
 import { publicUrl } from '@/lib/request-origin'
+import { activeShopHeader } from '@/lib/active-shop'
 
 /**
  * POST /api/puesto/publish — the «Publicar» on /puesto (epic puesto-tier, screens 3–5).
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
   if (v.listing.mode === 'pedido') {
     const r = await fetch(`${MEDUSA_BASE}/store/sellers/me/products/${encodeURIComponent(created.productId)}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       body: JSON.stringify({ inventory_mode: 'backorder', dispatch_estimate: v.listing.leadDays ? `${v.listing.leadDays}d` : null }),
     }).catch(() => null)
     if (!r?.ok) console.error('[puesto] sobre pedido not set', created.productId, r?.status ?? 'network')

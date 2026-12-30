@@ -23,6 +23,7 @@ import { db } from '@/lib/supabase'
 import { resolveDomainEntitlement } from '@/lib/domain-entitlement-server'
 import { resolveOrigin } from '@/lib/request-origin'
 import crypto from 'crypto'
+import { ownShop } from '@/lib/active-shop'
 
 const CF_OAUTH_AUTHORIZE = 'https://dash.cloudflare.com/oauth2/auth'
 
@@ -35,9 +36,7 @@ export async function GET(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   const ent = await resolveDomainEntitlement(
     (shop as unknown as { metadata?: unknown } | null)?.metadata,

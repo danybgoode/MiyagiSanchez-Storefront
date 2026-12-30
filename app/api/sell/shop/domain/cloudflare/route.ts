@@ -14,6 +14,7 @@ import { db } from '@/lib/supabase'
 import { dnsRecordFor } from '@/lib/domain-utils'
 import { getDomainConfig } from '@/lib/cloudflare-domains'
 import { resolveDomainEntitlement } from '@/lib/domain-entitlement-server'
+import { ownShop } from '@/lib/active-shop'
 
 const CF_API = 'https://api.cloudflare.com/client/v4'
 
@@ -59,9 +60,7 @@ export async function POST(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, custom_domain, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
 
   if (!shop) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })

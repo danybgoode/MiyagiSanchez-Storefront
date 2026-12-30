@@ -12,7 +12,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit'
-import { readOwnedShop } from '@/lib/plan-server'
+import { readOwnedShop } from '@/lib/owned-shop-server'
 import { coerceNegocioCadence, startNegocioCheckout } from '@/lib/negocio-checkout'
 
 export const dynamic = 'force-dynamic'

@@ -23,6 +23,7 @@ import { applyShopSettings } from './apply-shop-settings'
 import { ingestImageUrls } from './image-ingest'
 import { ensureSupportProductViaInternal } from './seller-products'
 import { db } from './supabase'
+import { ownShop } from '@/lib/active-shop'
 
 export interface ApplyConfigResult {
   ok: boolean
@@ -38,6 +39,8 @@ export async function applyStoreConfig(
   userId: string,
   clerkJwt: string | null,
   manifest: StoreConfigManifest,
+  /** The exact `marketplace_shops.id`, for a caller already bound to one shop (an agent token). */
+  shopId?: string,
 ): Promise<ApplyConfigResult> {
   // Re-validate server-side — never trust the caller (client OR agent).
   const { blocks, patch, assets } = validateConfig(manifest)
@@ -55,9 +58,7 @@ export async function applyStoreConfig(
     const { data: shopRow, error: shopErr } = await db
       .from('marketplace_shops')
       .select('slug')
-      .eq('clerk_user_id', userId)
-      .order('created_at', { ascending: true })
-      .limit(1)
+      .match(shopId ? { clerk_user_id: userId, id: shopId } : await ownShop(userId))
       .maybeSingle()
     // Distinguish an infrastructure failure from a genuinely missing shop —
     // collapsing both into "not found" hides real outages (Codex catch).
@@ -94,7 +95,7 @@ export async function applyStoreConfig(
     }
   }
 
-  const result = await applyShopSettings(userId, clerkJwt, patch)
+  const result = await applyShopSettings(userId, clerkJwt, patch, shopId)
   if (!result.ok) {
     return { ok: false, blocks, appliedAny: true, error: result.error ?? 'No se pudo aplicar la configuración.' }
   }

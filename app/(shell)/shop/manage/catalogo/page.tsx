@@ -13,6 +13,7 @@ import { SellerBreadcrumb } from '../SellerBreadcrumb'
 import CatalogFilterBar from './CatalogFilterBar'
 import CatalogTable, { type CatalogListing } from './CatalogTable'
 import { ownerShopFacts } from '@/lib/listing-readiness'
+import { ownShop, activeShopHeader } from '@/lib/active-shop'
 
 export const metadata = { title: 'Catálogo — Mi tienda' }
 
@@ -27,12 +28,12 @@ export const dynamic = 'force-dynamic'
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 
-function medusaFetch(path: string, clerkJwt: string) {
+async function medusaFetch(path: string, clerkJwt: string) {
   return fetch(`${MEDUSA_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
     },
     cache: 'no-store',
   })
@@ -73,9 +74,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   if (shop?.id) {
     const { data: deletedRows } = await db
