@@ -1,4 +1,5 @@
 import { getLanguagePreference } from '@/lib/site-language-server'
+import { thumbSrc } from '@/lib/photo'
 import { BuyerCopyText, BuyerPresentationProvider } from '@/app/components/BuyerPresentationContext'
 /* eslint-disable @next/next/no-img-element -- checkout previews preserve arbitrary seller-hosted image URLs */
 import { redirect, notFound } from 'next/navigation'
@@ -265,7 +266,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           </div>
           <div style={{ padding: 16, display: 'flex', gap: 12 }}>
             <div style={{ width: 88, height: 88, borderRadius: 8, overflow: 'hidden', background: 'var(--bg-sunk)', flexShrink: 0 }}>
-              {image ? <img src={image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : null}
+              {image ? <img src={thumbSrc(image)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : null}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ fontSize: 'var(--t-base)', fontWeight: 700, lineHeight: 1.3 }}>{listing.title}</p>

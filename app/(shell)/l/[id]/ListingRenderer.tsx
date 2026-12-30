@@ -245,7 +245,10 @@ export async function ListingPage({
   // The backend returns a real grid even for a flat product (one variant/base
   // tier). Therefore null on a tenant channel means unavailable, malformed, wrong
   // product, or wrong market — never permission to fall through to plain checkout.
-  if (channelSlug && !priceGrid) notFound()
+  // One exception: a product with no price at all («Precio a consultar») has no ladder to read and no checkout to fall
+  // through to (`commerceReadiness` blocks it), so it opens and invites a question, as it does on the marketplace.
+  // Refusing it made 16 of the 120 product links on shop pages a 404 (audit, 2026-12-30).
+  if (channelSlug && !priceGrid && listing.price_cents != null) notFound()
 
   // Consent-safe previews: the PDP is the LAST public surface that could reveal a
   // product belonging to a shop still awaiting its merchant's approval.

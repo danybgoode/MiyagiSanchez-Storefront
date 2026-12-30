@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
+import { afterLoad } from '@/lib/after-load'
 import { META_PIXEL_ID, shouldLoadMetaPixel, type Fbq } from '@/lib/meta-pixel'
 
 /**
@@ -27,7 +28,7 @@ declare global {
 const SCRIPT_ID = 'meta-pixel-loader'
 
 function injectPixel(id: string) {
-  if (document.getElementById(SCRIPT_ID)) return // already loaded (client nav / re-mount)
+  if (document.getElementById(SCRIPT_ID) || window.fbq) return // already loaded or queued (client nav / re-mount)
   // Meta's standard stub: queue calls until fbevents.js arrives and drains them.
   if (!window.fbq) {
     const n = function (...args: unknown[]) {
@@ -45,7 +46,11 @@ function injectPixel(id: string) {
   script.id = SCRIPT_ID
   script.async = true
   script.src = 'https://connect.facebook.net/en_US/fbevents.js'
-  document.head.appendChild(script)
+  afterLoad(() => {
+    // The wait may have outlived the page the gate approved: never load on a pay link or the embed.
+    if (!shouldLoadMetaPixel({ hostname: window.location.hostname, pathname: window.location.pathname })) return
+    document.head.appendChild(script)
+  })
   window.fbq!('init', id)
   window.fbq!('track', 'PageView')
 }

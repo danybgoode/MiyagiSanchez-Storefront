@@ -35,7 +35,7 @@ export default async function UsBoardHome() {
   const href = (l: Listing) => `/us/l/${l.id}`
 
   return (
-    <HomePersonalizationProvider storeUrl={process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'} publishableApiKey={key.status === 'resolved' ? key.token : ''}>
+    <HomePersonalizationProvider publishableApiKey={key.status === 'resolved' ? key.token : ''}>
       <FavoritesProvider>
         <div className="max-w-6xl mx-auto px-4 py-4" data-testid="us-board-home">
           <div style={{ display: 'grid', gap: 'var(--s-2)', textAlign: 'center', padding: 'var(--s-3) 0 var(--s-5)' }}>

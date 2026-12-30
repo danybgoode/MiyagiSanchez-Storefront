@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { afterLoad } from '@/lib/after-load'
 import { mustReloadToDropAnalytics, shouldLoadAnalytics } from '@/lib/analytics-gating'
 
 /**
@@ -33,6 +34,8 @@ const SCRIPT_ID = 'gtm-container-loader'
 
 function injectGtm(id: string) {
   if (document.getElementById(SCRIPT_ID)) return // already loaded (client nav / re-mount)
+  // The wait may have outlived the page the gate approved: ask again, so a pay link never gets the container.
+  if (!shouldLoadAnalytics({ hostname: window.location.hostname, pathname: window.location.pathname })) return
   window.dataLayer = window.dataLayer || []
   window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
   const script = document.createElement('script')
@@ -74,7 +77,9 @@ export default function SiteAnalytics() {
     ) {
       return
     }
-    injectGtm(GTM_ID)
+    const id = GTM_ID
+    window.dataLayer = window.dataLayer || [] // events fired before the container arrives wait here
+    afterLoad(() => injectGtm(id))
   }, [])
 
   // The gate above runs once per document. A soft navigation onto an excluded path (a `/pagar` link) would otherwise

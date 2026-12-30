@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- Wall media and product thumbnails are seller-hosted on R2 / arbitrary remote domains, outside the Next Image allow-list. */
 
 import Link from 'next/link'
+import { photoAttrs, thumbSrc } from '@/lib/photo'
 import { formatWallDate, collectionCountLabel, type WallCardContext } from './WallCopy'
 import WallPostBody from './WallPostBody'
 import { shopInitials, relativeDay } from '@/lib/shop-presentation/chrome'
@@ -55,7 +56,7 @@ export default function WallEntryCard({ entry, ctx }: { entry: PublicWallEntry; 
     <article className="wall-card" data-label={copy[KIND_LABEL[entry.kind]]}>
       <header className="wall-posthead">
         {ctx.shopLogoUrl ? (
-          <img src={ctx.shopLogoUrl} alt="" className="wall-miniavatar" />
+          <img src={thumbSrc(ctx.shopLogoUrl)} alt="" className="wall-miniavatar" />
         ) : (
           <span className="wall-miniavatar wall-miniavatar-fallback" aria-hidden>{shopInitials(ctx.shopName)}</span>
         )}
@@ -84,7 +85,7 @@ export default function WallEntryCard({ entry, ctx }: { entry: PublicWallEntry; 
                   deliberate "decorative", which is the correct value for a photo
                   the body already describes — never a missing attribute. */}
               <img
-                src={m.url}
+                {...photoAttrs(m.url, entry.media.length > 1 ? '(min-width: 640px) 320px, 50vw' : '(min-width: 640px) 640px, 100vw')}
                 alt={m.alt}
                 loading="lazy"
                 decoding="async"
@@ -102,7 +103,7 @@ export default function WallEntryCard({ entry, ctx }: { entry: PublicWallEntry; 
         >
           {entry.reference.product.imageUrl ? (
             <img
-              src={entry.reference.product.imageUrl}
+              src={thumbSrc(entry.reference.product.imageUrl, 384)}
               alt=""
               loading="lazy"
               decoding="async"
@@ -140,7 +141,7 @@ export default function WallEntryCard({ entry, ctx }: { entry: PublicWallEntry; 
               <li key={p.id}>
                 <Link href={p.href} className="no-underline block">
                   {p.imageUrl ? (
-                    <img src={p.imageUrl} alt={p.title} loading="lazy" decoding="async" className="w-full aspect-square rounded-lg object-cover" />
+                    <img src={thumbSrc(p.imageUrl, 384)} alt={p.title} loading="lazy" decoding="async" className="w-full aspect-square rounded-lg object-cover" />
                   ) : (
                     <div className="w-full aspect-square rounded-lg bg-[var(--color-surface-alt)]" />
                   )}

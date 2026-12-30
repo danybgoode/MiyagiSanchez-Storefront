@@ -1,6 +1,7 @@
 'use client'
 
 import { BuyerCopyText } from '@/app/components/BuyerPresentationContext'
+import { thumbSrc } from '@/lib/photo'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useHomePersonalization } from './HomePersonalizationProvider'
@@ -160,7 +161,7 @@ export default function HomeRetomaOffers() {
                         // a like-for-like swap. Pre-existing; called out rather than forced,
                         // per lint-changed's own advice.
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={card.imageUrl} alt={card.title} className="w-full object-cover" style={{ aspectRatio: '1 / 1' }} />
+                        <img src={thumbSrc(card.imageUrl, 384)} alt={card.title} className="w-full object-cover" style={{ aspectRatio: '1 / 1' }} />
                       ) : (
                         <div className="w-full flex items-center justify-center" style={{ aspectRatio: '1 / 1', background: 'var(--bg-sunk)' }}>
                           <i className="iconoir-package" style={{ fontSize: 32, color: 'var(--fg-subtle)' }} />

@@ -10,7 +10,7 @@ import {
   formatPrice,
   conditionLabel,
 } from '@/lib/listings'
-import { isRecentForBadge, isNewToday, excludeIds } from '@/lib/home-curation'
+import { isRecentForBadge, isNewToday, excludeIds, onMexicoHome } from '@/lib/home-curation'
 import type { Listing } from '@/lib/types'
 import CategoryChips from '@/app/components/CategoryChips'
 import FavoriteButton from '@/app/components/FavoriteButton'
@@ -63,7 +63,8 @@ export const metadata: Metadata = marketLandingMetadata('mx')
 // S3.2 — Recién llegado al barrio: how many cards to show once Selección overlaps
 // are excluded (over-fetch past this via getRecentListings so there's room to filter).
 const RECIEN_LLEGADO_SIZE = 4
-const RECIEN_LLEGADO_FETCH_LIMIT = 12
+// Wide, because unclaimed shops and products without a photo are dropped after the read.
+const RECIEN_LLEGADO_FETCH_LIMIT = 100
 
 function timeAgo(dateStr: string, language: 'es' | 'en'): string {
   const diff = Date.now() - new Date(dateStr).getTime()
@@ -116,11 +117,10 @@ export async function MarketHomePage({ market }: { market: MarketCode }) {
 
   // S3.2 — newest-first, excluding anything already shown in Selección, so the two
   // rows never repeat a listing.
-  const recienLlegado = excludeIds(recentPool, seleccion.map(l => l.id)).slice(0, RECIEN_LLEGADO_SIZE)
+  const recienLlegado = excludeIds(market === 'mx' ? recentPool.filter(onMexicoHome) : recentPool, seleccion.map(l => l.id)).slice(0, RECIEN_LLEGADO_SIZE)
 
   return (
     <HomePersonalizationProvider
-      storeUrl={process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'}
       publishableApiKey={publishableKey.status === 'resolved' ? publishableKey.token : ''}
     >
     <div className="max-w-6xl mx-auto px-4 py-4">

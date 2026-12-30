@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- banner and product art are seller-hosted on R2. */
 
 import Link from 'next/link'
+import { photoAttrs } from '@/lib/photo'
 import { heroContent } from '@/lib/shop-presentation/chrome'
 import type { Shop } from '@/lib/types'
 import type { Dictionary } from '@/lib/dictionary'
@@ -65,7 +66,7 @@ export default function ShopHero({
 
       {art && (
         <div className="shop-hero-art">
-          <img src={art} alt="" className="shop-hero-art-img" />
+          <img {...photoAttrs(art, '(min-width: 768px) 50vw, 100vw')} alt="" fetchPriority="high" className="shop-hero-art-img" />
           {posterTitle && (
             <div className="shop-poster">
               <small>{copy['shopChrome.newDrop']}</small>

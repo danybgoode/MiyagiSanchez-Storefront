@@ -14,7 +14,8 @@ export function resizableImageHosts(env: Record<string, string | undefined> = pr
 export function isResizableImage(url: string, hosts: Set<string> = resizableImageHosts()): boolean {
   try {
     const u = new URL(url)
-    return u.protocol === 'https:' && hosts.has(u.hostname)
+    // `/api/img` refuses a non-canonical spelling (query, fragment, percent escape), so such a photo loads directly.
+    return u.protocol === 'https:' && hosts.has(u.hostname) && !/[?#%]/.test(url) && u.toString() === url
   } catch {
     return false
   }

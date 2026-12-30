@@ -77,7 +77,28 @@ export async function uploadToR2(
     CacheControl: 'public, max-age=31536000, immutable',
   }))
 
-  return `${publicUrl}/${key}`
+  const url = `${publicUrl}/${key}`
+  // A photo gets its sizes made now, not when the first visitor asks (audit, 2026-12-30). Fire and forget: a failure
+  // here only means `/api/img` makes the size on first request, as before.
+  if (contentType.startsWith('image/') && !key.startsWith('variants/') && !key.startsWith('print/')) {
+    const source = Buffer.from(buffer)
+    void import('./image-variant-store').then((store) => store.warmVariants(url, source)).catch(() => {})
+  }
+  return url
+}
+
+/** Read a public-bucket object, or null when it is not there or the read fails. */
+export async function readFromR2(key: string): Promise<Buffer | null> {
+  const bucketName = process.env.R2_BUCKET_IMAGES
+  if (!bucketName || !isR2Configured()) return null
+  try {
+    const res = await getR2Client().send(new GetObjectCommand({ Bucket: bucketName, Key: key }), {
+      abortSignal: AbortSignal.timeout(3_000),
+    })
+    return res.Body ? Buffer.from(await res.Body.transformToByteArray()) : null
+  } catch {
+    return null
+  }
 }
 
 /**

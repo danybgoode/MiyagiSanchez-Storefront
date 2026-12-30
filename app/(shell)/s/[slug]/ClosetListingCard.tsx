@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- listing thumbnails may be seller-hosted on arbitrary remote domains. */
 
 import { BuyerCopyText, useBuyerCopy, useBuyerFormatters } from '@/app/components/BuyerPresentationContext'
+import { photoAttrs } from '@/lib/photo'
 import Link from 'next/link'
 import { useCart, type CartItem } from '@/app/components/CartContext'
 
@@ -28,7 +29,7 @@ export default function ClosetListingCard({
     <div className="bg-white border border-[var(--color-border)] rounded-lg overflow-hidden transition-all hover:shadow-md relative group">
       <Link href={item.href} className="no-underline block">
         {item.imageUrl ? (
-          <img src={item.imageUrl} alt={item.title} className="w-full h-36 object-cover" />
+          <img {...photoAttrs(item.imageUrl, '(min-width: 1024px) 25vw, 50vw')} loading="lazy" alt={item.title} className="w-full h-36 object-cover" />
         ) : (
           <div className="w-full h-36 bg-[var(--color-surface-alt)] flex items-center justify-center text-3xl"><i className="iconoir-package" aria-hidden /></div>
         )}

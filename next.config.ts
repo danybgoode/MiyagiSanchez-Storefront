@@ -68,6 +68,9 @@ const nextConfig: NextConfig = {
       // A sayable word for the marketplace (D6). An alias, not a second home: `/mx` stays
       // the one canonical marketplace URL every shop and listing link hangs off.
       { source: '/mercado', destination: '/mx', permanent: true },
+      // Two addresses people type (audit, 2026-12-30: both were 404).
+      { source: '/precios', destination: '/mx/precios', permanent: true },
+      { source: '/buscar', destination: '/mx/l', permanent: true },
     ]
   },
   async headers() {

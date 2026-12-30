@@ -40,6 +40,7 @@ import {
   COUNT_PAGE_SIZE,
   unionById,
   type CategoryCount,
+  onMexicoHome,
 } from './home-curation'
 import { loadSeleccionCandidatePool } from './seleccion-candidates'
 
@@ -890,6 +891,9 @@ const getCuratedPoolCached = unstable_cache(
  */
 export const getBoardPool = (market: unknown) => getCuratedPool(market)
 
+/** The Mexico home drops unclaimed shops and products without a photo; the US home has its own rule. */
+const homePool = (pool: Listing[], market: unknown) => (market === 'mx' ? pool.filter(onMexicoHome) : pool)
+
 async function getCuratedPool(market?: unknown): Promise<Listing[]> {
   const decision = planMarketCatalogRead(market)
   if (isMarketUnavailable(decision)) return []
@@ -907,7 +911,7 @@ async function getCuratedPool(market?: unknown): Promise<Listing[]> {
 // listing be the featured pick in one call yet not be excluded by the other.
 /** The Selección featured pick: a daily pick among the pins, else among everything qualifying; null when none. */
 export async function getFeaturedListing(now = Date.now(), market?: unknown): Promise<Listing | null> {
-  const pool = await getCuratedPool(market)
+  const pool = homePool(await getCuratedPool(market), market)
   return pickFeatured(pool, now, daySeed(now))
 }
 
@@ -918,7 +922,7 @@ export async function getFeaturedListing(now = Date.now(), market?: unknown): Pr
  * S3.1) so it visibly rotates across revalidations.
  */
 export async function getCuratedListings(now = Date.now(), market?: unknown): Promise<Listing[]> {
-  const pool = await getCuratedPool(market)
+  const pool = homePool(await getCuratedPool(market), market)
   const featured = pickFeatured(pool, now, daySeed(now))
   const n = curatedGridSize(pool, now, featured?.id)
   return curateGrid(pool, now, n, featured?.id, windowSeed(now), featured?.shop_id)
