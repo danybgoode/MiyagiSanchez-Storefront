@@ -26,7 +26,7 @@ import { escapeHtml, tg } from '@/lib/telegram'
 import { telegramBuyerLabel } from '@/lib/in-person/notify-policy'
 import { isVerifiedCustomDomain } from '@/lib/custom-domain'
 import { listingUrlFor } from '@/lib/market-url'
-import { getSellableListing } from '@/lib/sellable-listing'
+import { getSellableListing, readStockLeft } from '@/lib/sellable-listing'
 import { orderMarket } from '@/lib/order-market'
 import type { MarketCode } from '@/lib/markets'
 import { readDigitalFile, signDigitalFile, type StoredDigitalFile } from '@/lib/digital-file'
@@ -123,8 +123,9 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
 
   const buyerClerkId = resolveBuyerClerkId(order.buyerClerkId, await isEnabled('notifications.buyer_moneypath_enabled'))
   tg.salePaid(emailMoney(sale.amountCents, currency), productId || 'Producto', telegramBuyerLabel({ source: sale.source }, buyerEmail), provider)
-  // Mark the winning offer paid, decline competing offers, close the mirror listing.
-  await markListingPurchased({ listingId: productId, offerId: sale.offerId ?? undefined })
+  const market = orderMarket(order.metadata.market_code, currency)
+  // Mark the winning offer paid; the other offers close only if that was the last unit.
+  await markListingPurchased({ listingId: productId, offerId: sale.offerId ?? undefined, stock: await readStockLeft(productId, market) })
     .catch(e => console.error('[sale] markListingPurchased:', e))
   maybeRewardReferralOnOrder({ buyerClerkUserId: buyerClerkId, buyerEmail }).catch(e => console.error('[sale] referral:', e))
 
@@ -134,7 +135,7 @@ export async function announceSale(sale: PaidSale): Promise<boolean> {
     if (error) console.error('[sale] could not link the chat to its order:', orderId, error.message)
   }
 
-  const listing = await getSoldListing(productId, orderMarket(order.metadata.market_code, currency))
+  const listing = await getSoldListing(productId, market)
   if (!listing) {
     console.error('[sale] listing unreadable, nobody was emailed:', orderId, productId)
     tg.alert(`⚠️ Pedido ${orderId} pagado, pero no se pudo leer el producto: no se avisó por correo.`)
