@@ -13,7 +13,7 @@ const SOURCE = fs.readFileSync(path.join(import.meta.dirname, '..', 'lib/agent-c
 
 test.describe('agent payment links · Mexico only', () => {
   test('the listing is read in the Mexican market, and refused, before a cart is opened', () => {
-    const read = SOURCE.indexOf("getListing(productId, 'mx')")
+    const read = SOURCE.indexOf("getSellableListing(productId)")
     const refusal = SOURCE.indexOf("refuse(404, 'LISTING_NOT_FOUND'")
     const cart = SOURCE.indexOf('await startCheckout({')
     expect(read).toBeGreaterThan(-1)

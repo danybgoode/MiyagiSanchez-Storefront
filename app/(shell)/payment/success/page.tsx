@@ -18,7 +18,9 @@ import { isVerifiedCustomDomain } from '@/lib/custom-domain'
 import { browseUrlFor, listingUrlFor, shopUrlFor } from '@/lib/market-url'
 import { SITE_ORIGIN } from '@/lib/market-seo'
 import { formatPresentationCurrency, resolveMarketPresentation, type MarketPresentation } from '@/lib/market-presentation'
-import { isMarketCode } from '@/lib/markets'
+import { isMarketCode, type MarketCode } from '@/lib/markets'
+import { getSellableListing } from '@/lib/sellable-listing'
+import { orderMarket } from '@/lib/order-market'
 import { getDictionary } from '@/lib/dictionary'
 
 export const metadata = { title: { absolute: 'Pago completado — Miyagi Sánchez' } }
@@ -59,20 +61,10 @@ async function authorizeMpPayment(cartId: string, mpPaymentId: string): Promise<
   }
 }
 
-/** Seller/shop name for the post-purchase summary (channel-agnostic listings endpoint). */
-async function getListingSeller(productId: string): Promise<{ name: string | null; marketCode: string | null }> {
-  try {
-    const res = await fetch(`${MEDUSA_BASE}/store/listings/${productId}`, {
-      headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY },
-      cache: 'no-store',
-    })
-    if (!res.ok) return { name: null, marketCode: null }
-    const { listing } = await res.json()
-    const seller = listing?.seller ?? listing?.shop
-    return { name: seller?.name ?? null, marketCode: seller?.market_code ?? null }
-  } catch {
-    return { name: null, marketCode: null }
-  }
+/** Shop name for the post-purchase summary. */
+async function getListingSeller(productId: string, market: MarketCode): Promise<{ name: string | null; marketCode: string | null }> {
+  const listing = await getSellableListing(productId, market).catch(() => null)
+  return { name: listing?.shop?.name ?? null, marketCode: listing?.shop?.market_code ?? null }
 }
 
 function presentationFor(value: unknown, language: string | null): MarketPresentation {
@@ -160,7 +152,7 @@ export default async function PaymentSuccessPage({
 
     const productId = (order?.items as Array<Record<string, unknown>> | undefined)?.[0]?.product_id as string | undefined
     const itemName = ((order?.items as Array<Record<string, unknown>> | undefined)?.[0]?.title as string | undefined) ?? null
-    const seller = productId ? await getListingSeller(productId) : { name: null, marketCode: null }
+    const seller = productId ? await getListingSeller(productId, orderMarket(orderMeta.market_code, String(order?.currency_code ?? 'mxn'))) : { name: null, marketCode: null }
     const presentation = presentationFor(orderMeta.market_code ?? seller.marketCode, language)
     const buyerCopy = (await getDictionary(presentation.language)).buyerCopy
     const amountTotal = order?.total as number | undefined
@@ -202,7 +194,7 @@ export default async function PaymentSuccessPage({
   }
 
   const listingId = session!.metadata?.listing_id
-  const legacySeller = listingId ? await getListingSeller(listingId) : { name: null, marketCode: null }
+  const legacySeller = listingId ? await getListingSeller(listingId, orderMarket(session!.metadata?.market_code, session!.currency ?? 'mxn')) : { name: null, marketCode: null }
   const presentation = presentationFor(session!.metadata?.market_code ?? legacySeller.marketCode, language)
   const buyerCopy = (await getDictionary(presentation.language)).buyerCopy
 

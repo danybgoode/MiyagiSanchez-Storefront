@@ -1,6 +1,6 @@
 import { redirect, notFound } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
-import { getListing } from '@/lib/listings'
+import { getSellableListing } from '@/lib/sellable-listing'
 import { paidOrderFor } from '@/lib/digital-download-access'
 import { readDigitalFile } from '@/lib/digital-file'
 import OrderTrackingClient from './OrderTrackingClient'
@@ -19,7 +19,7 @@ type TrackedOrder = Parameters<typeof OrderTrackingClient>[0]['order']
 async function downloadableProduct(order: TrackedOrder): Promise<string | null> {
   for (const { product_id: productId } of order.line_items ?? []) {
     if (!productId || !paidOrderFor(productId, [order])) continue
-    const listing = await getListing(productId, 'mx').catch(() => null)
+    const listing = await getSellableListing(productId).catch(() => null)
     if (listing?.listing_type === 'digital' && readDigitalFile(listing.metadata)) return productId
   }
   return null

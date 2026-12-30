@@ -10,7 +10,7 @@ import 'server-only'
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
-import { getListing } from '@/lib/listings'
+import { getSellableListing } from '@/lib/sellable-listing'
 import { isShopClaimed } from '@/lib/claim'
 import { isSeatedEvent } from '@/lib/event-seats'
 import { startCheckout } from '@/lib/cart'
@@ -34,7 +34,7 @@ export async function agentCheckout(req: NextRequest, provider: 'stripe' | 'merc
   const offerId = typeof body.offerId === 'string' && body.offerId ? body.offerId : null
 
   const productId = await productIdFor(body.listingId)
-  const listing = productId ? await getListing(productId, 'mx') : null
+  const listing = productId ? await getSellableListing(productId) : null
   if (!productId || !listing || listing.status !== 'active') return refuse(404, 'LISTING_NOT_FOUND', 'Anuncio no encontrado.')
   if (!isShopClaimed(listing.shop)) return refuse(422, 'SHOP_UNCLAIMED', 'Este anuncio aún no tiene vendedor registrado.')
   if (!listing.price_cents || listing.price_cents <= 0) return refuse(422, 'NO_PRICE', 'Este anuncio no tiene precio definido.')

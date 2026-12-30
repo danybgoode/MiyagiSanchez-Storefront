@@ -113,10 +113,6 @@ const OWNERSHIP_SCOPED = new Set([
   // Seller-authenticated edit endpoints. These resolve a product the caller owns.
   'app/api/sell/listing/[id]/route.ts',
   'app/api/sell/listing/[id]/price-grid/route.ts',
-  // Post-purchase summary: the shop name for an order the buyer just paid for.
-  'app/(shell)/payment/success/page.tsx',
-  // Payment webhooks enriching a paid order. No buyer, no browse, no market.
-  'lib/announce-sale.ts',
   // Admin supply import resolving a seller slug from a product id.
   'app/api/supply/listing-images/route.ts',
 ])
