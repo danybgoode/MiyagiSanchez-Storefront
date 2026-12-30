@@ -221,4 +221,4 @@ if (!rl.allowed) {
 }
 ```
 
-Uses Upstash Redis. Key: `checkout:{ip}`. Limit: ~10 requests / minute.
+Counted in memory by `lib/ratelimit.ts`. Key: `checkout:{ip}`. Limit: 20 per 10 minutes.

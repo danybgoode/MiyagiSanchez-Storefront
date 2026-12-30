@@ -13,7 +13,7 @@
 | Frontend hosting | Oracle VM behind Cloudflare | `update.sh` deploys the `main` image; Vercel serves PR previews; port 3001 in dev |
 | Backend hosting | Oracle VM behind Cloudflare | `https://api.miyagisanchez.com` — MiyagiSanchez-Backend, deployed by `update.sh` |
 | Commerce DB | Postgres 17 on the Oracle VM | Medusa migrations applied; MXN region + sales channel seeded |
-| Rate limiting | Upstash Redis | `UPSTASH_REDIS_REST_URL` + token |
+| Rate limiting | `lib/ratelimit.ts`, counted in memory (one web container) | none |
 
 **Read [medusa.md](medusa.md) before touching any commerce-related code.**
 
@@ -56,7 +56,7 @@ miyagisanchez/
 │   ├── vercel-domains.ts             ← custom domain provisioning
 │   ├── types.ts                      ← shared types (non-commerce only)
 │   ├── telegram.ts                   ← admin notifications
-│   ├── ratelimit.ts                  ← Upstash Redis rate limiting
+│   ├── ratelimit.ts                  ← how often a visitor may do each thing (in memory)
 │   ├── r2.ts                         ← Cloudflare R2 upload/presign
 │   ├── email.ts                      ← Resend
 │   ├── offers.ts                     ← offer logic helpers

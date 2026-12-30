@@ -146,7 +146,6 @@ Frontend (`apps/storefront/.env.local`):
 - `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` — conversations/offers/supply only
 - `R2_*` — Cloudflare R2 (images bucket); `R2_DIGITAL_*` (private digital files bucket)
 - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` — admin notifications
-- `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` — rate limiting
 - `VERCEL_API_TOKEN` + `VERCEL_PROJECT_ID` — custom domain provisioning
 
 Backend (`apps/backend/.env`):
