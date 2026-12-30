@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { marketplaceUrl, shopUrlFor } from '../lib/market-url'
+import { shopUrlFor } from '../lib/market-url'
 import { isBoundaryDeniedPath } from '../lib/route-shape'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
