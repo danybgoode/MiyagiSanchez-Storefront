@@ -55,7 +55,7 @@
   --color-danger-soft:         #fbeeed;
   --color-info:                #1e3a5f;
   --color-info-soft:           #ecf0f6;
-  /* Typography — Space Grotesk loaded via <link> in layout.tsx */
+  /* Typography — Space Grotesk, built into our own files by MarketDocument.tsx (next/font) */
   --font-sans:    'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono:    ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace;

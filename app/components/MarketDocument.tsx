@@ -1,5 +1,6 @@
 import { BuyerPresentationProvider } from '@/app/components/BuyerPresentationContext'
 import type { Metadata, Viewport } from 'next'
+import { Space_Grotesk } from 'next/font/google'
 import { ClerkProvider } from '@clerk/nextjs'
 import { enUS, esMX } from '@clerk/localizations'
 import { CartProvider } from '@/app/components/CartContext'
@@ -15,6 +16,10 @@ import RouteProgress from '@/app/components/RouteProgress'
 import CounterCacheGuard from '@/app/components/CounterCacheGuard'
 
 const BASE_URL = 'https://miyagisanchez.com'
+
+// Space Grotesk — display + body. Built into our own files: as a stylesheet on Google's server it held back the first
+// text of every page until a second and third site had answered. globals.css names the family, so nothing else changes.
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], display: 'swap', adjustFontFallback: false, variable: '--font-space-grotesk' })
 
 // iOS splash screens — pixel dimensions for every modern iPhone viewport
 const SPLASH_SCREENS = [
@@ -172,23 +177,8 @@ export default async function MarketDocument({
       signInFallbackRedirectUrl={postAuthHome}
       signUpFallbackRedirectUrl={postAuthHome}
     >
-      <html lang={presentation.htmlLang} suppressHydrationWarning>
+      <html lang={presentation.htmlLang} className={spaceGrotesk.variable} suppressHydrationWarning>
         <head>
-          {/* Space Grotesk — display + body */}
-          <link rel="preconnect" href="https://fonts.googleapis.com" />
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-          {/* eslint-disable-next-line @next/next/no-page-custom-font -- the rule is a
-              pages-router heuristic: it warns that a font outside `pages/_document.js`
-              reloads per page. This IS the App Router's document-level head — it renders
-              once for every route, which is the placement the rule asks for. Pre-existing
-              and unrelated to this PR; surfaced only because `lint:changed` runs at
-              max-warnings 0 and this PR touches the file. Migrating to `next/font` (self
-              hosted, no render-blocking round trip — the same win the iconoir subset above
-              took) is the real fix and is tracked separately. */}
-          <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
-          />
           {/* iOS PWA: explicit apple-touch-icon for Safari (stable URL beats Next.js hashed path) */}
           <link rel="apple-touch-icon" href="/apple-icon" />
 
