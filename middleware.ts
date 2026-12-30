@@ -21,7 +21,7 @@ import {
 import {
   PUBLIC_PREVIEW_PREFIX,
   isInternalPublicPath,
-  publicReadEligibility,
+  eligibleShopSlug,
   publicReadPath,
 } from '@/lib/public-read'
 import {
@@ -173,7 +173,7 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
       }
 
       const publicCandidate = subdomainPublicReadCandidate(req.nextUrl.pathname, req.nextUrl.search)
-      if (publicCandidate && !hasLanguageChoice && (await publicReadEligibility({ slug, clerk_user_id: shopClerkId })).eligible) {
+      if (publicCandidate && !hasLanguageChoice && (await eligibleShopSlug(`shop:${slug}`, async () => ({ slug, clerk_user_id: shopClerkId })))) {
         let resolved = publicCandidate.kind === 'shop'
         if (publicCandidate.kind === 'listing' && shopId) {
           try {
@@ -197,7 +197,7 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
             identity: hostname.split(':')[0].toLowerCase(),
             shopSlug: slug,
             surface: publicCandidate.kind,
-            tail: publicCandidate.kind === 'listing' ? publicCandidate.listingId : undefined,
+            tail: publicCandidate.kind === 'listing' ? publicCandidate.listingId : publicCandidate.tail,
           })
           return NextResponse.rewrite(url)
         }
@@ -417,18 +417,20 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
     const publicCandidate = embedPublicReadCandidate(req.nextUrl.pathname, req.nextUrl.search)
     if (publicCandidate && !hasLanguageChoice) {
       try {
-        const supabase = getRequestDb()
-        const { data: shop, error } = await supabase
-          .from('marketplace_shops')
-          .select('slug, clerk_user_id')
-          .eq('slug', publicCandidate.shopSlug)
-          .maybeSingle()
-        if (!error && shop && (await publicReadEligibility(shop)).eligible) {
+        const shopSlug = await eligibleShopSlug(`shop:${publicCandidate.shopSlug}`, async () => {
+          const { data, error } = await getRequestDb()
+            .from('marketplace_shops')
+            .select('slug, clerk_user_id')
+            .eq('slug', publicCandidate.shopSlug)
+            .maybeSingle()
+          return error ? null : data
+        })
+        if (shopSlug) {
           const url = req.nextUrl.clone()
           url.pathname = publicReadPath({
             channel: 'embed',
             identity: hostname.split(':')[0].toLowerCase(),
-            shopSlug: shop.slug,
+            shopSlug,
             surface: 'shop',
           })
           return NextResponse.rewrite(url)
@@ -484,39 +486,43 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
   }
   if (publicCandidate && !hasLanguageChoice) {
     try {
-      const supabase = getRequestDb()
       if (publicCandidate.kind === 'shop') {
-        const { data: shop, error } = await supabase
-          .from('marketplace_shops')
-          .select('slug, clerk_user_id')
-          .eq('slug', publicCandidate.shopSlug)
-          .maybeSingle()
-        if (!error && shop && (await publicReadEligibility(shop)).eligible) {
+        const shopSlug = await eligibleShopSlug(`shop:${publicCandidate.shopSlug}`, async () => {
+          const { data, error } = await getRequestDb()
+            .from('marketplace_shops')
+            .select('slug, clerk_user_id')
+            .eq('slug', publicCandidate.shopSlug)
+            .maybeSingle()
+          return error ? null : data
+        })
+        if (shopSlug) {
           const url = req.nextUrl.clone()
           url.pathname = publicReadPath({
             channel: 'marketplace',
             identity: hostname.split(':')[0].toLowerCase(),
-            shopSlug: shop.slug,
+            shopSlug,
             surface: 'shop',
             tail: publicCandidate.tail,
           })
           return NextResponse.rewrite(url)
         }
       } else {
-        const { data: mirror, error } = await supabase
-          .from('marketplace_listings')
-          .select('marketplace_shops!inner(slug, clerk_user_id)')
-          .eq('medusa_product_id', publicCandidate.listingId)
-          .eq('status', 'active')
-          .maybeSingle()
-        const relation = mirror?.marketplace_shops
-        const shop = Array.isArray(relation) ? relation[0] : relation
-        if (!error && shop && (await publicReadEligibility(shop)).eligible) {
+        const shopSlug = await eligibleShopSlug(`listing:${publicCandidate.listingId}`, async () => {
+          const { data: mirror, error } = await getRequestDb()
+            .from('marketplace_listings')
+            .select('marketplace_shops!inner(slug, clerk_user_id)')
+            .eq('medusa_product_id', publicCandidate.listingId)
+            .eq('status', 'active')
+            .maybeSingle()
+          const relation = mirror?.marketplace_shops
+          return error ? null : (Array.isArray(relation) ? relation[0] : relation) ?? null
+        })
+        if (shopSlug) {
           const url = req.nextUrl.clone()
           url.pathname = publicReadPath({
             channel: 'marketplace',
             identity: hostname.split(':')[0].toLowerCase(),
-            shopSlug: shop.slug,
+            shopSlug,
             surface: 'listing',
             tail: publicCandidate.listingId,
           })

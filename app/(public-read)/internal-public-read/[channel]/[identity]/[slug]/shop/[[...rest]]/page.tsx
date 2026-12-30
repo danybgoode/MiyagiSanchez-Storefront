@@ -15,6 +15,7 @@ import ShopIndexBody from '@/app/(shell)/_shop-sections/ShopIndexBody'
 import CatalogBody, { catalogFor, catalogMetadata } from '@/app/(shell)/_shop-sections/CatalogBody'
 import DesignBody, { designMetadata } from '@/app/(shell)/_bonetera/DesignBody'
 import EmbedShopPage, { generateMetadata as generateEmbedMetadata } from '@/app/(shell)/embed/s/[slug]/page'
+import { OWN_ADDRESS_TAILS } from '@/lib/public-read-routing'
 import { isPublicReadChannel, type PublicReadChannel } from '@/lib/public-read'
 
 // D19: Next requires a literal. Story 2.3 proves this equals CACHE.SHOP.
@@ -34,27 +35,32 @@ export function generateStaticParams() {
 type SectionKey = 'collections' | 'shop'
 
 const mxShopContext = (slug: string) => resolveShopPresentation(slug, { marketBasePath: '/mx', market: 'mx' })
+/** The same shop on its own address, as `request-context.ts` builds it, minus the visitor. Middleware chose the slug. */
+const ownShopContext = (slug: string) => resolveShopPresentation(slug, { ownedShopSlug: slug })
+const contextFor = (channel: PublicReadChannel, slug: string) => (channel === 'subdomain' ? ownShopContext(slug) : mxShopContext(slug))
+const hasPage = (channel: PublicReadChannel, rest: string[]) =>
+  rest.length === 0 || channel === 'marketplace' || (channel === 'subdomain' && rest.length === 1 && OWN_ADDRESS_TAILS.has(rest[0]))
 
-async function sectionMetadata(slug: string): Promise<Metadata> {
-  const ctx = await mxShopContext(slug)
+async function sectionMetadata(channel: PublicReadChannel, slug: string): Promise<Metadata> {
+  const ctx = await contextFor(channel, slug)
   return ctx ? { title: ctx.shop.name } : { title: 'Página no encontrada' }
 }
 
-async function sectionPage(slug: string, key: SectionKey) {
-  const ctx = await mxShopContext(slug)
+async function sectionPage(channel: PublicReadChannel, slug: string, key: SectionKey) {
+  const ctx = await contextFor(channel, slug)
   if (!ctx) notFound()
   if (!navSections(ctx.sections, ctx.availability).includes(key)) notFound()
   if (key === 'collections') return <CollectionsIndexBody ctx={ctx} />
   return <ShopIndexBody ctx={ctx} />
 }
 
-async function catalogMetadataFor(slug: string): Promise<Metadata> {
-  const ctx = await mxShopContext(slug)
+async function catalogMetadataFor(channel: PublicReadChannel, slug: string): Promise<Metadata> {
+  const ctx = await contextFor(channel, slug)
   return catalogMetadata(ctx, ctx ? await catalogFor(ctx) : null)
 }
 
-async function catalogPage(slug: string) {
-  const ctx = await mxShopContext(slug)
+async function catalogPage(channel: PublicReadChannel, slug: string) {
+  const ctx = await contextFor(channel, slug)
   if (!ctx) notFound()
   return <CatalogBody ctx={ctx} />
 }
@@ -81,7 +87,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (rest.length) return { title: 'Página no encontrada' }
     return generateEmbedMetadata({ params: routeParams })
   }
-  if (channel !== 'marketplace' && rest.length) return { title: 'Página no encontrada' }
+  if (!hasPage(channel, rest)) return { title: 'Página no encontrada' }
 
   if (rest.length === 0) {
     return generateShopMetadata({
@@ -94,12 +100,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   switch (rest[0]) {
     case 'acerca': return generateShopAcercaMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
-    case 'colecciones': return sectionMetadata(slug)
-    case 'disena': return designMetadata(await mxShopContext(slug))
+    case 'colecciones': return sectionMetadata(channel, slug)
+    case 'disena': return designMetadata(await contextFor(channel, slug))
     case 'faq': return generateShopFaqMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'politicas': return generateShopPoliciesMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
-    case 'tienda': return sectionMetadata(slug)
-    case 'catalogo': return catalogMetadataFor(slug)
+    case 'tienda': return sectionMetadata(channel, slug)
+    case 'catalogo': return catalogMetadataFor(channel, slug)
     default: return { title: 'Página no encontrada' }
   }
 }
@@ -113,7 +119,7 @@ export default async function PublicShopPage({ params }: Props) {
     if (rest.length) notFound()
     return EmbedShopPage({ params: routeParams, searchParams: Promise.resolve({}) })
   }
-  if (channel !== 'marketplace' && rest.length) notFound()
+  if (!hasPage(channel, rest)) notFound()
 
   if (rest.length === 0) {
     return ShopPage({
@@ -126,12 +132,12 @@ export default async function PublicShopPage({ params }: Props) {
 
   switch (rest[0]) {
     case 'acerca': return ShopAcercaPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
-    case 'colecciones': return sectionPage(slug, 'collections')
-    case 'disena': return <DesignBody ctx={await mxShopContext(slug)} />
+    case 'colecciones': return sectionPage(channel, slug, 'collections')
+    case 'disena': return <DesignBody ctx={await contextFor(channel, slug)} />
     case 'faq': return ShopFaqPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'politicas': return ShopPoliticasPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
-    case 'tienda': return sectionPage(slug, 'shop')
-    case 'catalogo': return catalogPage(slug)
+    case 'tienda': return sectionPage(channel, slug, 'shop')
+    case 'catalogo': return catalogPage(channel, slug)
     default: notFound()
   }
 }

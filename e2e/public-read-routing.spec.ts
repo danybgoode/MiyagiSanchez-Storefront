@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
+  OWN_ADDRESS_TAILS,
   embedPublicReadCandidate,
   marketplacePublicReadCandidate,
   subdomainPublicReadCandidate,
@@ -20,6 +21,20 @@ test.describe('public read routing · D9/D10/D19', () => {
     expect(marketplacePublicReadCandidate('/mx/s/panfleto', '?preview=1&theme=retro')).toBeNull()
     expect(marketplacePublicReadCandidate('/mx/s/panfleto', '?ref=abc')).toBeNull()
     expect(marketplacePublicReadCandidate('/mx/l/prod_123', '?q=1')).toBeNull()
+  })
+
+  test('a link from an ad, a newsletter or a QR code gets the saved page', () => {
+    const ad = '?utm_source=facebook&utm_medium=paid&fbclid=IwAR0'
+    expect(marketplacePublicReadCandidate('/mx/s/panfleto', ad)).toEqual({ kind: 'shop', shopSlug: 'panfleto' })
+    expect(marketplacePublicReadCandidate('/mx/l/prod_123', '?gclid=x')).toEqual({ kind: 'listing', listingId: 'prod_123' })
+    expect(subdomainPublicReadCandidate('/', ad)).toEqual({ kind: 'shop' })
+    expect(marketplacePublicReadCandidate('/mx/s/panfleto', `${ad}&ref=abc`)).toBeNull()
+    expect(marketplacePublicReadCandidate('/mx/s/panfleto', '?preview=1&utm_source=x')).toBeNull()
+  })
+
+  test('a shop on its own address saves its sections too, and nothing else', () => {
+    for (const tail of OWN_ADDRESS_TAILS) expect(subdomainPublicReadCandidate(`/${tail}`, '')).toEqual({ kind: 'shop', tail })
+    for (const path of ['/checkout', '/account', '/faq', '/messages', '/tienda/x']) expect(subdomainPublicReadCandidate(path, '')).toBeNull()
   })
 
   test('subdomain and embed admit only their locked empty-query surfaces', () => {
