@@ -16,7 +16,7 @@ const NETWORK = /ECONNREFUSED|fetch failed|connect /
 const NO_BUILD = /^Error: UNAVAILABLE — buil[dt]/
 const built = existsSync('.next/BUILD_ID')
 const file = join(mkdtempSync(join(tmpdir(), 'offline-')), 'report.json')
-spawnSync('npx', ['playwright', 'test', '--project=api', '--reporter=json', '--retries=0', '--workers=100%', ...process.argv.slice(2)], {
+spawnSync('npx', ['playwright', 'test', '--project=api', '--reporter=json', '--retries=0', process.env.CI ? '--workers=100%' : '--workers=50%', ...process.argv.slice(2)], {
   env: { ...process.env, PLAYWRIGHT_BASE_URL: 'http://127.0.0.1:9', PLAYWRIGHT_JSON_OUTPUT_NAME: file },
   stdio: ['ignore', 'ignore', 'inherit'], // the summary below is the output,
 })
