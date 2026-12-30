@@ -36,6 +36,7 @@
     "app/(shell)/shop/manage/_components/SellerShellChrome.tsx",
     "app/(shell)/shop/manage/_components/ShopSwitcher.tsx",
     "app/(shell)/shop/manage/analytics/AnalyticsClient.tsx",
+    "app/(shell)/shop/manage/analytics/SalesByChannel.tsx",
     "app/(shell)/shop/manage/analytics/page.tsx",
     "app/(shell)/shop/manage/canal-propio/CanalPropioClient.tsx",
     "app/(shell)/shop/manage/canal-propio/DnsSetupPanel.tsx",
@@ -251,6 +252,7 @@
     "lib/ensure-shop.ts",
     "lib/event-seats.ts",
     "lib/evento-preset.ts",
+    "lib/in-person/order-source.ts",
     "lib/listing-attributes.ts",
     "lib/listing-readiness.ts",
     "lib/manual-payment-state.ts",
@@ -262,6 +264,7 @@
     "lib/pickup-appointment.ts",
     "lib/publication-state.ts",
     "lib/refund-state.ts",
+    "lib/sale-channel.ts",
     "lib/seller-nav.ts",
     "lib/settings-import.ts",
     "lib/setup-apply.ts",
@@ -970,7 +973,7 @@
       "keys": [
         "s_f47408490bf07811",
         "s_eff343801ea99f03",
-        "s_2d96047a702c352c",
+        "s_555446882879c7a3",
         "s_030fba80755e490c",
         "s_38b99422a396ed01",
         "s_cfc4badc32042671",
@@ -980,6 +983,7 @@
         "s_2e6aa59de580cdad",
         "s_8ca33ca374295e16",
         "s_fa8ed0bdabdd6bcb",
+        "s_5eb0aef4970b3ec2",
         "s_2deee7d2a9a5b7fc",
         "s_75e8888771813792",
         "s_294c698b994ec928",
@@ -988,6 +992,27 @@
         "s_67a9ff291cd4f3fc",
         "s_df7ac2ee74bbcfa2",
         "s_4c013a6512e978be"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/analytics/SalesByChannel.tsx",
+      "keys": [
+        "s_d4d9ec99b2015a61",
+        "s_66d20ec35d5f2a70",
+        "s_f21b7e014222ce14",
+        "s_d1172ad34584c112",
+        "s_0119803da011816a",
+        "s_92b127f0f7abb5cb",
+        "s_d9d9fa969b7e22ab",
+        "s_71c5a1d29dade7f8",
+        "s_d86393bc38de3b46",
+        "s_23ffb4c630065d90",
+        "s_fb5065f3c8c1ca0a",
+        "s_98e1c2a09ac110f8",
+        "s_e3e284bb546ef377",
+        "s_0a680d086be34a94",
+        "s_59b902fbe753580f",
+        "s_1e5c5d81ce5284e2"
       ]
     },
     {
@@ -2031,7 +2056,6 @@
         "s_920baa4a9746cae1",
         "s_ee00b96fff266fe2",
         "s_2af66cb65da84067",
-        "s_301c9b5c7dd4633e",
         "s_1fb70c4b278acf33",
         "s_1fafb0ca7b280a3b",
         "s_5d8bcb3cda380575",
@@ -2163,7 +2187,6 @@
         "s_bfa2356b9c2f67e6",
         "s_520424de31a7471d",
         "s_162074c56d1a4167",
-        "s_978bcc33d8758c7b",
         "s_d55c43663e84d4ba",
         "s_e427311a878dfd1d",
         "s_2e154046db60618d",
@@ -4535,6 +4558,14 @@
       ]
     },
     {
+      "file": "lib/in-person/order-source.ts",
+      "keys": [
+        "s_4ae0d4b96a1ef7c1",
+        "s_2795c2a15db2cecd",
+        "s_c5614ec888ae9566"
+      ]
+    },
+    {
       "file": "lib/listing-attributes.ts",
       "keys": [
         "s_16f7b5d0cbe45c37",
@@ -4798,6 +4829,18 @@
         "s_6f444774e884855a",
         "s_1f366f9bd5eca147",
         "s_b70c4d86c8f7ac1c"
+      ]
+    },
+    {
+      "file": "lib/sale-channel.ts",
+      "keys": [
+        "s_c85ae866ddf10a3c",
+        "s_422e62e6c3d14a5b",
+        "s_4ae0d4b96a1ef7c1",
+        "s_2795c2a15db2cecd",
+        "s_32c5a0bf024a8c99",
+        "s_4bd4c1909bdaf9b4",
+        "s_0fa3457a91d251f7"
       ]
     },
     {
@@ -5558,6 +5601,10 @@
       "source": "Sin conexión. No pudimos cargar tus links."
     },
     {
+      "key": "s_0a680d086be34a94",
+      "source": "Ventas"
+    },
+    {
       "key": "s_0a6d39ea24a713e8",
       "source": "Cotizando…"
     },
@@ -5740,6 +5787,10 @@
     {
       "key": "s_0f9a7451f0a52304",
       "source": "— Descarga el PDF del resultado. El folio aparece en la parte superior del documento."
+    },
+    {
+      "key": "s_0fa3457a91d251f7",
+      "source": "Tu tienda en línea"
     },
     {
       "key": "s_0fadf7e90fb280d0",
@@ -6446,6 +6497,10 @@
       "source": "No encontramos productos en esa tienda."
     },
     {
+      "key": "s_1e5c5d81ce5284e2",
+      "source": "«Sin registrar» son pedidos de antes de que guardáramos el canal."
+    },
+    {
       "key": "s_1e5e8b5db4711822",
       "source": "No se pudo abrir la conversación."
     },
@@ -6702,6 +6757,10 @@
       "source": "Algunos productos aún no se pueden pagar"
     },
     {
+      "key": "s_23ffb4c630065d90",
+      "source": "Pedidos que esperan su pago, sin contar aquí:"
+    },
+    {
       "key": "s_2407c2539a3e0c8c",
       "source": "Estado inválido."
     },
@@ -6884,6 +6943,10 @@
     {
       "key": "s_278790551b2af0a9",
       "source": "No se pudo desconectar."
+    },
+    {
+      "key": "s_2795c2a15db2cecd",
+      "source": "En persona"
     },
     {
       "key": "s_279c03d900c54809",
@@ -7148,10 +7211,6 @@
     {
       "key": "s_2d9219ead0cf092d",
       "source": "Ofertas"
-    },
-    {
-      "key": "s_2d96047a702c352c",
-      "source": "Analíticas de suscripciones"
     },
     {
       "key": "s_2dd74b84c70f7f19",
@@ -8062,6 +8121,10 @@
       "source": "Reembolso total"
     },
     {
+      "key": "s_422e62e6c3d14a5b",
+      "source": "Botón en otra página"
+    },
+    {
       "key": "s_424531ba402b06c6",
       "source": "para cambiar a"
     },
@@ -8398,6 +8461,10 @@
       "source": "Un preset de tipografía y tono de superficie sobre tu color de marca y banner (que no cambian)."
     },
     {
+      "key": "s_4ae0d4b96a1ef7c1",
+      "source": "Cobro con link"
+    },
+    {
       "key": "s_4af1cadeb90b01f7",
       "source": "Cerrada"
     },
@@ -8432,6 +8499,10 @@
     {
       "key": "s_4bbd1f566d7d8bd9",
       "source": "No se pudieron cargar tus datos de ganancias. Recarga la página para intentarlo de nuevo."
+    },
+    {
+      "key": "s_4bd4c1909bdaf9b4",
+      "source": "Sin registrar"
     },
     {
       "key": "s_4bdd388b4400213b",
@@ -9048,6 +9119,10 @@
     {
       "key": "s_59b40eb4813c00ab",
       "source": "Con espacio para subir precio"
+    },
+    {
+      "key": "s_59b902fbe753580f",
+      "source": "Ventas por canal"
     },
     {
       "key": "s_59bafb8966bb0140",
@@ -10220,6 +10295,10 @@
     {
       "key": "s_71be8e8135426582",
       "source": "· visible solo para suscriptores activos"
+    },
+    {
+      "key": "s_71c5a1d29dade7f8",
+      "source": "No pudimos leer los pedidos de esta tienda."
     },
     {
       "key": "s_71d8b8a28a7f8315",
@@ -11730,6 +11809,10 @@
       "source": "Ej: &quot;Es mi mejor precio, incluye envío.&quot;"
     },
     {
+      "key": "s_92b127f0f7abb5cb",
+      "source": "Falta sumar las tiendas que no pudimos leer."
+    },
+    {
       "key": "s_92b8f718ddcc5158",
       "source": "No encontramos tipos de evento en tu cuenta Cal.com. Crea al menos uno en cal.com."
     },
@@ -11938,10 +12021,6 @@
       "source": "Actualiza un producto: título, descripción, precio, fotos, inventario."
     },
     {
-      "key": "s_978bcc33d8758c7b",
-      "source": "Venta originada en tu dominio propio"
-    },
-    {
       "key": "s_97a62d98182f6a0f",
       "source": "¿El comprador ya lo recibió?"
     },
@@ -12008,6 +12087,10 @@
     {
       "key": "s_98cf389e481f7c76",
       "source": "Se guardó, pero tu tienda pública todavía no lo muestra. Intenta guardar otra vez."
+    },
+    {
+      "key": "s_98e1c2a09ac110f8",
+      "source": "Sin ventas pagadas en estos días."
     },
     {
       "key": "s_98e5acddb6c46a24",
@@ -14134,6 +14217,10 @@
       "source": "El vendedor envió una prueba para tu aprobación."
     },
     {
+      "key": "s_c5614ec888ae9566",
+      "source": "Tienda en línea"
+    },
+    {
       "key": "s_c5652e6d176dc7a6",
       "source": "Tu cuenta está lista. Los pagos llegan directo a tu cuenta de Mercado Pago."
     },
@@ -14240,6 +14327,10 @@
     {
       "key": "s_c82bcb1da83535b4",
       "source": "Anuncios fijados"
+    },
+    {
+      "key": "s_c85ae866ddf10a3c",
+      "source": "Agente de IA"
     },
     {
       "key": "s_c85c8ae97be88eb1",
@@ -14726,6 +14817,10 @@
       "source": "Confirmar pago SPEI recibido"
     },
     {
+      "key": "s_d1172ad34584c112",
+      "source": "90 días"
+    },
+    {
       "key": "s_d15c15cb964f5c1c",
       "source": "Programar"
     },
@@ -14880,6 +14975,10 @@
     {
       "key": "s_d4bb5362ff0fb1ec",
       "source": "para responder."
+    },
+    {
+      "key": "s_d4d9ec99b2015a61",
+      "source": "1 año"
     },
     {
       "key": "s_d4dd2b033dc6a190",
@@ -15136,6 +15235,10 @@
     {
       "key": "s_d9d2545871544c82",
       "source": "Te pasaste del límite. Para catálogos grandes, usa tu propia IA y sube el archivo (más abajo)."
+    },
+    {
+      "key": "s_d9d9fa969b7e22ab",
+      "source": "No pudimos cargar tus ventas. Recarga la página en un momento."
     },
     {
       "key": "s_d9de5e0ecfa674c9",
@@ -15612,6 +15715,10 @@
     {
       "key": "s_e3d40dee1e7233a0",
       "source": "Nueva publicación"
+    },
+    {
+      "key": "s_e3e284bb546ef377",
+      "source": "Todas tus tiendas"
     },
     {
       "key": "s_e3e9cbaccaec3d2a",
@@ -16692,6 +16799,10 @@
     {
       "key": "s_fb485dcee3100dad",
       "source": "Elige qué secciones ve la gente y en qué orden. Una sección vacía no aparece aunque esté activa."
+    },
+    {
+      "key": "s_fb5065f3c8c1ca0a",
+      "source": "Periodo"
     },
     {
       "key": "s_fb51f8febb2975d0",

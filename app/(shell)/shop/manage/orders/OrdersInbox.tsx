@@ -9,6 +9,7 @@ import { SellerBreadcrumb } from '../SellerBreadcrumb'
 import { manualPaymentStateFromOrder, manualPaymentBadge, whoActsNext } from '@/lib/manual-payment-state'
 import { mlOrderBadgeLabel } from '@/lib/ml-order-badge'
 import { OVERSOLD_LABEL, isOversold, oversoldSummary } from '@/lib/in-person/oversold'
+import { orderChannelNote } from '@/lib/sale-channel'
 import { filterBySource, inPersonBadgeLabel, orderSourceLabel, presentSources, type OrderSource } from '@/lib/in-person/order-source'
 import { orderStatusToToken } from '@/lib/status-badge'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -50,6 +51,8 @@ interface Order {
   manual_payment_state?: string | null
   // Which marketplace sold this (ml-orders-native S1 · US-3).
   source?: string | null
+  /** Where it was sold; null when the order does not say. */
+  channel?: string | null
   in_person_oversold?: unknown
   ml_order_id?: string | null
   ml_pack_id?: string | null
@@ -248,6 +251,7 @@ function OrderCard({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--color-muted)]">
+            {orderChannelNote(order.channel) && <span>{orderChannelNote(order.channel)}</span>}
             <span className="font-semibold text-[var(--color-text)]">
               {formatPrice(order.amount_cents, order.currency)}
             </span>

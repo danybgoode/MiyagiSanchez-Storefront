@@ -10,8 +10,8 @@
       "enforcement": "both",
       "callsites": [
         "app/(shell)/shop/manage/catalogo/page.tsx:109",
-        "app/api/ucp/mcp/route.ts:3978",
-        "app/api/ucp/mcp/route.ts:4018",
+        "app/api/ucp/mcp/route.ts:3981",
+        "app/api/ucp/mcp/route.ts:4021",
         "lib/catalog-bulk.ts:254",
         "lib/catalog-bulk.ts:507"
       ]
@@ -29,9 +29,9 @@
         "app/api/ucp/catalog/[id]/route.ts:96",
         "app/api/ucp/catalog/route.ts:135",
         "app/api/ucp/checkout-session/route.ts:624",
-        "app/api/ucp/mcp/route.ts:1194",
-        "app/api/ucp/mcp/route.ts:1298",
-        "app/api/ucp/mcp/route.ts:2023"
+        "app/api/ucp/mcp/route.ts:1195",
+        "app/api/ucp/mcp/route.ts:1299",
+        "app/api/ucp/mcp/route.ts:2026"
       ]
     },
     {
@@ -147,7 +147,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3852"
+        "app/api/ucp/mcp/route.ts:3855"
       ]
     },
     {
@@ -157,7 +157,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:2408"
+        "app/api/ucp/mcp/route.ts:2411"
       ]
     },
     {
@@ -167,7 +167,7 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3674"
+        "app/api/ucp/mcp/route.ts:3677"
       ]
     },
     {
@@ -177,7 +177,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3802"
+        "app/api/ucp/mcp/route.ts:3805"
       ]
     },
     {
@@ -187,7 +187,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:2405"
+        "app/api/ucp/mcp/route.ts:2408"
       ]
     },
     {
@@ -205,7 +205,7 @@
         "app/api/sell/shopify/import/parity/estimate/route.ts:24",
         "app/api/sell/shopify/import/parity/route.ts:18",
         "app/api/sell/shopify/import/route.ts:26",
-        "app/api/ucp/mcp/route.ts:4046",
+        "app/api/ucp/mcp/route.ts:4049",
         "lib/promoter-import-server.ts:60"
       ]
     },
@@ -254,7 +254,7 @@
         "app/(shell)/sell/edit/[id]/page.tsx:188",
         "app/api/sell/ml/predict/route.ts:19",
         "app/api/sell/ml/publish/route.ts:20",
-        "app/api/ucp/mcp/route.ts:3827",
+        "app/api/ucp/mcp/route.ts:3830",
         "lib/listing-status.ts:50"
       ]
     },

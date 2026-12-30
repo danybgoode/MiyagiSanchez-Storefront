@@ -29,6 +29,7 @@ import {
 } from './event-ticket-state'
 import { admitMarketCheckout, marketCheckoutRefusalMessage } from './checkout-market-strategy'
 import { activeShopHeader } from '@/lib/active-shop'
+import type { CheckoutChannel } from './sale-channel'
 
 /**
  * The line-item body fragment that carries buyer personalization onto the Medusa
@@ -356,6 +357,8 @@ export interface StartCheckoutParams {
   /** Tenant custom domain the buyer came from (own-channel hop). Stored on the
    *  order so the success page can return them there + attribute the sale. */
   originDomain?: string
+  /** Where the sale happens. Our servers say it; the checkout route discards what a browser sends. */
+  channel?: CheckoutChannel
   /** Guest support contribution metadata for the support widget flow. */
   support?: {
     amount_cents: number
@@ -415,6 +418,7 @@ export async function startCheckout(params: StartCheckoutParams): Promise<StartC
     provider, manualSubType, buyerEmail, buyerFirstName, buyerLastName,
     offerAmountCents, couponCode, offerId, clerkJwt, buyerClerkUserId, fulfillmentMethod, pickupSpotId, pickupAppointment, shippingAddress, shippingQuote, escrow,
     originDomain,
+    channel,
     support,
     suppressManualEmail,
     rental,
@@ -567,6 +571,7 @@ export async function startCheckout(params: StartCheckoutParams): Promise<StartC
       ...(shippingAddress ? { shipping_address: shippingAddress } : {}),
       ...(escrow ? { escrow: true } : {}),
       ...(originDomain ? { origin_domain: originDomain } : {}),
+      ...(channel ? { channel } : {}),
       ...(support ? { support } : {}),
       ...(rental ? { rental } : {}),
       ...(marketDecision.market.code === 'mx' && shippingQuote ? {

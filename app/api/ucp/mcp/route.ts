@@ -23,6 +23,7 @@
  *   get_shop              Seller profile + their listings
  */
 
+import { saleChannelLabel } from '@/lib/sale-channel'
 import { describeStock, locationAddress, readLocationFields } from '@/lib/stock-locations'
 import { createLocation, listLocations, readStock, setStock, updateLocation } from '@/lib/stock-locations-internal'
 import { forAssistants, hiddenFromAssistants } from '@/lib/us-board'
@@ -1634,6 +1635,7 @@ async function handleCreateCheckout(args: Record<string, unknown>, baseUrl: stri
   if (resolvedFulfillment) {
     try {
       const result = await startCheckout({
+        channel: 'agent',
         productId: canonicalListingId,
         provider,
         buyerEmail: args.buyer_email ? String(args.buyer_email) : undefined,
@@ -1798,6 +1800,7 @@ async function handleCreateConfiguredCheckout(
 
   try {
     const result = await startCheckout({
+      channel: 'agent',
       productId: listingId,
       variantId,
       quantity,
@@ -3475,7 +3478,7 @@ async function handleListOrders(args: Record<string, unknown>, authHeader?: stri
 
   const lines = orders.map((o) => {
     const tags = o.tags.length ? ` · tags: ${o.tags.join(', ')}` : ''
-    return `• **${o.id}** — ${o.status} · ${o.source} · ${(o.amount_cents / 100).toFixed(2)} ${o.currency}${tags}\n  comprador: ${o.buyer_name ?? o.buyer_email ?? '—'}`
+    return `• **${o.id}** — ${o.status} · ${o.source}${o.channel ? ` (${saleChannelLabel(o.channel)})` : ''} · ${(o.amount_cents / 100).toFixed(2)} ${o.currency}${tags}\n  comprador: ${o.buyer_name ?? o.buyer_email ?? '—'}`
   })
   return {
     content: [
