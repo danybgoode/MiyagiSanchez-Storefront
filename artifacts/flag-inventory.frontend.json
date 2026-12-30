@@ -10,8 +10,8 @@
       "enforcement": "both",
       "callsites": [
         "app/(shell)/shop/manage/catalogo/page.tsx:109",
-        "app/api/ucp/mcp/route.ts:3853",
-        "app/api/ucp/mcp/route.ts:3893",
+        "app/api/ucp/mcp/route.ts:3857",
+        "app/api/ucp/mcp/route.ts:3897",
         "lib/catalog-bulk.ts:254",
         "lib/catalog-bulk.ts:507"
       ]
@@ -31,7 +31,7 @@
         "app/api/ucp/checkout-session/route.ts:624",
         "app/api/ucp/mcp/route.ts:1133",
         "app/api/ucp/mcp/route.ts:1237",
-        "app/api/ucp/mcp/route.ts:1958"
+        "app/api/ucp/mcp/route.ts:1962"
       ]
     },
     {
@@ -147,7 +147,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3727"
+        "app/api/ucp/mcp/route.ts:3731"
       ]
     },
     {
@@ -157,7 +157,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:2343"
+        "app/api/ucp/mcp/route.ts:2347"
       ]
     },
     {
@@ -167,7 +167,7 @@
       "criticality": "low",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3549"
+        "app/api/ucp/mcp/route.ts:3553"
       ]
     },
     {
@@ -177,7 +177,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:3677"
+        "app/api/ucp/mcp/route.ts:3681"
       ]
     },
     {
@@ -187,7 +187,7 @@
       "criticality": "medium",
       "enforcement": "frontend",
       "callsites": [
-        "app/api/ucp/mcp/route.ts:2340"
+        "app/api/ucp/mcp/route.ts:2344"
       ]
     },
     {
@@ -205,7 +205,7 @@
         "app/api/sell/shopify/import/parity/estimate/route.ts:24",
         "app/api/sell/shopify/import/parity/route.ts:18",
         "app/api/sell/shopify/import/route.ts:26",
-        "app/api/ucp/mcp/route.ts:3921",
+        "app/api/ucp/mcp/route.ts:3925",
         "lib/promoter-import-server.ts:60"
       ]
     },
@@ -254,7 +254,7 @@
         "app/(shell)/sell/edit/[id]/page.tsx:178",
         "app/api/sell/ml/predict/route.ts:19",
         "app/api/sell/ml/publish/route.ts:20",
-        "app/api/ucp/mcp/route.ts:3702",
+        "app/api/ucp/mcp/route.ts:3706",
         "lib/listing-status.ts:50"
       ]
     },
@@ -290,7 +290,7 @@
         "app/api/orders/[id]/return-request/[requestId]/route.ts:101",
         "app/api/orders/[id]/ship-manual/route.ts:61",
         "app/api/orders/[id]/ship/route.ts:122",
-        "lib/announce-sale.ts:119",
+        "lib/announce-sale.ts:124",
         "lib/orders/manual-order-emails.ts:160"
       ]
     },

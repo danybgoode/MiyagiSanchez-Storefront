@@ -11,14 +11,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/supabase'
 import { getMpPayment, getMpPreapproval } from '@/lib/mercadopago'
-import {
-  sendSaleCompletedToSeller,
-  sendOrderConfirmedToBuyer,
-  getSellerEmail,
-} from '@/lib/email'
-import { formatOfferAmount } from '@/lib/offers'
-import { markListingPurchased } from '@/lib/offer-state'
-import { deliverOrderWebhook } from '@/lib/ucp/webhooks'
 import { tg } from '@/lib/telegram'
 import { announceSale } from '@/lib/announce-sale'
 import { completeCart } from '@/lib/complete-cart'
@@ -207,96 +199,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true })
   }
 
-  // ── Legacy Supabase flow (external_reference has JSON) ───────────────────
-  let ref: Record<string, string> = {}
-  try {
-    ref = JSON.parse(payment.external_reference ?? '{}') as Record<string, string>
-  } catch { /* ignore */ }
-
-  const { listing_id, shop_id, listing_type, offer_id } = ref
-  if (!listing_id || !shop_id) {
-    console.warn('[mp webhook] missing listing/shop in external_reference for payment:', paymentId)
-    return NextResponse.json({ received: true })
+  // Every sale has a cart; a payment for a listing without one is money no seller can see. Shop
+  // subscriptions also name a listing, but they are recorded by handleMpPreapproval and never have a cart.
+  const reference = payment.external_reference ?? ''
+  if (reference.includes('"listing_id"') && !reference.includes('"type":"subscription"')) {
+    console.error('[mp webhook] approved listing payment without a cart:', paymentId)
+    tg.alert(`🚨 Pago de Mercado Pago sin carrito (${paymentId}). Revísalo a mano.`)
   }
-
-  // ── Idempotency — skip if already recorded ────────────────────────────────
-  const { data: existing } = await db
-    .from('marketplace_orders')
-    .select('id')
-    .eq('mp_payment_id', paymentId)
-    .maybeSingle()
-
-  if (existing) return NextResponse.json({ received: true })
-
-  // ── Record order ──────────────────────────────────────────────────────────
-  const { data: order } = await db
-    .from('marketplace_orders')
-    .insert({
-      listing_id,
-      shop_id,
-      mp_preference_id: (payment as unknown as Record<string, unknown>).preference_id as string ?? null,
-      mp_payment_id:    paymentId,
-      mp_status:        payment.status,
-      buyer_email:      buyerEmail,
-      buyer_name:       buyerName,
-      amount_cents:     amountCents,
-      currency,
-      status:           'paid',
-      metadata:         offer_id ? { offer_id } : {},
-    })
-    .select('id')
-    .single()
-
-  if (!order) {
-    console.error('[mp webhook] order insert failed for payment:', paymentId)
-    return NextResponse.json({ received: true })
-  }
-
-  // ── Fire UCP webhook (non-fatal) ─────────────────────────────────────────
-  deliverOrderWebhook(order.id, 'order.created').catch(e => console.error('[ucp-webhook] mp:', e))
-
-  // ── Mark winning offer paid, decline competing offers, close mirror listing
-  await markListingPurchased({ listingId: listing_id, offerId: offer_id })
-
-  // ── Fetch listing + shop context for emails ───────────────────────────────
-  const { data: listing } = await db
-    .from('marketplace_listings')
-    .select('id, title, currency, marketplace_shops!inner(name, clerk_user_id)')
-    .eq('id', listing_id)
-    .single()
-
-  if (listing) {
-    // ── Telegram admin alert ────────────────────────────────────────────────
-    const amtFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(amountCents / 100)
-    tg.salePaid(amtFmt, listing.title, buyerEmail ?? 'comprador', 'mercadopago')
-
-    const shop = listing.marketplace_shops as unknown as { name: string; clerk_user_id: string | null }
-    const listingUrl    = `https://miyagisanchez.com/mx/l/${listing_id}`
-    const amountFormatted = formatOfferAmount(amountCents, currency)
-    const isDigital     = listing_type === 'digital'
-
-    if (buyerEmail) {
-      sendOrderConfirmedToBuyer({
-        buyerEmail, buyerName,
-        listingTitle: listing.title, listingUrl,
-        amountPaid: amountFormatted, shopName: shop.name, isDigital,
-      }).catch(e => console.error('[mp email] buyer:', e))
-    }
-
-    if (shop.clerk_user_id) {
-      getSellerEmail(shop.clerk_user_id)
-        .then(sellerEmail => {
-          if (sellerEmail) {
-            return sendSaleCompletedToSeller({
-              sellerEmail, listingTitle: listing.title, listingUrl,
-              amountPaid: amountFormatted, buyerName, buyerEmail, isDigital,
-            })
-          }
-        })
-        .catch(e => console.error('[mp email] seller:', e))
-    }
-  }
-
   return NextResponse.json({ received: true })
 }
 

@@ -56,14 +56,14 @@ export const UCP_ENDPOINTS: UcpEndpoint[] = [
     id: 'checkout_mercadopago',
     method: 'POST',
     path: '/api/mp/checkout',
-    description: 'Create a MercadoPago Checkout Pro session (cards, OXXO, wallet, meses sin intereses). Returns checkoutUrl.',
+    description: 'Get a Mercado Pago payment link for a listing (cards, OXXO, wallet, meses sin intereses). Returns checkoutUrl and step: `pay` is the payment link; `choose_delivery` is our checkout page, where the buyer picks delivery first.',
     auth: 'none',
   },
   {
     id: 'checkout_stripe',
     method: 'POST',
     path: '/api/stripe/checkout',
-    description: 'Create a Stripe Checkout session for card payments. Returns checkoutUrl.',
+    description: 'Get a card payment link for a listing. Returns checkoutUrl and step: `pay` is the payment link; `choose_delivery` is our checkout page, where the buyer picks delivery first.',
     auth: 'none',
   },
   {
