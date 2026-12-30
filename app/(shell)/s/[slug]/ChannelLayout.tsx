@@ -60,6 +60,7 @@ export default function ChannelLayout({
     >
       {/* ── Minimal branded nav ────────────────────────────────────────────── */}
       <header
+        data-channel-header=""
         className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur-sm"
         style={{ borderColor: 'rgba(0,0,0,0.08)' }}
       >
@@ -74,13 +75,14 @@ export default function ChannelLayout({
               />
             ) : (
               <div
+                data-channel-initial=""
                 className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white text-sm font-bold"
                 style={{ backgroundColor: accentColor }}
               >
                 {shopName.charAt(0).toUpperCase()}
               </div>
             )}
-            <span className="font-semibold text-sm truncate" style={{ color: 'var(--embed-fg)' }}>
+            <span data-channel-name="" className="font-semibold text-sm truncate" style={{ color: 'var(--embed-fg)' }}>
               {shopName}
             </span>
           </Link>
@@ -92,7 +94,7 @@ export default function ChannelLayout({
       <main className="flex-1 bg-[var(--surface-channel)]">
         {/* Platform-assurance strip (Epic D / D.2) — discreet, not platform nav. */}
         {trust && (
-          <div className="border-b" style={{ borderColor: 'rgba(0,0,0,0.06)', background: 'rgba(0,0,0,0.015)' }}>
+          <div data-channel-trust="" className="border-b" style={{ borderColor: 'rgba(0,0,0,0.06)', background: 'rgba(0,0,0,0.015)' }}>
             <div className="max-w-6xl mx-auto px-4 py-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--embed-fg-muted)' }}>
                 <i className="iconoir-shield-check" style={{ fontSize: 13 }} />

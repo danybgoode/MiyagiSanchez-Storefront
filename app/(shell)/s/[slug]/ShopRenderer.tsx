@@ -36,6 +36,8 @@ import { resolveSectionAvailability } from '@/lib/shop-presentation/availability
 import { listingHref, railOccupiesTrack, railPanels, shopListingBase, trustChips } from '@/lib/shop-presentation/chrome'
 import { sectionPath } from '@/lib/shop-presentation/sections'
 import { resolveTheme } from '@/lib/shop-presentation/theme'
+import BoneteraFront from '@/app/(shell)/_bonetera/BoneteraFront'
+import { BONETERA_SHARE_IMAGE, isBonetera } from '@/lib/bonetera/shop'
 import ShopChat from '@/components/shop-chat/ShopChat'
 import { isShopClaimed } from '@/lib/claim'
 import { hiddenFromUsBoard } from '@/lib/us-board'
@@ -109,7 +111,7 @@ export async function generateShopMetadata({
     description,
     ...robots,
     alternates: { canonical },
-    ...shareMetadata({ title: shop.name, description, url: canonical, images: [{ url: t.banner_url as string }, { url: shop.logo_url as string }], fallback: PUESTO_SHARE_IMAGE }),
+    ...shareMetadata({ title: shop.name, description, url: canonical, images: [{ url: t.banner_url as string }, ...(isBonetera(shop.slug) ? [{ url: BONETERA_SHARE_IMAGE }] : []), { url: shop.logo_url as string }], fallback: PUESTO_SHARE_IMAGE }),
   }
 }
 
@@ -371,6 +373,40 @@ export async function ShopPage({
   // dark ink instead of hardcoded white (reused by the announcement bar + the
   // hero promo CTA button, both painted with `accent` as their background).
   const accentTextColor = readableTextOn(theme.accent_color ?? undefined)
+
+  // Bonetera Nacional has its own front page. Everything above still applies to it: the privacy guard, the redirects,
+  // the catalogue read. Only the drawing differs.
+  if (isBonetera(shop.slug)) {
+    const siteKey = process.env.TURNSTILE_SITE_KEY || null
+    const chat = isShopClaimed(shop) && siteKey
+    return (
+      <>
+        <SetAgentContext shopName={shop.name} />
+        <AnnouncementBar announcement={announcement} textColor={accentTextColor} />
+        <BoneteraFront
+          listings={listings}
+          shopName={shop.name}
+          htmlLang={presentation.htmlLang}
+          timeZone={presentation.timezone}
+          copy={buyerCopy}
+          designHref={`${navBasePath}/disena`}
+          listingHref={(id) => listingHref({ listingBase: productLinkBase }, id)}
+          canAsk={!!chat}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(shopJsonLd({
+            name: shop.name,
+            url: `https://miyagisanchez.com${marketBasePath || '/mx'}/s/${shop.slug}`,
+            description: shop.description,
+            images: [BONETERA_SHARE_IMAGE, shop.logo_url],
+          })) }}
+        />
+        <ShopFooter shopName={shop.name} config={sectionConfig} availability={sectionAvailability} basePath={navBasePath} copy={buyerCopy} />
+        {chat ? <ShopChat slug={shop.slug} shopName={shop.name} siteKey={siteKey} /> : null}
+      </>
+    )
+  }
 
   const pageContent = (
     <div

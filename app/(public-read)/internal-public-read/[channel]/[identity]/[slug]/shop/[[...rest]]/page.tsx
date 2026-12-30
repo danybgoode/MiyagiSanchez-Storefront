@@ -13,6 +13,7 @@ import { navSections } from '@/lib/shop-presentation/sections'
 import CollectionsIndexBody from '@/app/(shell)/_shop-sections/CollectionsIndexBody'
 import ShopIndexBody from '@/app/(shell)/_shop-sections/ShopIndexBody'
 import CatalogBody, { catalogFor, catalogMetadata } from '@/app/(shell)/_shop-sections/CatalogBody'
+import DesignBody, { designMetadata } from '@/app/(shell)/_bonetera/DesignBody'
 import EmbedShopPage, { generateMetadata as generateEmbedMetadata } from '@/app/(shell)/embed/s/[slug]/page'
 import { isPublicReadChannel, type PublicReadChannel } from '@/lib/public-read'
 
@@ -94,6 +95,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   switch (rest[0]) {
     case 'acerca': return generateShopAcercaMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'colecciones': return sectionMetadata(slug)
+    case 'disena': return designMetadata(await mxShopContext(slug))
     case 'faq': return generateShopFaqMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'politicas': return generateShopPoliciesMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'tienda': return sectionMetadata(slug)
@@ -125,6 +127,7 @@ export default async function PublicShopPage({ params }: Props) {
   switch (rest[0]) {
     case 'acerca': return ShopAcercaPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'colecciones': return sectionPage(slug, 'collections')
+    case 'disena': return <DesignBody ctx={await mxShopContext(slug)} />
     case 'faq': return ShopFaqPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'politicas': return ShopPoliticasPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'tienda': return sectionPage(slug, 'shop')
