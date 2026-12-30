@@ -19,7 +19,8 @@ const NO_BUILD = /^Error: UNAVAILABLE — buil[dt]/
 const built = existsSync('.next/BUILD_ID')
 const file = join(mkdtempSync(join(tmpdir(), 'offline-')), 'report.json')
 spawnSync('npx', ['playwright', 'test', '--project=api', '--reporter=json', '--retries=0', process.env.CI ? '--workers=100%' : '--workers=50%', ...process.argv.slice(2)], {
-  env: { ...process.env, PLAYWRIGHT_BASE_URL: 'http://127.0.0.1:9', PLAYWRIGHT_JSON_OUTPUT_NAME: file },
+  // CI builds with a localhost site address; the specs check the default, so they must not inherit it.
+  env: { ...process.env, NEXT_PUBLIC_SITE_URL: undefined, PLAYWRIGHT_BASE_URL: 'http://127.0.0.1:9', PLAYWRIGHT_JSON_OUTPUT_NAME: file },
   stdio: ['ignore', 'ignore', 'inherit'], // the summary below is the output,
 })
 
