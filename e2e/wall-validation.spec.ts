@@ -47,7 +47,7 @@ test.describe('wall validator · the four kinds', () => {
     expect(r.issues.map((i) => i.field)).toContain('reference_id')
   })
 
-  for (const kind of ['product', 'collection', 'event'] as const) {
+  for (const kind of ['product', 'collection'] as const) {
     test(`a ${kind} entry without a reference is refused`, () => {
       const r = validateWallEntryCreate({ kind })
       expect(r.ok).toBe(false)

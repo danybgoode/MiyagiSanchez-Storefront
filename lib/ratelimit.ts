@@ -90,13 +90,6 @@ const embedLimiter = () => {
   return new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(240, '1 m'), prefix: 'rl:embed' })
 }
 
-// Event sign-up: verification codes + attempts.
-const eventSignupLimiter = () => {
-  const redis = getRedis()
-  if (!redis) return null
-  return new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(20, '1 h'), prefix: 'rl:event_signup' })
-}
-
 // Telegram inbound webhook: max 30 /start redemptions per CHAT per minute. Keyed
 // by chat_id, not IP — every webhook call shares Telegram's server IPs, so an IP
 // bucket would throttle all sellers at once. Caps one user's /start spam only.
@@ -304,7 +297,7 @@ const catalogPdfIpLimiter = () => {
 
 // ── Public helper ──────────────────────────────────────────────────────────────
 
-export type LimitKey = 'offers' | 'checkout' | 'mcp' | 'mcp_partner_preflight' | 'supply_import' | 'stamps' | 'catalog_extract' | 'embed' | 'event_signup' | 'telegram_webhook' | 'telegram_link' | 'promoter_apply' | 'claim_request' | 'artwork_upload' | 'comparator_analyze' | 'relationship' | 'fundadoras_apply' | 'fundadoras_track' | 'p2s_generate_ip' | 'p2s_generate_device' | 'p2s_intake_ip' | 'p2s_intake_device' | 'sell_import' | 'p2s_mail_link' | 'p2s_mail_link_device' | 'p2s_photo' | 'catalog_pdf_shop' | 'catalog_pdf_ip' | 'shop_chat_ip' | 'shop_chat_shop' | 'shop_chat_leave_ip' | 'shop_chat_leave_shop' | 'puesto_publish'
+export type LimitKey = 'offers' | 'checkout' | 'mcp' | 'mcp_partner_preflight' | 'supply_import' | 'stamps' | 'catalog_extract' | 'embed' | 'telegram_webhook' | 'telegram_link' | 'promoter_apply' | 'claim_request' | 'artwork_upload' | 'comparator_analyze' | 'relationship' | 'fundadoras_apply' | 'fundadoras_track' | 'p2s_generate_ip' | 'p2s_generate_device' | 'p2s_intake_ip' | 'p2s_intake_device' | 'sell_import' | 'p2s_mail_link' | 'p2s_mail_link_device' | 'p2s_photo' | 'catalog_pdf_shop' | 'catalog_pdf_ip' | 'shop_chat_ip' | 'shop_chat_shop' | 'shop_chat_leave_ip' | 'shop_chat_leave_shop' | 'puesto_publish'
 
 function limiterFor(key: LimitKey): Ratelimit | null {
   const getLimiter = key === 'offers'          ? offerLimiter
@@ -314,7 +307,6 @@ function limiterFor(key: LimitKey): Ratelimit | null {
     : key === 'stamps'          ? stampLimiter
     : key === 'catalog_extract' ? catalogExtractLimiter
     : key === 'embed'           ? embedLimiter
-    : key === 'event_signup'    ? eventSignupLimiter
     : key === 'telegram_webhook'? telegramWebhookLimiter
     : key === 'telegram_link'   ? telegramLinkLimiter
     : key === 'promoter_apply'  ? promoterApplyLimiter

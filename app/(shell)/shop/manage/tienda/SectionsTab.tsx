@@ -25,7 +25,6 @@ const LABEL: Record<SectionKey, string> = {
   wall: 'Muro',
   shop: 'Tienda',
   collections: 'Colecciones',
-  events: 'Eventos',
   about: 'Acerca',
   faq: 'Preguntas frecuentes',
   policies: 'Políticas',
@@ -33,7 +32,6 @@ const LABEL: Record<SectionKey, string> = {
 
 const EMPTY_REASON: Record<string, string> = {
   collections: 'Todavía no tienes colecciones, así que no aparecerá.',
-  events: 'Todavía no tienes eventos próximos, así que no aparecerá.',
   about: 'Escribe tu página Acerca para que aparezca.',
   faq: 'Agrega preguntas frecuentes para que aparezca.',
   policies: 'Configura tus devoluciones para que aparezca.',

@@ -23,10 +23,9 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { deliveryModeOf, listingReadiness, READINESS_COPY, type ShopFacts } from '@/lib/listing-readiness'
-import { isSeatedEvent } from '@/lib/event-seats'
+import { hasEventBlock, isSeatedEvent } from '@/lib/event-seats'
 import { isNotReadyAnswer } from '@/lib/readiness-view'
 import { catalogStatusToToken, publicationStateToToken } from '@/lib/status-badge'
-import { rsvpEventSlug } from '@/lib/evento-preset'
 import BulkActionBar from './BulkActionBar'
 import BulkDiffPreview from './BulkDiffPreview'
 import { usePendingListingDelete } from '@/components/seller/PendingListingDeleteProvider'
@@ -66,7 +65,6 @@ export interface CatalogListing {
   /** Published to the country marketplace (S3.3) — the other separate fact. */
   in_marketplace_channel?: boolean
   images: Array<{ url: string; alt?: string | null }>
-  /** Product metadata — read only for `rsvp_event_slug` (a free Evento's roster link). */
   metadata?: Record<string, unknown> | null
   created_at: string
 }
@@ -164,7 +162,6 @@ export default function CatalogTable({
   profitFlagEnabled = false,
   marginRowsByChannel = [],
   ownedShopOnlyEnabled = false,
-  eventRosterBySlug = {},
   shopFacts = null,
 }: {
   listings: CatalogListing[]
@@ -188,8 +185,6 @@ export default function CatalogTable({
    * before Sprint 3 — no "Mercado" column, no publish/unpublish action.
    */
   ownedShopOnlyEnabled?: boolean
-  /** RSVP event slug → its roster page; a listing carrying `metadata.rsvp_event_slug` shows «Registros». */
-  eventRosterBySlug?: Record<string, string>
   /**
    * listing-readiness S2.2: the shop's payment/delivery facts (the Medusa seller, read on the server). Each live
    * product the ONE rule calls catalog shows «Solo catálogo» — seen, but bought by writing to the merchant.
@@ -595,14 +590,11 @@ export default function CatalogTable({
                     </div>
                     <span className="font-medium truncate max-w-[240px]">{listing.title}</span>
                   </Link>
-                  {(() => {
-                    const rosterHref = eventRosterBySlug[rsvpEventSlug(listing.metadata) ?? '']
-                    return rosterHref ? (
-                      <Link href={rosterHref} data-testid="event-roster-link" className="inline-block mt-1 text-xs text-[var(--color-accent)] underline">
-                        Registros y entrada
-                      </Link>
-                    ) : null
-                  })()}
+                  {hasEventBlock((listing.metadata?.attrs ?? null) as Record<string, unknown> | null) && (
+                    <Link href={`/shop/manage/eventos/${listing.id}`} data-testid="event-roster-link" className="inline-flex min-h-11 items-center text-xs text-[var(--color-accent)] underline">
+                      Asistentes y entrada
+                    </Link>
+                  )}
                 </td>
                 <td className="hidden p-3 text-[var(--color-muted)] md:table-cell">{listing.sku ?? '—'}</td>
                 <td className="hidden p-3 font-semibold whitespace-nowrap md:table-cell">

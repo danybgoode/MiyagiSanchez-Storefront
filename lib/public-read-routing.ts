@@ -8,7 +8,6 @@ export const MARKETPLACE_SHOP_TAILS: ReadonlySet<string> = new Set([
   'acerca',
   'catalogo',
   'colecciones',
-  'eventos',
   'faq',
   'politicas',
   'tienda',

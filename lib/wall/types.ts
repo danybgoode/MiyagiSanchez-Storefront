@@ -11,7 +11,7 @@
  */
 
 /** The four public entry kinds. There is no arbitrary block library (epic D2 of the scope). */
-export type WallKind = 'post' | 'product' | 'collection' | 'event'
+export type WallKind = 'post' | 'product' | 'collection'
 
 /** Publication state. `scheduled` becomes public at `scheduled_for`, without a job running. */
 export type WallStatus = 'draft' | 'published' | 'scheduled'
@@ -66,7 +66,6 @@ export type WallReferenceResolution =
   | { state: 'unavailable'; reason: 'missing' | 'unpublished' | 'foreign' }
   | { state: 'product'; product: WallProductView }
   | { state: 'collection'; collection: WallCollectionView }
-  | { state: 'event'; event: WallEventView }
 
 export interface WallProductView {
   id: string
@@ -84,16 +83,6 @@ export interface WallCollectionView {
   /** A bounded sample of currently-public products, for the card's strip. */
   sample: Array<{ id: string; title: string; imageUrl: string | null; href: string }>
   productCount: number
-}
-
-export interface WallEventView {
-  slug: string
-  title: string
-  href: string
-  startsAt: string
-  venueName: string
-  cancelled: boolean
-  past: boolean
 }
 
 /** A Wall entry as the public renderer and the agent representation see it. */

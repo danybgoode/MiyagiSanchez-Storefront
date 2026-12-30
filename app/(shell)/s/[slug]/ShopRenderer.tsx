@@ -269,8 +269,7 @@ export async function ShopPage({
   // where the two agree, which is what makes a hidden section and an empty one
   // both produce no link rather than a dead one.
   const sectionConfig = normalizeSections(settings.sections)
-  const sectionAvailability = await resolveSectionAvailability({
-    shopId: wallShop?.id ?? null,
+  const sectionAvailability = resolveSectionAvailability({
     settings,
     collectionCount: collections.length,
   })

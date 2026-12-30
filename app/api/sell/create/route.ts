@@ -8,9 +8,7 @@ import { ensureSupabaseShopMirror, syncSupabaseListingMirror, type MedusaSellerF
 import { notifyShopCreated, retryShopCreatedWelcome } from '@/lib/shop-created-welcome'
 import { resolveSellerSignupMarket } from '@/lib/seller-signup-market'
 import { sellerListingCurrency } from '@/lib/seller-listing-currency'
-import { db } from '@/lib/supabase'
-import { uniqueEventSlug } from '@/lib/events'
-import { buildRsvpEventDraft, isFreeEventListing, MAX_EVENT_SEATS, EVENT_SEATS_TOO_MANY_MESSAGE, type RsvpEventDraft } from '@/lib/evento-preset'
+import { MAX_EVENT_SEATS, EVENT_SEATS_TOO_MANY_MESSAGE } from '@/lib/evento-preset'
 import { createQuantityForBackend, hasEventBlock, isEventCapableType, isSeatedEvent, SEATS_NEGATIVE_MESSAGE } from '@/lib/event-seats'
 import { activeShopHeader } from '@/lib/active-shop'
 
@@ -107,26 +105,15 @@ export async function POST(req: NextRequest) {
     && body.listing.quantity != null && (!Number.isInteger(body.listing.quantity) || body.listing.quantity < 0)) {
     return NextResponse.json({ error: SEATS_NEGATIVE_MESSAGE, field: 'quantity' }, { status: 422 })
   }
-  // ...and an absurd one is refused out loud, not capped (the RSVP row used to cap at 100,000 silently).
+  // ...and an absurd one is refused out loud, not capped.
   if (isEventCapableType(body.listing.listing_type) && hasEventBlock(body.listing.attrs)
     && typeof body.listing.quantity === 'number' && body.listing.quantity > MAX_EVENT_SEATS) {
     return NextResponse.json({ error: EVENT_SEATS_TOO_MANY_MESSAGE, field: 'quantity' }, { status: 422 })
   }
 
-  // A free Evento (service + event block + $0) is also an RSVP event: validate the row it needs before
-  // any shop or product is written, so a refused request has changed nothing.
-  const freeEvent = isFreeEventListing(body.listing)
-  let rsvpDraft: RsvpEventDraft | null = null
-  if (freeEvent) {
-    const built = buildRsvpEventDraft({
-      title: titleClean,
-      description: body.listing.description,
-      quantity: body.listing.quantity,
-      attrs: body.listing.attrs,
-      state: body.listing.state,
-    })
-    if (!built.ok) return NextResponse.json({ error: built.error, field: built.field }, { status: 422 })
-    rsvpDraft = built.draft
+  // Free sign-ups are gone: at $0 an event would be a listing nobody can buy.
+  if (isEventCapableType(body.listing.listing_type) && hasEventBlock(body.listing.attrs) && body.listing.price_cents === 0) {
+    return NextResponse.json({ error: 'Pon el precio de la entrada, mayor a $0.', field: 'price' }, { status: 422 })
   }
 
   const isSubscription = body.listing.listing_type === 'subscription'
@@ -323,34 +310,11 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Free Evento: the RSVP row goes in FIRST so its slug can ride the listing's metadata, and is removed
-  // again if the product cannot be created (no orphan event with no listing).
-  let rsvpEvent: { id: string; slug: string } | null = null
-  if (rsvpDraft) {
-    const shopMirror = await ensureSupabaseShopMirror(sellerForMirror!, userId).catch(() => null)
-    if (!shopMirror?.id || !sellerId) {
-      console.error('[sell/create] free event: no shop mirror')
-      return NextResponse.json({ error: 'No se pudo crear el evento. Inténtalo de nuevo.' }, { status: 500 })
-    }
-    const slug = await uniqueEventSlug(rsvpDraft.title)
-    const { data: eventRow, error: eventError } = await db
-      .from('marketplace_events')
-      .insert({ ...rsvpDraft, slug, shop_id: shopMirror.id, medusa_seller_id: sellerId, created_by: userId, status: 'active' })
-      .select('id, slug')
-      .single()
-    if (eventError || !eventRow) {
-      console.error('[sell/create] free event row failed:', eventError?.message ?? 'no row returned')
-      return NextResponse.json({ error: 'No se pudo crear el evento. Inténtalo de nuevo.' }, { status: 500 })
-    }
-    rsvpEvent = { id: eventRow.id as string, slug: eventRow.slug as string }
-  }
-
   const metadata: Record<string, unknown> = {
     ...(body.listing.condition ? { condition: body.listing.condition } : {}),
     ...(body.listing.state ? { state: body.listing.state } : {}),
     ...(body.listing.municipio ? { municipio: body.listing.municipio } : {}),
     ...(body.listing.digital_file ? { digital_file: body.listing.digital_file } : {}),
-    ...(rsvpEvent ? { rsvp_event_slug: rsvpEvent.slug } : {}),
     ...(body.listing.repuve?.status ? { repuve: { status: body.listing.repuve.status, folio: body.listing.repuve.folio?.trim().toUpperCase() || null, verified_at: new Date().toISOString() } } : {}),
     ...(isSubscription && !hasMultiTier ? {
       subscription: {
@@ -382,8 +346,7 @@ export async function POST(req: NextRequest) {
       location: [body.listing.municipio?.trim(), body.listing.state?.trim()].filter(Boolean).join(', ') || null,
       // Products: at least 1. An event: its seats, or nothing — a defaulted 1 would make an
       // untracked event a one-seat event (lib/event-seats.ts).
-      // A free Evento keeps its seats in the RSVP row (capacity), not in Medusa inventory.
-      quantity: freeEvent ? undefined : createQuantityForBackend(body.listing),
+      quantity: createQuantityForBackend(body.listing),
       weight_grams: body.listing.weight_grams ?? null,
       attrs: body.listing.attrs ?? {},
       images: body.listing.images ?? [],
@@ -398,13 +361,6 @@ export async function POST(req: NextRequest) {
   const productData = await productRes.json().catch(() => ({}))
   if (!productRes.ok || !productData.product_id) {
     console.error('[sell/create] product creation failed:', productData)
-    if (rsvpEvent) {
-      // Report a failed cleanup instead of ignoring it, so an orphan event can be found and removed.
-      const { data: removed, error: removeError } = await db.from('marketplace_events').delete().eq('id', rsvpEvent.id).select('id')
-      if (removeError || !removed?.length) {
-        console.error('[sell/create] orphan free event not removed:', rsvpEvent.id, removeError?.message ?? 'no row matched')
-      }
-    }
     // Surface the backend's own es-MX refusal (422 cross-market/flag-off, 423,
     // 503 channel-unaddressable — product-publication.ts) instead of a generic
     // 500, same as the listing PUT/PATCH proxy does. Any other status (a real

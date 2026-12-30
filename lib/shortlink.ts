@@ -54,11 +54,11 @@ export const NOT_FOUND_TARGET = `${PLATFORM_ORIGIN}/404`
  * mschz-full-coverage · Sprint 1 — known-prefix passthrough (Daniel, 2026-07-09).
  * Public, shareable route families that get a 301 to the IDENTICAL path+query on
  * the platform origin instead of a flat single-segment lookup:
- * events (/e), shops incl. subpages (/s), listings (/l).
+ * shops incl. subpages (/s), listings (/l).
  * Deliberately excludes session-bound/private surfaces (checkout, account,
  * /shop/manage, /admin, API routes) — nothing shareable lives there.
  */
-export const PASSTHROUGH_PREFIXES = new Set(['e', 's', 'l', 'pagar'])
+export const PASSTHROUGH_PREFIXES = new Set(['s', 'l', 'pagar'])
 
 /** The short domain merchants should share (mschz.org/<prefix>/…). */
 export const SHORTLINK_ORIGIN = `https://${SHORTLINK_HOSTS[0]}`

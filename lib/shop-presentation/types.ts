@@ -19,7 +19,7 @@
  * invent destinations. Adding a key here is a product decision, not a config
  * change, which is exactly why it is a union and not `string`.
  */
-export type SectionKey = 'wall' | 'shop' | 'collections' | 'events' | 'about' | 'faq' | 'policies'
+export type SectionKey = 'wall' | 'shop' | 'collections' | 'about' | 'faq' | 'policies'
 
 /**
  * Wall and Shop are anchors: the homepage narrative and the complete catalog.
@@ -29,7 +29,7 @@ export type SectionKey = 'wall' | 'shop' | 'collections' | 'events' | 'about' | 
 export const REQUIRED_SECTIONS: readonly SectionKey[] = ['wall', 'shop'] as const
 
 /** Everything a seller may show, hide and reorder — after the anchors. */
-export const OPTIONAL_SECTIONS: readonly SectionKey[] = ['collections', 'events', 'about', 'faq', 'policies'] as const
+export const OPTIONAL_SECTIONS: readonly SectionKey[] = ['collections', 'about', 'faq', 'policies'] as const
 
 export const ALL_SECTIONS: readonly SectionKey[] = [...REQUIRED_SECTIONS, ...OPTIONAL_SECTIONS] as const
 
@@ -50,7 +50,6 @@ export interface SectionConfig {
  */
 export interface SectionAvailability {
   collections: boolean
-  events: boolean
   about: boolean
   faq: boolean
   policies: boolean

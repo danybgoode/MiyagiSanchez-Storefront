@@ -1,8 +1,9 @@
 import 'server-only'
 
-import { db } from '@/lib/supabase'
-import { EVENT_TICKETS_METADATA_KEY, isTicketToken, readEventTickets, type EventTicket } from '@/lib/event-ticket-state'
-import type { EventRosterRow } from '@/lib/event-tickets'
+import { auth } from '@clerk/nextjs/server'
+import { isTicketToken, readEventTickets, type EventTicket } from '@/lib/event-ticket-state'
+import { rosterFromOrders, type EventRosterRow, type OrderWithTickets } from '@/lib/event-roster'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_INTERNAL_SECRET = process.env.MEDUSA_INTERNAL_SECRET ?? ''
@@ -68,70 +69,24 @@ export async function redeemPaidTicketForSeller(input: {
   }
 }
 
-export async function getPaidTicketRosterForSeller(input: {
-  sellerId: string
-  eventOrProductId: string
-}): Promise<EventRosterRow[]> {
-  const { data } = await db
-    .from('marketplace_orders')
-    .select('id, listing_id, buyer_name, buyer_email, metadata')
-    .eq('shop_id', input.sellerId)
-    .order('created_at', { ascending: true })
-
-  return ((data ?? []) as Array<{
-    id: string
-    listing_id: string | null
-    buyer_name: string | null
-    buyer_email: string | null
-    metadata: Record<string, unknown> | null
-  }>).flatMap(order => {
-    const tickets = readEventTickets(order.metadata?.[EVENT_TICKETS_METADATA_KEY])
-      .filter(ticket =>
-        ticket.event_id === input.eventOrProductId ||
-        ticket.product_id === input.eventOrProductId ||
-        order.listing_id === input.eventOrProductId
-      )
-
-    return tickets.map(ticket => ({
-      id: `${order.id}:${ticket.token}`,
-      source: 'paid' as const,
-      attendee_name: ticket.attendee_name ?? order.buyer_name,
-      attendee_email: ticket.attendee_email ?? order.buyer_email,
-      ticket_token: ticket.token,
-      state: ticket.state,
-      issued_at: ticket.issued_at,
-      redeemed_at: ticket.redeemed_at ?? null,
-    }))
-  })
-}
-
-export async function syncPaidTicketMirror(input: {
-  sellerId: string
-  ticket: EventTicket
-}): Promise<void> {
-  if (!input.ticket.order_id) return
-
-  const { data } = await db
-    .from('marketplace_orders')
-    .select('id, metadata')
-    .eq('shop_id', input.sellerId)
-    .eq('metadata->>medusa_order_id', input.ticket.order_id)
-    .maybeSingle()
-
-  if (!data) return
-  const metadata = (data.metadata ?? {}) as Record<string, unknown>
-  const tickets = readEventTickets(metadata[EVENT_TICKETS_METADATA_KEY])
-  if (!tickets.some(ticket => ticket.token === input.ticket.token)) return
-
-  await db
-    .from('marketplace_orders')
-    .update({
-      metadata: {
-        ...metadata,
-        [EVENT_TICKETS_METADATA_KEY]: tickets.map(ticket =>
-          ticket.token === input.ticket.token ? input.ticket : ticket
-        ),
+/** Tickets sold for one event listing, from the signed-in seller's real orders. Null = the orders could not be read. */
+export async function getTicketRoster(productId: string): Promise<EventRosterRow[] | null> {
+  const { getToken } = await auth()
+  const clerkJwt = await getToken()
+  if (!clerkJwt) return null
+  try {
+    const res = await fetch(`${MEDUSA_BASE}/store/sellers/me/orders`, {
+      headers: {
+        'x-publishable-api-key': process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
+        Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
       },
+      cache: 'no-store',
     })
-    .eq('id', data.id)
+    if (!res.ok) return null
+    const { orders } = await res.json() as { orders?: OrderWithTickets[] }
+    return rosterFromOrders(orders ?? [], productId)
+  } catch (e) {
+    console.error('[event-tickets] roster failed:', e)
+    return null
+  }
 }

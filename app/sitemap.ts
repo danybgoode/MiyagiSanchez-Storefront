@@ -4,7 +4,6 @@ import { getShop, getShopListings, getShopCollections } from '@/lib/listings'
 import { shortCollectionSlug } from '@/lib/collection-derive'
 import { normalizeSections, navEntries } from '@/lib/shop-presentation/sections'
 import { resolveSectionAvailability } from '@/lib/shop-presentation/availability'
-import { resolvePublicWallShop } from '@/lib/wall/store'
 import { PLATFORM_SITEMAP_ENTRIES, type CatalogSitemapEntry } from '@/lib/market-sitemap'
 import { catalogSitemap } from '@/lib/market-sitemap-server'
 import { listingUrlFor, marketplaceUrl } from '@/lib/market-url'
@@ -60,10 +59,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // Individual Wall ENTRIES are deliberately absent: they have no durable
       // route of their own, and the scope requires that to be justified in build
       // rather than assumed. The Wall is the homepage, which is already here.
-      const wallShop = await resolvePublicWallShop(shopSlug)
       const sectionConfig = normalizeSections(settings.sections)
-      const availability = await resolveSectionAvailability({
-        shopId: wallShop?.id ?? null,
+      const availability = resolveSectionAvailability({
         settings,
         collectionCount: c.length,
       })

@@ -19,17 +19,9 @@ export interface StudioCollection {
   name: string
 }
 
-export interface StudioEvent {
-  slug: string
-  title: string
-  startsAt: string
-  cancelled: boolean
-}
-
 export interface StudioObjects {
   products: StudioProduct[]
   collections: StudioCollection[]
-  events: StudioEvent[]
 }
 
 export interface StudioShop {

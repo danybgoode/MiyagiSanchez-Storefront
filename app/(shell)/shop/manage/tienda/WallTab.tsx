@@ -31,7 +31,6 @@ const KIND_LABEL: Record<WallEntry['kind'], string> = {
   post: 'Nota',
   product: 'Producto',
   collection: 'Colección',
-  event: 'Evento',
 }
 
 export default function WallTab({ objects, initialEntries }: WallTabProps) {

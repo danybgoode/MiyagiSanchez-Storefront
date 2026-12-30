@@ -4,7 +4,7 @@ import { useSellerFormat } from '@/app/components/SellerFormatProvider'
 
 import { useMemo, useState } from 'react'
 import type { Dictionary } from '@/lib/dictionary'
-import type { EventRosterRow } from '@/lib/event-tickets'
+import type { EventRosterRow } from '@/lib/event-roster'
 
 type SellerUi = Dictionary['events']['seller']
 type ScanStatus = 'valid' | 'already_used' | 'not_found' | 'wrong_seller' | 'unavailable' | null
@@ -25,10 +25,12 @@ export default function EventRosterClient({
 }: {
   eventId: string
   ui: SellerUi
-  initialRoster: EventRosterRow[]
+  /** Null when the orders could not be read — shown as a failure, never as «nobody bought». */
+  initialRoster: EventRosterRow[] | null
 }) {
   const fmt = useSellerFormat()
-  const [roster, setRoster] = useState(initialRoster)
+  const [roster, setRoster] = useState(initialRoster ?? [])
+  const [failed, setFailed] = useState(initialRoster === null)
   const [token, setToken] = useState('')
   const [scanning, setScanning] = useState(false)
   const [scanStatus, setScanStatus] = useState<ScanStatus>(null)
@@ -40,6 +42,8 @@ export default function EventRosterClient({
 
   async function reloadRoster() {
     const res = await fetch(`/api/sell/events/${encodeURIComponent(eventId)}/roster`)
+    setFailed(!res.ok)
+    if (!res.ok) return
     const data = await res.json() as { roster?: EventRosterRow[] }
     setRoster(data.roster ?? [])
   }
@@ -102,7 +106,9 @@ export default function EventRosterClient({
             </div>
           </div>
 
-          {roster.length === 0 ? (
+          {failed ? (
+            <p role="alert" className="text-sm text-red-600">{ui.error}</p>
+          ) : roster.length === 0 ? (
             <p className="text-sm text-[var(--color-muted)]">{ui.empty}</p>
           ) : (
             <div className="divide-y divide-[var(--color-border)]">
@@ -114,7 +120,7 @@ export default function EventRosterClient({
                     {row.ticket_token && <code className="mt-1 block text-xs break-all text-[var(--color-muted)]">{row.ticket_token}</code>}
                   </div>
                   <span className={`shrink-0 text-xs rounded-[var(--r-pill)] px-2 py-1 ${row.state === 'redeemed' ? 'bg-green-100 text-green-700' : 'bg-[var(--color-surface-alt)] text-[var(--color-muted)]'}`}>
-                    {row.state === 'redeemed' ? ui.checkedIn : row.state === 'issued' ? ui.notCheckedIn : ui.ticketMissing}
+                    {row.state === 'redeemed' ? ui.checkedIn : ui.notCheckedIn}
                   </span>
                 </div>
               ))}

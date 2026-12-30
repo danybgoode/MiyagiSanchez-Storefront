@@ -420,15 +420,6 @@ export const COMMUNICATION_FIXTURES: Record<string, CommunicationFixture> = {
     mineUrl: `${URL}/impreso/social/muestra`,
   }),
 
-  // ── Events & ticketing ──────────────────────────────────────────────────────
-  'events.verification_code': (to) => email.sendEventVerificationCode({
-    to, code: '204815', locale: 'es', eventTitle: 'Taller de cerámica', eventUrl: LISTING,
-  }),
-  'events.registration_confirmation': (to) => email.sendEventRegistrationConfirmation({
-    to, locale: 'es', eventTitle: 'Taller de cerámica', eventUrl: LISTING,
-    startsAt: soon(), venueName: 'Casa Ejemplo', venueAddress: 'Av. Ejemplo 123, Roma Norte, CDMX',
-  }),
-
   // ── Promoter / founding operator ────────────────────────────────────────────
   'promoter.application_received_to_admin': (to) => email.sendPromoterApplicationReceivedToAdmin({
     adminEmail: to, name: 'Promotor de Muestra', email: to, whatsapp: '+52 55 1234 5678',

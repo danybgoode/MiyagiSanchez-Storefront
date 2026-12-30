@@ -779,7 +779,7 @@ function StepListing({
           {([
             { key: 'product',      label: '📦 Producto',     hint: 'Artículo físico' },
             { key: 'service',      label: '🔧 Servicio',     hint: 'Clases, reparaciones…' },
-            { key: 'evento',       label: '🎟️ Evento',       hint: 'Obra, taller, concierto… gratis o de pago' },
+            { key: 'evento',       label: '🎟️ Evento',       hint: 'Obra, taller, concierto… con boletos' },
             { key: 'rental',       label: '🔑 Renta',        hint: 'Alquiler por tiempo' },
             { key: 'digital',      label: '💻 Digital',      hint: 'PDF, ZIP, MP3, video, plantillas…' },
             { key: 'subscription', label: '🔔 Suscripción',  hint: 'Contenido mensual / acceso recurrente' },
@@ -1158,11 +1158,6 @@ function StepListing({
             <FieldError msg={errors.price} />
           </div>
         </div>
-        {evento && (
-          <p className="text-xs text-[var(--color-muted)] mt-1">
-            Pon $0 si el evento es gratis: la gente se registra y recibe su boleto por correo.
-          </p>
-        )}
         {!evento && <label className="flex min-h-11 items-center gap-2 mt-2 cursor-pointer select-none">
           <input
             type="checkbox"
@@ -1374,7 +1369,7 @@ export default function SellWizard({
   const [photos, setPhotos] = useState<UploadedPhoto[]>([])
   const [title, setTitle] = useState('')
   // «Evento» (S2.1, D5) is a PRESET over the service type, never a type of its own: it requires the event
-  // block + seats and allows a price of $0. Everything downstream still sees `listing_type: 'service'`.
+  // block, seats and a price. Everything downstream still sees `listing_type: 'service'`.
   const [evento, setEvento] = useState(initialEvento)
   const [category, setCategory] = useState(initialEvento ? 'servicios' : '')
   const [listingType, setListingType] = useState<ListingType>(initialEvento ? 'service' : 'product')
@@ -1487,7 +1482,7 @@ export default function SellWizard({
     if (title.trim().length > 100) errs.title = 'El título no puede superar los 100 caracteres.'
     if (!category) errs.category = 'Selecciona una categoría para tu anuncio.'
     if (evento) {
-      // The Evento preset: date, time, venue and seats are required, and $0 is a valid (free) price.
+      // The Evento preset: date, time, venue and seats and a price are required.
       Object.assign(errs, validateEvento({ attrs, seatsRaw: seats, priceRaw }))
     } else if (listingType !== 'subscription' && !priceOnRequest && !priceRaw.trim()) {
       errs.price = 'Ingresa un precio o marca "Precio a consultar".'

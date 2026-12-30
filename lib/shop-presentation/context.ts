@@ -68,7 +68,7 @@ export interface ShopPresentationContext {
  * render through one shared body. Threading the full context down would have
  * meant editing twelve route files to pass a prop that the body can derive from
  * what it already holds — so it derives it, and Story 3.5's "reuse the unified
- * nav" costs those pages one events query instead of a refactor.
+ * nav" costs those pages one collections read instead of a refactor.
  */
 export async function resolveShopNav(shop: Shop): Promise<{
   sections: SectionConfig
@@ -78,15 +78,11 @@ export async function resolveShopNav(shop: Shop): Promise<{
   accentTextColor: string
 }> {
   const settings = ((shop.metadata as Record<string, unknown> | null)?.settings ?? {}) as Record<string, unknown>
-  const [wallShop, collections] = await Promise.all([
-    resolvePublicWallShop(shop.slug),
-    getShopCollections(shop.slug),
-  ])
+  const collections = await getShopCollections(shop.slug)
   const theme = (settings.theme ?? {}) as { accent_color?: string | null }
   return {
     sections: normalizeSections(settings.sections),
-    availability: await resolveSectionAvailability({
-      shopId: wallShop?.id ?? null,
+    availability: resolveSectionAvailability({
       settings,
       collectionCount: collections.length,
     }),
@@ -151,8 +147,7 @@ export async function resolveShopPresentation(
 
   const settings = ((shop.metadata as Record<string, unknown> | null)?.settings ?? {}) as Record<string, unknown>
   const sections = normalizeSections(settings.sections)
-  const availability = await resolveSectionAvailability({
-    shopId: wallShop?.id ?? null,
+  const availability = resolveSectionAvailability({
     settings,
     collectionCount: collections.length,
   })

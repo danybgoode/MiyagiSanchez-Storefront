@@ -22,7 +22,6 @@ const KINDS: Array<{ key: WallKind; label: string; icon: string; hint: string }>
   { key: 'post', label: 'Nota', icon: 'iconoir-post', hint: 'Cuenta algo, con o sin fotos.' },
   { key: 'product', label: 'Producto', icon: 'iconoir-shopping-bag', hint: 'Destaca un artículo de tu catálogo.' },
   { key: 'collection', label: 'Colección', icon: 'iconoir-view-grid', hint: 'Arma una historia alrededor de un grupo.' },
-  { key: 'event', label: 'Evento', icon: 'iconoir-calendar', hint: 'Invita a tu gente a algo.' },
 ]
 
 /**
@@ -116,16 +115,11 @@ export default function WallComposer({
   const referenceOptions =
     kind === 'product' ? objects.products.map((p) => ({ value: p.id, label: p.title }))
     : kind === 'collection' ? objects.collections.map((c) => ({ value: c.handle, label: c.name }))
-    : kind === 'event' ? objects.events.map((e) => ({
-        value: e.slug,
-        label: `${e.title}${e.cancelled ? ' (cancelado)' : ''}`,
-      }))
     : []
 
   const emptyPoolMessage =
     kind === 'product' ? 'Todavía no tienes productos publicados.'
     : kind === 'collection' ? 'Todavía no tienes colecciones.'
-    : kind === 'event' ? 'Todavía no tienes eventos.'
     : null
 
   return (
@@ -137,7 +131,7 @@ export default function WallComposer({
           refuses it and the UI must not offer it. */}
       <fieldset className="mb-4" disabled={editing}>
         <legend className="text-sm font-medium mb-2">¿Qué quieres publicar?</legend>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {KINDS.map((k) => (
             <button
               key={k.key}

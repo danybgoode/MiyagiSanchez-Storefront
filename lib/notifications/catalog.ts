@@ -390,20 +390,6 @@ export const COMMUNICATION_CATALOG: readonly CommunicationEntry[] = [
     sender: 'sendPrintSocialReceived', origin: 'app/api/print/social/route.ts',
   },
 
-  // ── Events & ticketing ──────────────────────────────────────────────────────
-  {
-    key: 'events.verification_code',
-    trigger: 'Alguien pide un código para registrarse a un evento.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'events',
-    sender: 'sendEventVerificationCode', origin: 'lib/events.ts',
-  },
-  {
-    key: 'events.registration_confirmation',
-    trigger: 'Se confirma el registro a un evento.',
-    from: 'platform', to: 'buyer', channels: ['email'], domain: 'events',
-    sender: 'sendEventRegistrationConfirmation', origin: 'lib/events.ts',
-  },
-
   // ── Promoter / founding operator ────────────────────────────────────────────
   {
     key: 'promoter.application_received_to_admin',

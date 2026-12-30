@@ -6,7 +6,6 @@
     { "id": "cross-channel-trust", "category": "A", "env": "prod", "flow": "unauthed", "file": "e2e/cross-channel-trust.browser.spec.ts" },
     { "id": "cuenta-search", "category": "A", "env": "prod", "flow": "unauthed", "file": "e2e/cuenta-search.browser.spec.ts" },
     { "id": "discovery-filter", "category": "A", "env": "prod", "flow": "unauthed", "file": "e2e/discovery-filter.browser.spec.ts" },
-    { "id": "event-rsvp", "category": "A", "env": "prod", "flow": "unauthed", "file": "e2e/event-rsvp.browser.spec.ts" },
     { "id": "interaction-feedback", "category": "A", "env": "prod", "flow": "unauthed", "file": "e2e/interaction-feedback.browser.spec.ts", "note": "epic: interaction-feedback-run" },
     { "id": "market-selector", "category": "A", "env": "prod", "flow": "unauthed", "file": "e2e/market-selector.browser.spec.ts", "note": "test.describe.configure({ mode: 'serial' }) — a failure here ABORTS the rest of the file and CI logs it 'did not run', which reads as green-by-skip. Read the run, not the exit code." },
     { "id": "mobile-filter", "category": "A", "env": "prod", "flow": "unauthed", "file": "e2e/mobile-filter.browser.spec.ts" },
