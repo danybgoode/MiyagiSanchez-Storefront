@@ -1,3 +1,4 @@
+import { getPendingOrderCount } from '@/lib/pending-orders'
 import { satisfactionAnswered } from '@/lib/growth-track'
 import { redirect } from 'next/navigation'
 import { getMySeller } from '@/lib/get-my-seller'
@@ -125,22 +126,18 @@ export default async function ManagePage() {
   // row in parallel. The guide row mirrors the exact columns settings/page.tsx
   // reads (`lib/setup-guide.ts`'s ShopRow) so completion state can never drift
   // between the settings index and this card.
-  const [{ count: pendingOffersCount }, { count: pendingOrdersCount }, { data: guideShop }, intake] = shopMirror?.id
+  const [{ count: pendingOffersCount }, pendingOrdersCount, { data: guideShop }, intake] = shopMirror?.id
     ? await Promise.all([
         db
           .from('marketplace_offers')
           .select('id', { count: 'exact', head: true })
           .eq('shop_id', shopMirror.id)
           .eq('status', 'pending'),
-        db
-          .from('marketplace_orders')
-          .select('id', { count: 'exact', head: true })
-          .eq('shop_id', shopMirror.id)
-          .in('status', ['paid', 'processing']),
+        getPendingOrderCount(),
         fetchGuideShop(user.id).then((data) => ({ data: data ?? null })),
         getTenantIntake(user.id),
       ])
-    : [{ count: 0 }, { count: 0 }, { data: null }, null]
+    : [{ count: 0 }, 0, { data: null }, null]
 
   const guideSettings = (guideShop?.metadata as { settings?: { guide?: { guide_dismissed?: boolean; share_done?: boolean; satisfaction_answered?: boolean } } } | null)?.settings?.guide
   // `guideStepsFor` + `guideProductCount` are the SAME calls the owner canvas makes (prompt-to-shop D17): the two

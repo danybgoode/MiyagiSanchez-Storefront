@@ -17,7 +17,7 @@ import { db } from '@/lib/supabase'
 import { isVerifiedCustomDomain } from '@/lib/custom-domain'
 import { browseUrlFor, listingUrlFor, shopUrlFor } from '@/lib/market-url'
 import { SITE_ORIGIN } from '@/lib/market-seo'
-import { formatPresentationCurrency, formatPresentationDate, resolveMarketPresentation, type MarketPresentation } from '@/lib/market-presentation'
+import { formatPresentationCurrency, resolveMarketPresentation, type MarketPresentation } from '@/lib/market-presentation'
 import { isMarketCode } from '@/lib/markets'
 import { getDictionary } from '@/lib/dictionary'
 
@@ -188,7 +188,7 @@ export default async function PaymentSuccessPage({
     /></BuyerPresentationProvider>
   }
 
-  // ── Legacy Stripe flow ───────────────────────────────────────────────────
+  // ── Subscriptions (a Stripe session, no cart) ───────────────────────────
   const { session_id } = params
   if (!session_id) redirect('/')
 
@@ -202,17 +202,9 @@ export default async function PaymentSuccessPage({
   }
 
   const listingId = session!.metadata?.listing_id
-  const listingType = session!.metadata?.listing_type
   const legacySeller = listingId ? await getListingSeller(listingId) : { name: null, marketCode: null }
   const presentation = presentationFor(session!.metadata?.market_code ?? legacySeller.marketCode, language)
   const buyerCopy = (await getDictionary(presentation.language)).buyerCopy
-
-  // Fetch order for digital download URL (legacy Supabase orders)
-  const { data: order } = listingId ? await db
-    .from('marketplace_orders')
-    .select('id, status, digital_download_url, digital_download_expires_at')
-    .eq('stripe_session_id', session_id)
-    .maybeSingle() : { data: null }
 
   const buyerName = session!.customer_details?.name?.split(' ')[0] ?? null
   const amountPaid = formatCents(presentation, session!.amount_total, session!.currency)
@@ -235,37 +227,10 @@ export default async function PaymentSuccessPage({
           </p>
         )}
 
-        {listingType === 'digital' && (
-          <div className="border border-blue-200 bg-blue-50 rounded-[var(--r-md)] p-5 mb-6 text-left">
-            <div className="flex items-center gap-2 mb-2">
-              <i className="iconoir-download text-xl" aria-hidden />
-              <span className="font-semibold text-blue-800"><BuyerCopyText copyKey="payment.success.page.bd7c6765" /></span>
-            </div>
-            {order?.digital_download_url ? (
-              <>
-                <p className="text-sm text-blue-700 mb-3"><BuyerCopyText copyKey="payment.success.page.36194349" /></p>
-                <a href={order.digital_download_url}
-                  className="flex items-center justify-center gap-2 w-full bg-blue-600 text-white py-2.5 rounded-[var(--r-md)] font-semibold text-sm no-underline hover:bg-blue-700 transition-colors">
-                  <i className="iconoir-download" aria-hidden /> <BuyerCopyText copyKey="payment.success.page.31b67fea" /></a>
-                {order.digital_download_expires_at && (
-                  <p className="text-xs text-blue-500 mt-2 text-center">
-                    <BuyerCopyText copyKey="payment.success.page.63b04269" />{' '}{formatPresentationDate(presentation, order.digital_download_expires_at as string, { dateStyle: 'medium', timeStyle: 'short' })}
-                  </p>
-                )}
-              </>
-            ) : (
-              <p className="text-sm text-blue-700">
-                <BuyerCopyText copyKey="payment.success.page.b1340a7f" /></p>
-            )}
-          </div>
-        )}
-
-        {listingType !== 'digital' && (
-          <div className="border border-[var(--color-border)] rounded-[var(--r-md)] p-4 mb-6 text-sm text-left">
-            <p className="text-[var(--color-muted)]">
-              <BuyerCopyText copyKey="payment.success.page.36a9055f" /></p>
-          </div>
-        )}
+        <div className="border border-[var(--color-border)] rounded-[var(--r-md)] p-4 mb-6 text-sm text-left">
+          <p className="text-[var(--color-muted)]">
+            <BuyerCopyText copyKey="payment.success.page.36a9055f" /></p>
+        </div>
 
         <div className="flex flex-col gap-3">
           {listingId && (
