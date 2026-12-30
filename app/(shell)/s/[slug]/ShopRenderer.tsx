@@ -39,7 +39,7 @@ import { resolveTheme } from '@/lib/shop-presentation/theme'
 import ShopChat from '@/components/shop-chat/ShopChat'
 import { isShopClaimed } from '@/lib/claim'
 import { hiddenFromUsBoard } from '@/lib/us-board'
-import { US_SHARE_IMAGE, PUESTO_SHARE_IMAGE, jsonLdScript, shareMetadata, shopDescription, shopJsonLd } from '@/lib/share-metadata'
+import { US_SHARE_IMAGE, PUESTO_SHARE_IMAGE, emptyShopRobots, jsonLdScript, shareMetadata, shopDescription, shopJsonLd } from '@/lib/share-metadata'
 
 interface Social { instagram?: string; facebook?: string; whatsapp?: string; tiktok?: string; twitter?: string }
 
@@ -75,6 +75,7 @@ export async function generateShopMetadata({
   }
   // Don't leak a preview-private shop's name/description in metadata (S1.2 guard).
   if (await isShopPreviewPrivateBySlug(shop.slug, shop.clerk_user_id)) return { title: 'Tienda no encontrada' }
+  const robots = emptyShopRobots(await readShopListings(shop.slug))
   const theme = (shop.metadata as Record<string, unknown> | null)?.settings as Record<string, unknown> | undefined
   const t = (theme?.theme ?? {}) as Record<string, unknown>
   if (marketBasePath) {
@@ -86,6 +87,7 @@ export async function generateShopMetadata({
     return {
       title: shop.name,
       description,
+      ...robots,
       ...marketCatalogCanonical(pathname),
       ...shareMetadata({
         title: shop.name,
@@ -105,6 +107,7 @@ export async function generateShopMetadata({
   return {
     title: shop.name,
     description,
+    ...robots,
     alternates: { canonical },
     ...shareMetadata({ title: shop.name, description, url: canonical, images: [{ url: t.banner_url as string }, { url: shop.logo_url as string }], fallback: PUESTO_SHARE_IMAGE }),
   }

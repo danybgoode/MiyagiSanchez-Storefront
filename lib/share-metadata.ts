@@ -79,6 +79,15 @@ export function shopDescription(name: string, tagline?: string | null, descripti
   return shareDescription(tagline) ?? shareDescription(description) ?? fallback
 }
 
+/**
+ * A shop with nothing on sale yet stays out of search results (the sitemap already leaves it out). Its page still opens
+ * for whoever has the link. Only a COMPLETE read that found nothing counts: a failed read must never drop a real shop
+ * out of Google.
+ */
+export function emptyShopRobots(read: { listings: ReadonlyArray<unknown>; complete: boolean }): Pick<Metadata, 'robots'> {
+  return read.complete && read.listings.length === 0 ? { robots: { index: false, follow: true } } : {}
+}
+
 export type ListingJsonLdInput = {
   title: string
   description?: string | null

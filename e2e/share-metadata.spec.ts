@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   PUESTO_SHARE_IMAGE,
+  emptyShopRobots,
   isShareableImageUrl,
   jsonLdScript,
   listingJsonLd,
@@ -98,6 +99,24 @@ test.describe('share-metadata · the pages use it (sweep the source, not one doo
       expect(src).not.toMatch(/openGraph:\s*\{/)
     })
   }
+})
+
+test.describe('share-metadata · an empty shop stays out of search results', () => {
+  test('nothing on sale: not indexed, links still followed', () => {
+    expect(emptyShopRobots({ listings: [], complete: true })).toEqual({ robots: { index: false, follow: true } })
+  })
+
+  test('one product, or a read that failed, leaves the page indexable', () => {
+    expect(emptyShopRobots({ listings: [{ id: 'prod_1' }], complete: true })).toEqual({})
+    expect(emptyShopRobots({ listings: [], complete: false })).toEqual({})
+    expect(emptyShopRobots({ listings: [{ id: 'prod_1' }], complete: false })).toEqual({})
+  })
+
+  test('both shop addresses (marketplace and own domain) use it', () => {
+    const src = readFileSync(join(process.cwd(), 'app/(shell)/s/[slug]/ShopRenderer.tsx'), 'utf8')
+    expect(src).toContain('emptyShopRobots(await readShopListings(shop.slug))')
+    expect(src.match(/\.\.\.robots,/g)).toHaveLength(2)
+  })
 })
 
 test.describe('share-metadata · Product markup for listings', () => {
