@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { generateAgentToken } from '@/lib/agent-auth'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * POST /api/sell/agent-token   — provision (or rotate) the shop's MCP agent token.
@@ -16,9 +17,7 @@ async function getOwnShop(userId: string) {
   const { data: shop, error } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (error || !shop) return null
   return shop as { id: string; metadata: Record<string, unknown> | null }

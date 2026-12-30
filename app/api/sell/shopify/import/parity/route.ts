@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { getShopifyBatchParity } from '@/lib/shopify-import-bridge'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * GET /api/sell/shopify/import/parity?batchId=… — the honest "what maps,
@@ -24,9 +25,7 @@ export async function GET(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (!shop?.slug) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 

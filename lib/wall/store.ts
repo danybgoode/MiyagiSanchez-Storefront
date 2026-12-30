@@ -33,23 +33,6 @@ export interface WallShop {
 }
 
 /**
- * The caller's own shop, or null. The ONLY way a write path learns a shop id.
- *
- * Mirrors the ordering every other seller surface uses (`created_at asc, limit 1`)
- * so a seller with two shop rows edits the same one everywhere.
- */
-export async function resolveOwnShop(clerkUserId: string): Promise<WallShop | null> {
-  const { data } = await db
-    .from('marketplace_shops')
-    .select('id, slug, name')
-    .eq('clerk_user_id', clerkUserId)
-    .order('created_at', { ascending: true })
-    .limit(1)
-    .maybeSingle()
-  return data ?? null
-}
-
-/**
  * The Supabase shop row behind a PUBLIC slug.
  *
  * 🚨 `getShop()` in `lib/listings.ts` returns the MEDUSA SELLER, whose `id` is a

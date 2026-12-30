@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
   try {
     const params = new URLSearchParams({ product_id: productId, price_cents: priceCents })
     const res = await fetch(`${MEDUSA_BASE}/store/sellers/me/profit/fee-estimate?${params.toString()}`, {
-      headers: { 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+      headers: { 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       cache: 'no-store',
     })
     if (!res.ok) return NextResponse.json({ available: false })

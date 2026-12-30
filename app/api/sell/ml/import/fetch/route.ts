@@ -5,6 +5,7 @@ import { isEnabled } from '@/lib/flags'
 import { getMlSellerItems } from '@/lib/ml-import-bridge'
 import { mlItemToIncomingSupplyItem } from '@/lib/ml-import'
 import { normalizeSupplyItem, refreshBatchCounts } from '@/lib/supply'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * POST /api/sell/ml/import/fetch — fetch the connected seller's active Mercado
@@ -24,9 +25,7 @@ export async function POST() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, name')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (!shop?.slug) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 

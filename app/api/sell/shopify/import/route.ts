@@ -5,6 +5,7 @@ import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { refreshBatchCounts, type SupplyItem } from '@/lib/supply'
 import { importApprovedItems } from '@/lib/supply-import'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * POST /api/sell/shopify/import — import selected items from a Shopify batch
@@ -35,9 +36,7 @@ export async function POST(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (!shop?.slug) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 

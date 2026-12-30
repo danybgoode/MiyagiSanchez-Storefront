@@ -6,6 +6,7 @@ import { syncMedusaSellerProfile } from '@/lib/medusa-seller-sync'
 import { resolveOrigin, publicUrl } from '@/lib/request-origin'
 import { getMySeller } from '@/lib/get-my-seller'
 import { connectPlanFor, isAllowedConnectNavigation, usOnboardingUrl } from '@/lib/stripe-connect-market'
+import { ownShop, activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -26,9 +27,7 @@ export async function GET(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   if (!shop) {
@@ -59,7 +58,7 @@ export async function GET(req: NextRequest) {
     if (!jwt) return NextResponse.redirect(publicUrl('/sign-in'))
     const res = await fetch(`${MEDUSA_BASE}/store/sellers/me/stripe-connect`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${jwt}` },
+      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${jwt}`, ...(await activeShopHeader()) },
       body: '{}',
       cache: 'no-store',
     }).catch(() => null)

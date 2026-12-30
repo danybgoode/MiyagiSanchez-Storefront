@@ -2,6 +2,7 @@ import 'server-only'
 
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { ensureSupabaseShopMirror, type MedusaSellerForMirror } from '@/lib/provisioning'
+import { activeShopHeader } from '@/lib/active-shop'
 
 /** The signed-in person's own shop, with its Supabase mirror. Null when signed out or without a shop. */
 export async function resolveCurrentSeller(): Promise<{
@@ -19,7 +20,7 @@ export async function resolveCurrentSeller(): Promise<{
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
     },
     cache: 'no-store',
   })

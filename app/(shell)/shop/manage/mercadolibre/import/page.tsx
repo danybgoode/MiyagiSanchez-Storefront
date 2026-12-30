@@ -6,6 +6,7 @@ import { getMlConnection } from '@/lib/ml-connection'
 import { SellerBreadcrumb } from '../../SellerBreadcrumb'
 import MercadoLibreImport from './MercadoLibreImport'
 import type { Metadata } from 'next'
+import { ownShop } from '@/lib/active-shop'
 
 export const metadata: Metadata = { title: 'Importar de Mercado Libre — Configuración' }
 
@@ -25,9 +26,7 @@ export default async function MercadoLibreImportPage() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   if (!shop?.slug) redirect('/sell')
 

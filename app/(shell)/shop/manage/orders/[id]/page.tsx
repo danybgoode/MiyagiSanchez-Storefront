@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
 import OrderDetail from './OrderDetail'
 import { stripBuyerClerkId } from '@/lib/order-buyer'
+import { activeShopHeader } from '@/lib/active-shop'
 
 export const metadata = { title: { absolute: 'Detalle de pedido — Miyagi Sánchez' } }
 
@@ -24,7 +25,7 @@ export default async function OrderDetailPage({
   const res = await fetch(`${MEDUSA_BASE}/store/sellers/me/orders/${id}`, {
     headers: {
       'x-publishable-api-key': MEDUSA_PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
     },
     cache: 'no-store',
   })

@@ -12,7 +12,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { stripe } from '@/lib/stripe'
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit'
-import { readOwnedShop } from '@/lib/plan-server'
+import { readOwnedShop } from '@/lib/owned-shop-server'
 import { createBillingPortalSession } from '@/lib/stripe-subscriptions'
 import { startNegocioManage, type NegocioSubscriptionLike } from '@/lib/negocio-manage'
 

@@ -15,6 +15,7 @@ import { excerptModel } from '@/lib/excerpt'
 import { listingUrlFor } from '@/lib/market-url'
 import { SITE_ORIGIN } from '@/lib/market-seo'
 import type { Metadata } from 'next'
+import { activeShopHeader } from '@/lib/active-shop'
 
 export const metadata: Metadata = { title: 'Editar anuncio' }
 
@@ -142,7 +143,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
       const base = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
       const pub = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
       const r = await fetch(`${base}/store/sellers/me/products/${medusaProductId}`, {
-        headers: { 'x-publishable-api-key': pub, Authorization: `Bearer ${clerkJwt}` },
+        headers: { 'x-publishable-api-key': pub, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
         cache: 'no-store',
       })
       if (r.ok) {

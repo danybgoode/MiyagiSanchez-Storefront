@@ -25,6 +25,7 @@ import type { PrintEdition, PrintAdContent } from '@/lib/print'
 import { isEnabled } from '@/lib/flags'
 import { getPromoterByCode, getPromoterSettings, resolvePromoterDiscount } from '@/lib/promoter'
 import { ensurePromoterPlatformCouponCode } from '@/lib/promoter-coupon-server'
+import { ownShop } from '@/lib/active-shop'
 
 export const dynamic = 'force-dynamic'
 
@@ -110,9 +111,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         const { data: shop } = await db
           .from('marketplace_shops')
           .select('id')
-          .eq('clerk_user_id', userId)
-          .order('created_at', { ascending: true })
-          .limit(1)
+          .match(await ownShop(userId))
           .maybeSingle()
         promoterSellerId = shop?.id ?? undefined
         // Apply the discount only when the buyer didn't type their own coupon.

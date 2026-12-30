@@ -1,4 +1,5 @@
 import 'server-only'
+import { pickMirrorRow } from '@/lib/active-shop-core'
 import { db } from './supabase'
 import { generateShortCode } from './shortlink'
 
@@ -85,13 +86,14 @@ export async function ensureSupabaseShopMirror(
   seller: MedusaSellerForMirror,
   clerkUserId: string,
 ): Promise<SupabaseShopMirror | null> {
-  const { data: byUser } = await db
+  // The row for THIS seller. One person may own several shops, so "their first row" could be the other brand and this
+  // would overwrite its name and address. A lone row that never recorded its seller (three of them) is adopted.
+  const { data: owned } = await db
     .from('marketplace_shops')
     .select('id, slug, metadata')
     .eq('clerk_user_id', clerkUserId)
     .order('created_at', { ascending: true })
-    .limit(1)
-    .maybeSingle()
+  const byUser = pickMirrorRow((owned ?? []) as SupabaseShopMirror[], seller.id)
 
   if (byUser) {
     const update = {

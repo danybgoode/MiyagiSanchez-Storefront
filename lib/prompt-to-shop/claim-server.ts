@@ -15,6 +15,7 @@ import type { ClaimDeps, ClaimRow, SellerLookup } from './claim'
 import type { DraftBlocks } from './view'
 import { coerceBlocks } from './access'
 import { readLocale, readMarketHint, type P2sLocale, type P2sMarketHint } from './locale'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -25,7 +26,7 @@ const CLAIM_COLUMNS = 'id, device_id, identity, words, claimed_by, claimed_selle
 export async function lookupSeller(clerkJwt: string): Promise<SellerLookup> {
   try {
     const res = await fetch(`${MEDUSA_BASE}/store/sellers/me`, {
-      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       cache: 'no-store',
     })
     if (res.status === 404) return { state: 'absent' }

@@ -20,6 +20,7 @@ import { db } from '@/lib/supabase'
 import { findOrCreateConversation } from '@/lib/conversations'
 import { resolveClerkUserIdByEmail } from '@/lib/clerk-lookup'
 import { notify } from '@/lib/notify'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -46,7 +47,7 @@ export async function POST(
 
   const authHeaders = {
     'x-publishable-api-key': MEDUSA_PUB_KEY,
-    Authorization: `Bearer ${clerkJwt}`,
+    Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
   }
 
   // 1. Read the order for buyer email + the medusa product id (ownership is
@@ -94,7 +95,6 @@ export async function POST(
   if (!listing) {
     return NextResponse.json({ error: 'Anuncio no encontrado para este pedido.' }, { status: 422 })
   }
-  const shop = Array.isArray(listing.marketplace_shops) ? listing.marketplace_shops[0] : listing.marketplace_shops
 
   const buyerClerkUserId = await resolveClerkUserIdByEmail(buyerEmail)
   if (!buyerClerkUserId) {

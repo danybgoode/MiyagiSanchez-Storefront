@@ -38,13 +38,13 @@ test.describe('stripe/connect/refresh + return · account_id ownership check (st
   // requester's OWN shop record before minting a link / persisting it.
   test('refresh route looks up the caller\'s own shop and rejects a mismatched account_id', () => {
     const source = readFileSync(join(process.cwd(), 'app/api/stripe/connect/refresh/route.ts'), 'utf8')
-    expect(source).toMatch(/clerk_user_id.*userId|eq\('clerk_user_id',\s*userId\)/)
+    expect(source).toMatch(/\.match\(await ownShop\(userId\)\)/)
     expect(source).toMatch(/accountId\s*!==\s*stripeSettings\.account_id/)
   })
 
   test('return route only trusts a requested account_id that matches the shop\'s existing stored value', () => {
     const source = readFileSync(join(process.cwd(), 'app/api/stripe/connect/return/route.ts'), 'utf8')
-    expect(source).toMatch(/eq\('clerk_user_id',\s*userId\)/)
+    expect(source).toMatch(/\.match\(await ownShop\(userId\)\)/)
     expect(source).toMatch(/requestedAccountId\s*===\s*existingBeforeUpdate\.account_id/)
   })
 

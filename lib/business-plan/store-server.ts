@@ -15,6 +15,7 @@ import { findKeptDraft } from '@/lib/prompt-to-shop/claim-server'
 import type { ProfitEvent, ProfitOrderInfo } from '@/lib/profit'
 import { mergeShop, readInputs, seedFromDraft, type BusinessInputs } from './model'
 import { productsFrom, salesFrom, windowMonths } from './sales'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -67,7 +68,7 @@ export async function writeInputs(row: Pick<ModelRow, 'id' | 'updated_at'>, inpu
 async function sellerGet(path: string, clerkJwt: string): Promise<unknown | null> {
   try {
     const res = await fetch(`${MEDUSA_BASE}${path}`, {
-      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       cache: 'no-store',
     })
     if (!res.ok) return null

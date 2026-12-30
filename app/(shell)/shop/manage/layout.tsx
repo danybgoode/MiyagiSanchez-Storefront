@@ -10,7 +10,7 @@ import { sellerFormatContextForMarket } from '@/lib/seller-format'
 import { PendingListingDeleteProvider } from '@/components/seller/PendingListingDeleteProvider'
 import { retryShopCreatedWelcome } from '@/lib/shop-created-welcome'
 import { auth } from '@clerk/nextjs/server'
-import { ensureNegocioTrial } from '@/lib/plan-server'
+import { ensureNegocioTrial } from '@/lib/owned-shop-server'
 
 /**
  * Seller-mode shell for `/shop/manage/*`.

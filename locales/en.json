@@ -4903,7 +4903,6 @@
     "s_5734594d58c2866a": "Only the most trusted buyers on the platform.",
     "s_574666cd62b6c458": "Select a state",
     "s_57f6f09bbdd77eb5": "Cal.com connected successfully.",
-    "s_57fb63109d5f6b20": "This store is \"very personalized.\"",
     "s_588020a65eabf83e": "Is your catalog in a CSV or on Mercado Libre? Bring it as it is →",
     "s_58c605f58fd9878d": "Available quantity",
     "s_58d681832261b179": "(midpoint)",
@@ -6286,7 +6285,10 @@
     "s_fce4e714eca4e074": "Set $0 if the event is free: people register and get their ticket by email.",
     "s_fef12c38e9cee1a0": "The payment couldn't start. Try again.",
     "s_ffe16d46910d58f4": "Save as a frequently asked question (the chat answers it next time)",
-    "s_42a4354b1bb2507f": "Subscriptions aren’t available for US shops yet."
+    "s_42a4354b1bb2507f": "Subscriptions aren’t available for US shops yet.",
+    "s_3e33fa6e20411529": "Shop you are working in",
+    "s_3f88850d85737f6e": "Could not switch. Try again.",
+    "s_6166f40242191064": "This shop is “very customized”."
   },
   "promotorPanel": {
     "header": {

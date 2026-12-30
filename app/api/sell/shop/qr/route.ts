@@ -4,6 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { listingQrPlan, parseShopQrTarget, shopQrPlan } from '@/lib/share-link'
 import { publicUrl } from '@/lib/request-origin'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * GET /api/sell/shop/qr — a PNG QR code for the current seller's own shop (prompt-to-shop S5.2, the shares after
@@ -23,9 +24,7 @@ export async function GET(req: Request) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   // Validated before it reaches the QR or a header: a slug outside the shop-slug charset is not encoded at all.
   // `?listing=<productId>`: the QR of ONE listing (the /puesto done screen), else the shop's own short link.

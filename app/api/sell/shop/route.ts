@@ -9,17 +9,18 @@ import { resolveSellerSignupMarket } from '@/lib/seller-signup-market'
 import { normalizeSupportSettings } from '@/lib/support-widget'
 import { httpUrl } from '@/lib/settings-import'
 import { validateSectionConfig } from '@/lib/shop-presentation/sections'
+import { ownShop, activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 
-function medusaFetch(path: string, clerkJwt: string, options?: RequestInit) {
+async function medusaFetch(path: string, clerkJwt: string, options?: RequestInit) {
   return fetch(`${MEDUSA_BASE}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
       ...(options?.headers ?? {}),
     },
   })
@@ -244,9 +245,7 @@ export async function PATCH(req: NextRequest) {
   const { data: shop, error: fetchErr } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   if (fetchErr || !shop) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })

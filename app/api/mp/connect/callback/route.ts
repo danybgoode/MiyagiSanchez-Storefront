@@ -13,6 +13,7 @@ import { db } from '@/lib/supabase'
 import { exchangeMpCode, mpSettingsFromToken, getShopMercadoPago } from '@/lib/mercadopago-connect'
 import { syncMedusaSellerProfile } from '@/lib/medusa-seller-sync'
 import { resolveOrigin, publicUrl } from '@/lib/request-origin'
+import { ownShop } from '@/lib/active-shop'
 
 export async function GET(req: NextRequest) {
   const { userId, getToken } = await auth()
@@ -43,9 +44,7 @@ export async function GET(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   if (!shop) return NextResponse.redirect(publicUrl('/sell'))

@@ -3,7 +3,8 @@ import { auth } from '@clerk/nextjs/server'
 import { revalidateTag } from 'next/cache'
 import { validateWallEntryUpdate } from '@/lib/wall/validate'
 import { referenceBelongsToShop } from '@/lib/wall/resolve'
-import { resolveOwnShop, getOwnWallEntry, updateWallEntry, deleteWallEntry } from '@/lib/wall/store'
+import { getOwnWallEntry, updateWallEntry, deleteWallEntry } from '@/lib/wall/store'
+import { resolveOwnShop } from '@/lib/wall/own-shop'
 
 /**
  * Living Shop — one Wall entry (epic 07, Story 1.2).

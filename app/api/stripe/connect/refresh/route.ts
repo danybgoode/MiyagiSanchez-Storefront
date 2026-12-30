@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { createAccountLink, getShopStripe } from '@/lib/stripe'
 import { db } from '@/lib/supabase'
 import { resolveOrigin, publicUrl } from '@/lib/request-origin'
+import { ownShop } from '@/lib/active-shop'
 
 // GET — Stripe redirects here if the onboarding link expires (or the seller
 // clicks "Completar configuración" from Pagos.tsx, which passes account_id
@@ -27,9 +28,7 @@ export async function GET(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   const stripeSettings = getShopStripe((shop?.metadata as Record<string, unknown> | null) ?? null)

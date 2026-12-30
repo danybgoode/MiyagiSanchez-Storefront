@@ -21,6 +21,7 @@ import {
 import { CNAME_TARGET } from '@/lib/domain-utils'
 import { resolveDomainEntitlement } from '@/lib/domain-entitlement-server'
 import dns from 'dns/promises'
+import { ownShop } from '@/lib/active-shop'
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -28,9 +29,7 @@ async function getShopForUser(clerkUserId: string) {
   const { data } = await db
     .from('marketplace_shops')
     .select('id, slug, custom_domain, custom_domain_verified, custom_domain_vercel_ok, metadata')
-    .eq('clerk_user_id', clerkUserId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(clerkUserId))
     .maybeSingle()
   return data
 }

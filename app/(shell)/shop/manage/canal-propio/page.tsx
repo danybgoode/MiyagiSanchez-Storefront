@@ -15,6 +15,7 @@ import ShareToolsSection from './ShareToolsSection'
 import CanalPropioClient from './CanalPropioClient'
 import type { SettingsTree } from '@/lib/shop-settings/types'
 import type { Metadata } from 'next'
+import { ownShop } from '@/lib/active-shop'
 
 export const metadata: Metadata = { title: 'Canales — Configuración' }
 
@@ -35,9 +36,7 @@ export default async function CanalPropioPage() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, name, logo_url, location, custom_domain, custom_domain_verified, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   if (!shop) redirect('/sell')
 

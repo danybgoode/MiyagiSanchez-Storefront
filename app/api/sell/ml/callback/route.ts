@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { connectMlForSeller } from '@/lib/ml-connection'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * GET /api/sell/ml/callback — Mercado Libre OAuth redirect target.
@@ -39,9 +40,7 @@ export async function GET(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (!shop?.slug) return NextResponse.redirect(new URL('/sell', req.url))
 

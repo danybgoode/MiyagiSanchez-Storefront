@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import SettingsImportClient from './SettingsImportClient'
+import { activeShopHeader } from '@/lib/active-shop'
 
 export const metadata = {
   title: { absolute: 'Importar configuración — Miyagi Sánchez' },
@@ -22,7 +23,7 @@ export default async function SettingsImportPage() {
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
     },
     cache: 'no-store',
   })

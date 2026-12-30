@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { generateConnectorSlug } from '@/lib/agent-auth'
 import { isEnabled } from '@/lib/flags'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * GET    /api/sell/agent-connector — auto-provision (if absent) and return the
@@ -22,9 +23,7 @@ async function getOwnShop(userId: string) {
   const { data: shop, error } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (error || !shop) return null
   return shop as { id: string; metadata: Record<string, unknown> | null }

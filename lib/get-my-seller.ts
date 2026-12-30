@@ -21,7 +21,9 @@ import { cache } from 'react'
 import { currentUser, auth } from '@clerk/nextjs/server'
 import { DEFAULT_MARKET, isMarketCode, type MarketCode } from '@/lib/markets'
 import { resolveMarketPresentation } from '@/lib/market-presentation'
+import type { OwnedShop } from '@/lib/active-shop-core'
 import { boardRuleAcceptedAt } from './us-board'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -49,6 +51,8 @@ export interface MySeller {
   boardRuleAccepted: boolean
   locale: string
   currency: string
+  /** Every shop this person owns, this one included. */
+  shops: OwnedShop[]
 }
 
 /**
@@ -68,13 +72,14 @@ export const getMySeller = cache(async (): Promise<MySeller | null> => {
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
     },
     cache: 'no-store',
   })
   if (!res.ok) return null
 
-  const { seller } = await res.json() as {
+  const { seller, shops } = await res.json() as {
+    shops?: OwnedShop[]
     seller: {
       id: string; slug: string; name: string; location: string | null
       metadata?: ({ operating_market?: unknown } & Record<string, unknown>) | null
@@ -93,5 +98,6 @@ export const getMySeller = cache(async (): Promise<MySeller | null> => {
     boardRuleAccepted: boardRuleAcceptedAt(seller.metadata) !== null,
     locale: presentation.htmlLang,
     currency: presentation.currency,
+    shops: shops ?? [{ id: seller.id, slug: seller.slug, name: seller.name }],
   }
 })

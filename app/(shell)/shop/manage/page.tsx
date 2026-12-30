@@ -12,6 +12,7 @@ import { personalizeSetupSteps } from '@/lib/setup-guide'
 import { guideProductCount, guideStepsFor } from '@/lib/setup-guide-source'
 import { fetchDeletedListingIds, fetchGuideShop } from '@/lib/setup-guide-server'
 import { getTenantIntake } from '@/lib/tenant-intake'
+import { activeShopHeader } from '@/lib/active-shop'
 
 export const metadata = {
   title: { absolute: 'Mi tienda — Miyagi Sánchez' },
@@ -39,12 +40,12 @@ interface MedusaListingForManage {
   allow_backorder?: boolean
 }
 
-function medusaFetch(path: string, clerkJwt: string) {
+async function medusaFetch(path: string, clerkJwt: string) {
   return fetch(`${MEDUSA_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      Authorization: `Bearer ${clerkJwt}`,
+      Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
     },
     cache: 'no-store',
   })

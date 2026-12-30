@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
 import OrdersInbox from './OrdersInbox'
 import { stripBuyerClerkId } from '@/lib/order-buyer'
+import { activeShopHeader } from '@/lib/active-shop'
 
 export const metadata = { title: { absolute: 'Pedidos — Miyagi Sánchez' } }
 
@@ -21,7 +22,7 @@ export default async function OrdersPage() {
     const res = await fetch(`${MEDUSA_BASE}/store/sellers/me`, {
       headers: {
         'x-publishable-api-key': MEDUSA_PUB_KEY,
-        Authorization: `Bearer ${clerkJwt}`,
+        Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
       },
       cache: 'no-store',
     })
@@ -39,7 +40,7 @@ export default async function OrdersPage() {
     const res = await fetch(`${MEDUSA_BASE}/store/sellers/me/orders`, {
       headers: {
         'x-publishable-api-key': MEDUSA_PUB_KEY,
-        Authorization: `Bearer ${clerkJwt}`,
+        Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()),
       },
       cache: 'no-store',
     })

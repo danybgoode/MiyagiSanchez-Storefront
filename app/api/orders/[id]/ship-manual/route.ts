@@ -22,6 +22,7 @@ import { canSellerShip, SHIP_BLOCKED_REASON } from '@/lib/manual-payment-state'
 import { isEnabled } from '@/lib/flags'
 import { resolveBuyerClerkId } from '@/lib/order-buyer'
 import { setEmailMarketFromCurrency } from '@/lib/email-market'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -64,7 +65,7 @@ export async function POST(
       const orderRes = await fetch(`${MEDUSA_BASE}/store/sellers/me/orders/${id}`, {
         headers: {
           'x-publishable-api-key': MEDUSA_PUB_KEY,
-          ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : {}),
+          ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) } : {}),
         },
       })
       if (orderRes.ok) {
@@ -89,7 +90,7 @@ export async function POST(
       headers: {
         'Content-Type': 'application/json',
         'x-publishable-api-key': MEDUSA_PUB_KEY,
-        ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : {}),
+        ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) } : {}),
       },
       body: JSON.stringify({
         status: 'shipped',
@@ -189,7 +190,7 @@ export async function POST(
         headers: {
           'Content-Type': 'application/json',
           'x-publishable-api-key': MEDUSA_PUB_KEY,
-          ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}` } : {}),
+          ...(clerkJwt ? { Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) } : {}),
         },
         body: JSON.stringify({ status: 'shipped', carrier: body.carrier, tracking_number: body.trackingNumber }),
       })

@@ -13,6 +13,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { validateSlug } from '@/lib/slug'
+import { ownShop } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -35,9 +36,7 @@ export async function GET(req: NextRequest) {
     const { data: shop } = await db
       .from('marketplace_shops')
       .select('slug')
-      .eq('clerk_user_id', user.id)
-      .order('created_at', { ascending: true })
-      .limit(1)
+      .match(await ownShop(user.id))
       .maybeSingle()
     if (shop?.slug && shop.slug === slug) {
       return NextResponse.json({ available: true })

@@ -7,6 +7,7 @@ import { findKeptDraft } from '@/lib/prompt-to-shop/claim-server'
 import { readChooserState, type CobrosSettings } from '@/lib/prompt-to-shop/cobros'
 import { fetchGuideShop } from '@/lib/setup-guide-server'
 import type { ReadinessView } from '@/lib/readiness-view'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const sellerRes = await fetch(`${MEDUSA_BASE}/store/sellers/me`, {
-      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       cache: 'no-store',
     })
     if (sellerRes.status === 404) return NextResponse.json({ state: 'no_shop' } satisfies ReadinessView, { headers: NO_STORE })

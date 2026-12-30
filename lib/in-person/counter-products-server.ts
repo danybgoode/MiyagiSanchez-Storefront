@@ -8,6 +8,7 @@ import 'server-only'
  * active shapes and merge.
  */
 import { toCounterProducts, type CounterProduct } from './counter-catalog'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -22,7 +23,7 @@ export async function loadCounterProducts(jwt: string): Promise<{ products: Coun
     ['activo', 'sobre_pedido', 'agotado'].map(async (status): Promise<Page> => {
       const res = await fetch(
         `${MEDUSA_BASE}/store/sellers/me/products?status=${status}&sort=title&limit=${COUNTER_PRODUCT_LIMIT}`,
-        { headers: { 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${jwt}` }, cache: 'no-store' },
+        { headers: { 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${jwt}`, ...(await activeShopHeader()) }, cache: 'no-store' },
       )
       if (!res.ok) throw new Error('No se pudieron cargar tus productos.')
       return (await res.json()) as Page

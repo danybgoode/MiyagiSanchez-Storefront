@@ -4,6 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { getShopListings } from '@/lib/listings'
 import { PLATFORM_OG_COLORS } from '@/lib/platform-theme'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * GET /api/sell/shop/story-image
@@ -23,9 +24,7 @@ export async function GET() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('slug, name, logo_url, location')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   if (!shop) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })

@@ -11,6 +11,7 @@ import { db } from '@/lib/supabase'
 import { buildMpAuthorizationUrl, generateMpPkce } from '@/lib/mercadopago-connect'
 import { syncMedusaSellerProfile } from '@/lib/medusa-seller-sync'
 import { resolveOrigin, publicUrl } from '@/lib/request-origin'
+import { ownShop } from '@/lib/active-shop'
 
 export async function GET(req: NextRequest) {
   const { userId } = await auth()
@@ -22,9 +23,7 @@ export async function GET(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   if (!shop) return NextResponse.redirect(publicUrl('/sell'))
@@ -75,9 +74,7 @@ export async function DELETE() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   if (!shop) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })

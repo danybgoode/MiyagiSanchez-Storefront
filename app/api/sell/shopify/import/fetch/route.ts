@@ -4,6 +4,7 @@ import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { stageShopifyBatch } from '@/lib/shopify-import-bridge'
 import { isPublicDomainShape } from '@/lib/ssrf-guard'
+import { ownShop } from '@/lib/active-shop'
 
 /**
  * POST /api/sell/shopify/import/fetch — pull a Shopify shop domain's catalog +
@@ -38,9 +39,7 @@ export async function POST(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, name')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
   if (!shop?.slug) return NextResponse.json({ error: 'Tienda no encontrada.' }, { status: 404 })
 

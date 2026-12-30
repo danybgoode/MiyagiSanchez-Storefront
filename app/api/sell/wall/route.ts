@@ -3,7 +3,8 @@ import { auth } from '@clerk/nextjs/server'
 import { revalidateTag } from 'next/cache'
 import { validateWallEntryCreate } from '@/lib/wall/validate'
 import { referenceBelongsToShop } from '@/lib/wall/resolve'
-import { resolveOwnShop, listOwnWallEntries, createWallEntry } from '@/lib/wall/store'
+import { listOwnWallEntries, createWallEntry } from '@/lib/wall/store'
+import { resolveOwnShop } from '@/lib/wall/own-shop'
 
 /**
  * Living Shop — the seller's own Wall (epic 07, Story 1.2).

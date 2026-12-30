@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import PrintAdBuilder, { type BuilderEdition, type BuilderListing, type SellerPrefill } from './PrintAdBuilder'
 import { listingUrlFor, shopUrlFor } from '@/lib/market-url'
+import { activeShopHeader } from '@/lib/active-shop'
 
 export const metadata = { title: { absolute: 'Diseña tu anuncio impreso — Miyagi Sánchez' } }
 
@@ -9,9 +10,9 @@ const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://miyagisanchez.com'
 
-function medusaFetch(path: string, clerkJwt: string) {
+async function medusaFetch(path: string, clerkJwt: string) {
   return fetch(`${MEDUSA_BASE}${path}`, {
-    headers: { 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}` },
+    headers: { 'x-publishable-api-key': PUB_KEY, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
     cache: 'no-store',
   })
 }

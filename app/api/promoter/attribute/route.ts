@@ -16,6 +16,7 @@ import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/supabase'
 import { isEnabled } from '@/lib/flags'
 import { getPromoterByCode, recordAttribution, isPromoterSku } from '@/lib/promoter'
+import { ownShop } from '@/lib/active-shop'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,9 +49,7 @@ export async function POST(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
 
   const result = shop?.id

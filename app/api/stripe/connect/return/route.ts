@@ -4,6 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { stripe, getShopStripe } from '@/lib/stripe'
 import { db } from '@/lib/supabase'
 import { syncMedusaSellerProfile } from '@/lib/medusa-seller-sync'
+import { ownShop } from '@/lib/active-shop'
 
 // GET — Stripe redirects here after seller completes onboarding
 export async function GET(req: NextRequest) {
@@ -15,9 +16,7 @@ export async function GET(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, metadata')
-    .eq('clerk_user_id', userId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(userId))
     .maybeSingle()
 
   if (!shop) return NextResponse.redirect(publicUrl('/sell'))

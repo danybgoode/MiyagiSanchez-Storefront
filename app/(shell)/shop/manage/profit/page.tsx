@@ -10,6 +10,7 @@ import {
   type ProfitOrderInfo,
 } from '@/lib/profit'
 import ProfitClient from './ProfitClient'
+import { ownShop, activeShopHeader } from '@/lib/active-shop'
 
 export const metadata = { title: 'Ganancias — Mi tienda' }
 
@@ -37,9 +38,7 @@ export default async function ProfitPage() {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, slug, metadata')
-    .eq('clerk_user_id', user.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(user.id))
     .maybeSingle()
   if (!shop?.slug) redirect('/sell')
 
@@ -54,7 +53,7 @@ export default async function ProfitPage() {
     const base = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
     const pub = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
     const r = await fetch(`${base}/store/sellers/me/profit`, {
-      headers: { 'x-publishable-api-key': pub, Authorization: `Bearer ${clerkJwt}` },
+      headers: { 'x-publishable-api-key': pub, Authorization: `Bearer ${clerkJwt}`, ...(await activeShopHeader()) },
       cache: 'no-store',
     })
     if (!r.ok) throw new Error(`profit read ${r.status}`)

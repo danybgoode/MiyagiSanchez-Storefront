@@ -17,6 +17,7 @@ import { db } from '@/lib/supabase'
 import { resolveDomainEntitlement } from '@/lib/domain-entitlement-server'
 import { CNAME_TARGET } from '@/lib/domain-utils'
 import { resolveOrigin } from '@/lib/request-origin'
+import { ownShop } from '@/lib/active-shop'
 
 const CF_TOKEN_URL = 'https://dash.cloudflare.com/oauth2/token'
 const CF_API = 'https://api.cloudflare.com/client/v4'
@@ -88,9 +89,7 @@ export async function GET(req: NextRequest) {
   const { data: shop } = await db
     .from('marketplace_shops')
     .select('id, custom_domain, metadata')
-    .eq('clerk_user_id', clerkUserId)
-    .order('created_at', { ascending: true })
-    .limit(1)
+    .match(await ownShop(clerkUserId))
     .maybeSingle()
 
   // Paywall: this is the real DNS-mutation boundary — refuse for a non-entitled

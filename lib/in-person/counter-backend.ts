@@ -7,6 +7,7 @@ import 'server-only'
  */
 import type { OrchestrateDeps, ManualPayment, SaleStatus } from './counter-checkout'
 import { manualFromSellerMetadata, startCheckoutBody, type CardProvider } from './counter-checkout'
+import { activeShopHeader } from '@/lib/active-shop'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
@@ -14,7 +15,7 @@ export const BACKEND_TIMEOUT_MS = 25_000
 
 export const CLIENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export function backendFetch(path: string, init: RequestInit & { jwt?: string } = {}): Promise<Response> {
+export async function backendFetch(path: string, init: RequestInit & { jwt?: string } = {}): Promise<Response> {
   const { jwt, headers, ...rest } = init
   return fetch(`${MEDUSA_BASE}${path}`, {
     cache: 'no-store',
@@ -23,7 +24,7 @@ export function backendFetch(path: string, init: RequestInit & { jwt?: string } 
     headers: {
       'Content-Type': 'application/json',
       'x-publishable-api-key': PUB_KEY,
-      ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),
+      ...(jwt ? { Authorization: `Bearer ${jwt}`, ...(await activeShopHeader()) } : {}),
       ...(headers as Record<string, string> | undefined),
     },
   })
