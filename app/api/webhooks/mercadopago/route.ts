@@ -5,8 +5,7 @@
  *   v2: POST body  { type: "payment", data: { id: "123" }, action: "payment.created" }
  *   v1: GET/POST   ?topic=payment&id=123   (also supported as fallback)
  *
- * We always return 200 quickly, then do async work — MP retries on non-200.
- * Idempotency is enforced by the UNIQUE INDEX on marketplace_orders.mp_payment_id.
+ * MP repeats its notices. Completing a cart twice returns the same order, and `announceSale` tells people once.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -15,107 +14,41 @@ import { getMpPayment, getMpPreapproval } from '@/lib/mercadopago'
 import {
   sendSaleCompletedToSeller,
   sendOrderConfirmedToBuyer,
-  sendCoordinatedOrderToBuyer,
-  sendCoordinatedOrderToSeller,
-  sendPickupOrderToBuyer,
-  sendPickupOrderToSeller,
   getSellerEmail,
 } from '@/lib/email'
 import { formatOfferAmount } from '@/lib/offers'
-import { personalizationFromOrderItems, type PersonalizationBlock } from '@/lib/personalization'
 import { markListingPurchased } from '@/lib/offer-state'
 import { deliverOrderWebhook } from '@/lib/ucp/webhooks'
 import { tg } from '@/lib/telegram'
-import { upsertOrderMirror } from '@/lib/order-mirror'
-import { shouldEmailBuyer, shouldNotifySellerOfSale, telegramBuyerLabel } from '@/lib/in-person/notify-policy'
-import { dispatchToBuyer } from '@/lib/notifications/dispatch'
-import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
-import { isEnabled } from '@/lib/flags'
-import { resolveBuyerClerkId } from '@/lib/order-buyer'
-import { isVerifiedCustomDomain } from '@/lib/custom-domain'
+import { announceSale } from '@/lib/announce-sale'
+import { completeCart } from '@/lib/complete-cart'
+import { emailMoney } from '@/lib/email-market'
 import { handlePrintAdPaid } from '@/lib/print-server'
-import { maybeRewardReferralOnOrder } from '@/lib/referrals'
 import { issuePaidTicketsForOrder } from '@/lib/paid-event-tickets'
-import type { RentalBookingLike } from '@/lib/rental-booking'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
 const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
 const MEDUSA_INTERNAL_SECRET = process.env.MEDUSA_INTERNAL_SECRET ?? ''
 
-/**
- * Patch the MP payment session with the real payment ID, then complete the Medusa
- * cart. Returns the order ID.
- *
- * `fields=%2Bcustomer.metadata` ADDS the customer relation's metadata to Medusa's
- * default field set instead of replacing it (`+` prefix; percent-encoded because a
- * literal `+` in a query string decodes as a space) — buyer notifications money-path
- * Sprint 2: threads `customer.metadata.clerk_user_id` through for pref-gated dispatch.
- */
-async function completeMedusaCartWithMp(cartId: string, mpPaymentId: string): Promise<{ orderId: string | null; metadata: Record<string, unknown>; personalization: PersonalizationBlock[]; buyerClerkId: string | null } | null> {
+/** Tell Medusa which MP payment covers this cart, so completing it authorizes. */
+async function authorizeCartWithMp(cartId: string, mpPaymentId: string): Promise<boolean> {
   try {
-    // Step 1: authorize the session with the real MP payment ID
-    const authRes = await fetch(`${MEDUSA_BASE}/store/carts/${cartId}/mp-authorize`, {
+    const res = await fetch(`${MEDUSA_BASE}/store/carts/${cartId}/mp-authorize`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-publishable-api-key': MEDUSA_PUB_KEY,
-      },
+      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': MEDUSA_PUB_KEY },
       body: JSON.stringify({ mp_payment_id: mpPaymentId }),
     })
-    if (!authRes.ok) {
-      const body = await authRes.json().catch(() => ({}))
-      console.error('[mp webhook] mp-authorize failed:', cartId, body)
-      return null
-    }
-
-    // Step 2: complete the cart (authorizePayment will see status: approved now)
-    const completeRes = await fetch(`${MEDUSA_BASE}/store/carts/${cartId}/complete?fields=%2Bcustomer.metadata`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-publishable-api-key': MEDUSA_PUB_KEY,
-      },
-    })
-    if (!completeRes.ok) {
-      const body = await completeRes.json().catch(() => ({}))
-      console.error('[mp webhook] cart complete failed:', cartId, body)
-      return null
-    }
-    const data = await completeRes.json().catch(() => ({}))
-    const orderId = data?.order?.id ?? null
-    const metadata = (data?.order?.metadata ?? {}) as Record<string, unknown>
-    const personalization = personalizationFromOrderItems(data?.order?.items)
-    const buyerClerkId = (data?.order?.customer?.metadata?.clerk_user_id as string | undefined) ?? null
-    console.log('[mp webhook] Medusa cart completed:', cartId, '→ order:', orderId)
-    return { orderId, metadata, personalization, buyerClerkId }
+    if (!res.ok) console.error('[mp webhook] mp-authorize failed:', cartId, await res.json().catch(() => ({})))
+    return res.ok
   } catch (e) {
-    console.error('[mp webhook] completeMedusaCartWithMp error:', cartId, e)
-    return null
+    console.error('[mp webhook] mp-authorize error:', cartId, e)
+    return false
   }
 }
 
-/**
- * Complete a Medusa cart (session already authorized by the backend mp-ipn).
- * Same `+customer.metadata` field-append as `completeMedusaCartWithMp` above.
- */
-async function completeMedusaCart(cartId: string): Promise<{ orderId: string | null; buyerClerkId: string | null } | null> {
-  try {
-    const res = await fetch(`${MEDUSA_BASE}/store/carts/${cartId}/complete?fields=%2Bcustomer.metadata`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': MEDUSA_PUB_KEY },
-    })
-    if (!res.ok) {
-      console.error('[mp webhook] complete failed:', cartId, await res.json().catch(() => ({})))
-      return null
-    }
-    const data = await res.json().catch(() => ({}))
-    const orderId = data?.order?.id ?? null
-    const buyerClerkId = (data?.order?.customer?.metadata?.clerk_user_id as string | undefined) ?? null
-    return { orderId, buyerClerkId }
-  } catch (e) {
-    console.error('[mp webhook] complete error:', cartId, e)
-    return null
-  }
+function alertPaidWithoutOrder(cartId: string) {
+  // The reconcile job finishes the cart and announces the sale then.
+  tg.alert(`⚠️ Pago de Mercado Pago sin pedido (carrito ${cartId}). La revisión automática lo reintenta en 30 minutos.`)
 }
 
 /**
@@ -159,148 +92,35 @@ async function handleMarketplaceMpPayment(sellerId: string, paymentId: string) {
   const meta = ipn.metadata ?? {}
   const metaText = (key: string): string | null =>
     typeof meta[key] === 'string' ? meta[key] : null
-  const productId = metaText('product_id') ?? ''
   const currency = (ipn.currency ?? 'MXN').toUpperCase()
   const amountCents = ipn.amount_cents ?? 0
-  const buyerEmail = ipn.buyer_email ?? null
   const buyerName = ipn.buyer_name ?? null
-  const offerId = metaText('offer_id')
-  const shippingAmountCents = Number(meta.shipping_amount_cents ?? 0) || 0
 
-  const completed = await completeMedusaCart(cartId)
-  const medusaOrderId = completed?.orderId ?? null
-  if (!medusaOrderId) return
-  // Buyer notifications money-path (epic 05, S2) — flag-gated, null-safe; flag off
-  // ⇒ null, reproducing today's mirror row exactly.
-  const buyerMoneypathEnabled = await isEnabled('notifications.buyer_moneypath_enabled')
-  const buyerClerkId = resolveBuyerClerkId(completed?.buyerClerkId ?? null, buyerMoneypathEnabled)
-  const eventTickets = await issuePaidTicketsForOrder(medusaOrderId)
+  const order = await completeCart(cartId, 'mp webhook')
+  if (!order) return alertPaidWithoutOrder(cartId)
+  const buyerEmail = order.email ?? ipn.buyer_email ?? null
 
-  // Print-ad placement? Mark paid, send print emails, skip the generic order flow.
-  const isPrintAd = await handlePrintAdPaid({
-    cartId, medusaOrderId, amountCents, currency, buyerEmail, buyerName,
-  })
-  if (isPrintAd) {
-    const amtFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(amountCents / 100)
-    tg.salePaid(amtFmt, 'Anuncio impreso', buyerEmail ?? 'anunciante', 'mercadopago')
+  // Print-ad placement? Mark it paid and send its own emails; it is not a shippable order.
+  if (await handlePrintAdPaid({ cartId, medusaOrderId: order.orderId, amountCents, currency, buyerEmail, buyerName })) {
+    tg.salePaid(emailMoney(amountCents, currency), 'Anuncio impreso', buyerEmail ?? 'anunciante', 'mercadopago')
     return
   }
 
-  const { created } = await upsertOrderMirror({
-    medusaOrderId,
-    cartId,
-    sellerId: metaText('seller_id') ?? sellerId,
-    productId,
-    paymentMethod: 'mercadopago',
+  await announceSale({
+    order,
+    provider: 'mercadopago',
+    via: 'webhook',
+    productId: metaText('product_id') ?? '',
+    offerId: metaText('offer_id'),
+    fulfillmentMethod: metaText('fulfillment_method'),
+    source: metaText('source'),
     amountCents,
     currency,
     buyerEmail,
     buyerName,
-    buyerClerkId,
-    fulfillmentMethod: metaText('fulfillment_method'),
-    pickupSpotId: metaText('pickup_spot_id'),
-    shippingAmountCents,
-    mpPaymentId: paymentId,
-    offerId,
-    eventTickets,
-    shippingQuote: metaText('shipping_rate_id') ? {
-      rate_id: metaText('shipping_rate_id')!,
-      carrier: metaText('shipping_carrier'),
-      service: metaText('shipping_service'),
-      amount_cents: shippingAmountCents,
-      currency: metaText('shipping_currency') ?? currency,
-      delivery_estimate: meta.shipping_delivery_estimate ? Number(meta.shipping_delivery_estimate) : null,
-      delivery_label: metaText('shipping_delivery_label'),
-    } : null,
+    eventTickets: await issuePaidTicketsForOrder(order.orderId),
+    isSupport: (order.metadata.support as { kind?: string } | null)?.kind === 'support',
   })
-
-  if (!created) return // late webhook racing the cron / a retry — side effects already done
-
-  deliverOrderWebhook(medusaOrderId, 'order.created').catch(e => console.error('[ucp-webhook] mp marketplace:', e))
-  if (productId) {
-    markListingPurchased({ listingId: productId, offerId: offerId ?? undefined })
-      .catch(e => console.error('[mp webhook] markListingPurchased:', e))
-  }
-
-  // ── Referral reward on the buyer's first purchase (non-fatal) ──────────────
-  maybeRewardReferralOnOrder({ buyerEmail }).catch(e => console.error('[referrals] mp:', e))
-
-  const amtFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(amountCents / 100)
-  tg.salePaid(amtFmt, productId || 'Producto', buyerEmail ?? 'comprador', 'mercadopago')
-
-  if (productId && buyerEmail) {
-    const be: string = buyerEmail
-    const listingInfo = await getMedusaListing(productId)
-    if (listingInfo) {
-      const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://miyagisanchez.com'
-      const listingUrl = `${SITE_URL}/mx/l/${productId}`
-      const amountFormatted = formatOfferAmount(amountCents, currency)
-      sendOrderConfirmedToBuyer({
-        buyerEmail: be, buyerName,
-        listingTitle: listingInfo.title, listingUrl, amountPaid: amountFormatted,
-        shopName: listingInfo.seller_name, isDigital: false,
-        eventTickets,
-      }).catch(e => console.error('[mp email] marketplace buyer:', e))
-
-      // ── Compras (Push/Telegram) — additive only; the email above is untouched ──
-      const buyerMsg = buildBuyerMessage('order_confirmed', {
-        listingTitle: listingInfo.title,
-        url: listingUrl,
-        amountPaid: amountFormatted,
-      })
-      void dispatchToBuyer(
-        { clerkUserId: buyerClerkId, email: be },
-        { group: 'buyer.compras', push: buyerMsg.push, telegram: buyerMsg.telegram },
-      )
-
-      if (listingInfo.seller_clerk_id) {
-        getSellerEmail(listingInfo.seller_clerk_id).then(sellerEmail => {
-          if (sellerEmail) return sendSaleCompletedToSeller({
-            sellerEmail, listingTitle: listingInfo.title, listingUrl,
-            amountPaid: amountFormatted, buyerName, buyerEmail: be, isDigital: false,
-          })
-        }).catch(e => console.error('[mp email] marketplace seller:', e))
-      }
-    }
-  }
-}
-
-/** Fetch listing info from Medusa for email context */
-type ListingInfo = {
-  title: string
-  seller_name: string
-  seller_clerk_id?: string
-  seller_phone?: string | null
-  seller_whatsapp?: string | null
-  pickup_spots?: Array<{ name?: string; address?: string; instructions?: string }>
-}
-
-async function getMedusaListing(productId: string): Promise<ListingInfo | null> {
-  try {
-    const res = await fetch(`${MEDUSA_BASE}/store/listings/${productId}`, {
-      headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY },
-    })
-    if (!res.ok) return null
-    const { listing } = await res.json()
-    const shopMeta = (listing?.shop?.metadata ?? listing?.seller?.metadata ?? {}) as Record<string, unknown>
-    const settings = (shopMeta.settings ?? {}) as Record<string, unknown>
-    const checkout = (settings.checkout ?? {}) as Record<string, unknown>
-    const theme    = (settings.theme    ?? {}) as Record<string, unknown>
-    const social   = (theme.social      ?? {}) as Record<string, unknown>
-    const shipping = (settings.shipping ?? {}) as Record<string, unknown>
-    return {
-      title: listing?.title ?? listing?.name ?? 'Producto',
-      seller_name: listing?.seller?.name ?? listing?.shop?.name ?? '',
-      seller_clerk_id: listing?.seller?.clerk_user_id ?? listing?.shop?.clerk_user_id ?? undefined,
-      seller_phone: checkout.show_phone && checkout.phone ? String(checkout.phone) : null,
-      seller_whatsapp: typeof social.whatsapp === 'string'
-        ? social.whatsapp
-        : typeof checkout.phone === 'string' ? checkout.phone : null,
-      pickup_spots: (shipping.pickup_spots ?? []) as ListingInfo['pickup_spots'],
-    }
-  } catch {
-    return null
-  }
 }
 
 export async function POST(req: NextRequest) {
@@ -367,26 +187,22 @@ export async function POST(req: NextRequest) {
   // ── New Medusa-backed flow (cart_id in payment.metadata) ─────────────────
   const mpMeta = (payment.metadata ?? {}) as Record<string, string>
   if (mpMeta.cart_id) {
-    await handleMedusaMpPayment({
-      paymentId,
-      cartId: mpMeta.cart_id,
+    const order = await authorizeCartWithMp(mpMeta.cart_id, paymentId) ? await completeCart(mpMeta.cart_id, 'mp webhook') : null
+    if (!order) alertPaidWithoutOrder(mpMeta.cart_id)
+    else await announceSale({
+      order,
+      provider: 'mercadopago',
+      via: 'webhook',
       productId: mpMeta.product_id ?? '',
-      sellerId: mpMeta.seller_id ?? '',
       offerId: mpMeta.offer_id,
       fulfillmentMethod: mpMeta.fulfillment_method,
-      pickupSpotId: mpMeta.pickup_spot_id,
-      shippingRateId: mpMeta.shipping_rate_id,
-      shippingCarrier: mpMeta.shipping_carrier,
-      shippingService: mpMeta.shipping_service,
-      shippingAmountCents: Number(mpMeta.shipping_amount_cents ?? 0) || 0,
-      shippingCurrency: mpMeta.shipping_currency,
-      shippingDeliveryEstimate: mpMeta.shipping_delivery_estimate,
-      shippingDeliveryLabel: mpMeta.shipping_delivery_label,
       source: mpMeta.source,
       amountCents,
       currency,
-      buyerEmail,
+      buyerEmail: order.email ?? buyerEmail,
       buyerName,
+      eventTickets: await issuePaidTicketsForOrder(order.orderId),
+      isSupport: (order.metadata.support as { kind?: string } | null)?.kind === 'support',
     })
     return NextResponse.json({ received: true })
   }
@@ -482,250 +298,6 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json({ received: true })
-}
-
-// ── New Medusa flow MP payment handler ────────────────────────────────────────
-
-async function handleMedusaMpPayment({
-  paymentId,
-  cartId,
-  productId,
-  sellerId,
-  offerId,
-  fulfillmentMethod,
-  pickupSpotId,
-  shippingRateId,
-  shippingCarrier,
-  shippingService,
-  shippingAmountCents,
-  shippingCurrency,
-  shippingDeliveryEstimate,
-  shippingDeliveryLabel,
-  source,
-  amountCents,
-  currency,
-  buyerEmail,
-  buyerName,
-}: {
-  paymentId: string
-  cartId: string
-  productId: string
-  sellerId: string
-  offerId?: string
-  fulfillmentMethod?: string
-  pickupSpotId?: string
-  shippingRateId?: string
-  shippingCarrier?: string
-  shippingService?: string
-  shippingAmountCents?: number
-  shippingCurrency?: string
-  shippingDeliveryEstimate?: string
-  shippingDeliveryLabel?: string
-  /** Provider metadata `source` stamped by start-checkout on a server-built cart (e.g. in_person). */
-  source?: string
-  amountCents: number
-  currency: string
-  buyerEmail: string | null
-  buyerName: string | null
-}) {
-  // 1. Complete the Medusa cart (mp-authorize + complete)
-  const completed = await completeMedusaCartWithMp(cartId, paymentId)
-  const medusaOrderId = completed?.orderId ?? null
-  const orderMeta = completed?.metadata ?? {}
-  // Buyer notifications money-path (epic 05, S2) — flag-gated, null-safe; flag off
-  // ⇒ null, reproducing today's mirror row exactly.
-  const buyerMoneypathEnabled = await isEnabled('notifications.buyer_moneypath_enabled')
-  const buyerClerkId = resolveBuyerClerkId(completed?.buyerClerkId ?? null, buyerMoneypathEnabled)
-  const supportMeta = (orderMeta.support ?? null) as Record<string, unknown> | null
-  const isSupportPayment = supportMeta?.kind === 'support'
-  let eventTickets: Awaited<ReturnType<typeof issuePaidTicketsForOrder>> = []
-
-  // 2. Record in Supabase so the existing order UIs can find it (idempotent)
-  if (medusaOrderId) {
-    eventTickets = await issuePaidTicketsForOrder(medusaOrderId)
-    await upsertOrderMirror({
-      medusaOrderId,
-      cartId,
-      sellerId: sellerId ?? '',
-      productId: productId ?? '',
-      paymentMethod: 'mercadopago',
-      amountCents: isSupportPayment ? Number(supportMeta?.amount_cents ?? amountCents) : amountCents,
-      currency,
-      buyerEmail,
-      buyerName,
-      buyerClerkId,
-      fulfillmentMethod: fulfillmentMethod ?? null,
-      pickupSpotId: pickupSpotId ?? null,
-      shippingAmountCents: shippingAmountCents ?? 0,
-      mpPaymentId: paymentId,
-      offerId: offerId ?? null,
-      channel: (orderMeta.channel as string | undefined) ?? null,
-      eventTickets,
-      shippingQuote: shippingRateId ? {
-        rate_id: shippingRateId,
-        carrier: shippingCarrier ?? null,
-        service: shippingService ?? null,
-        amount_cents: shippingAmountCents ?? 0,
-        currency: shippingCurrency ?? currency,
-        delivery_estimate: shippingDeliveryEstimate ? Number(shippingDeliveryEstimate) : null,
-        delivery_label: shippingDeliveryLabel || null,
-      } : null,
-    })
-  }
-
-  // 3. Fire UCP webhook
-  deliverOrderWebhook(medusaOrderId ?? cartId, 'order.created').catch(e => console.error('[ucp-webhook] medusa mp:', e))
-
-  if (isSupportPayment) {
-    const amtFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(Number(supportMeta?.amount_cents ?? amountCents) / 100)
-    tg.salePaid(amtFmt, 'Apoyo / contribución', buyerEmail ?? 'comprador', 'mercadopago')
-    return
-  }
-
-  // 3. Mark winning offer paid, decline competing offers, close mirror listing
-  await markListingPurchased({ listingId: productId, offerId })
-
-  // 4. Telegram admin alert
-  const amtFmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(amountCents / 100)
-  tg.salePaid(amtFmt, productId || 'Producto', telegramBuyerLabel({ source }, buyerEmail), 'mercadopago')
-
-  // 5. Emails (best-effort via Medusa listing fetch)
-  // In-person (D7): no seller sale email for a sale the merchant rang up, and a counter order only
-  // emails a buyer address that is real.
-  const sourceMeta = { source }
-  if (productId && shouldEmailBuyer(sourceMeta, buyerEmail)) {
-    const listingInfo = await getMedusaListing(productId)
-    if (listingInfo) {
-      // Own-channel: when the order came from a VERIFIED custom domain, brand the
-      // buyer email + product link to that domain (auth-gated order links stay on
-      // the platform). isVerifiedCustomDomain guards against forged metadata.
-      const originDomain = typeof orderMeta.origin_domain === 'string' ? orderMeta.origin_domain : null
-      const storeDomain = orderMeta.channel === 'custom_domain' && originDomain && (await isVerifiedCustomDomain(originDomain))
-        ? originDomain
-        : null
-      const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://miyagisanchez.com'
-      const listingUrl = storeDomain
-        ? `https://${storeDomain}/l/${productId}`
-        : `${SITE_URL}/mx/l/${productId}`
-      const amountFormatted = formatOfferAmount(amountCents, currency)
-      const personalization = completed?.personalization ?? []
-
-      const SITE_URL2 = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://miyagisanchez.com'
-      const isPickup2 = fulfillmentMethod === 'local_pickup'
-      const isCoord2  = !fulfillmentMethod || fulfillmentMethod === 'none' || fulfillmentMethod === 'coord' || fulfillmentMethod === 'rental'
-      const orderUrl2 = `${SITE_URL2}/account/orders/${medusaOrderId ?? cartId}`
-
-      // ── Buyer email ───────────────────────────────────────────────────────
-      if (isPickup2) {
-        const spot = listingInfo.pickup_spots?.[0]
-        sendPickupOrderToBuyer({
-          buyerEmail,
-          buyerName,
-          listingTitle: listingInfo.title,
-          listingUrl,
-          amountPaid: amountFormatted,
-          shopName: listingInfo.seller_name,
-          pickupAddress: spot?.address ?? null,
-          pickupInstructions: spot?.instructions ?? null,
-          sellerPhone: listingInfo.seller_phone ?? null,
-          sellerWhatsapp: listingInfo.seller_whatsapp ?? null,
-          orderUrl: orderUrl2,
-          personalization,
-          eventTickets,
-          storeDomain,
-        }).catch(e => console.error('[mp email] pickup buyer:', e))
-      } else if (isCoord2) {
-        sendCoordinatedOrderToBuyer({
-          buyerEmail,
-          buyerName,
-          listingTitle: listingInfo.title,
-          listingUrl,
-          amountPaid: amountFormatted,
-          shopName: listingInfo.seller_name,
-          sellerPhone: listingInfo.seller_phone ?? null,
-          sellerWhatsapp: listingInfo.seller_whatsapp ?? null,
-          orderUrl: orderUrl2,
-          personalization,
-          eventTickets,
-          storeDomain,
-          rentalBooking: (orderMeta.rental_booking as RentalBookingLike | undefined) ?? null,
-          currency,
-        }).catch(e => console.error('[mp email] coord buyer:', e))
-      } else {
-        sendOrderConfirmedToBuyer({
-          buyerEmail,
-          buyerName,
-          listingTitle: listingInfo.title,
-          listingUrl,
-          amountPaid: amountFormatted,
-          shopName: listingInfo.seller_name,
-          isDigital: false,
-          personalization,
-          eventTickets,
-          storeDomain,
-        }).catch(e => console.error('[mp email] medusa buyer:', e))
-      }
-
-      // ── Compras (Push/Telegram) — additive only; the email above is untouched ──
-      const buyerMsg = buildBuyerMessage('order_confirmed', {
-        listingTitle: listingInfo.title,
-        url: orderUrl2,
-        amountPaid: amountFormatted,
-      })
-      void dispatchToBuyer(
-        { clerkUserId: buyerClerkId, email: buyerEmail },
-        { group: 'buyer.compras', push: buyerMsg.push, telegram: buyerMsg.telegram },
-      )
-
-      // ── Seller email ──────────────────────────────────────────────────────
-      if (listingInfo.seller_clerk_id && shouldNotifySellerOfSale(sourceMeta)) {
-        const sellerOrderUrl2 = `${SITE_URL2}/shop/manage/orders/${medusaOrderId ?? cartId}`
-        getSellerEmail(listingInfo.seller_clerk_id)
-          .then(sellerEmail => {
-            if (!sellerEmail) return
-            if (isPickup2) {
-              return sendPickupOrderToSeller({
-                sellerEmail,
-                listingTitle: listingInfo.title,
-                listingUrl,
-                amountPaid: amountFormatted,
-                buyerName,
-                buyerEmail,
-                shopName: listingInfo.seller_name,
-                orderUrl: sellerOrderUrl2,
-                personalization,
-              })
-            }
-            if (isCoord2) {
-              return sendCoordinatedOrderToSeller({
-                sellerEmail,
-                listingTitle: listingInfo.title,
-                listingUrl,
-                amountPaid: amountFormatted,
-                buyerName,
-                buyerEmail,
-                shopName: listingInfo.seller_name,
-                orderId: medusaOrderId ?? cartId,
-                orderUrl: sellerOrderUrl2,
-                personalization,
-                rentalBooking: (orderMeta.rental_booking as RentalBookingLike | undefined) ?? null,
-                currency,
-              })
-            }
-            return sendSaleCompletedToSeller({
-              sellerEmail,
-              listingTitle: listingInfo.title,
-              listingUrl,
-              amountPaid: amountFormatted,
-              buyerName,
-              buyerEmail,
-              isDigital: false,
-            })
-          })
-          .catch(e => console.error('[mp email] medusa seller:', e))
-      }
-    }
-  }
 }
 
 // ── Preapproval (subscription) handler ───────────────────────────────────────

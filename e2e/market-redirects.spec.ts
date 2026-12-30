@@ -77,9 +77,9 @@ test.describe('one-hop market redirects and tenant isolation', () => {
     )
   })
 
-  test('Stripe post-purchase email uses the origin-aware listing URL seam', () => {
-    const source = readFileSync(join(ROOT, 'app/api/webhooks/stripe/route.ts'), 'utf8')
-    expect(source).toContain('listingUrlFor(siteBase, product_id)')
+  test('the post-purchase email uses the origin-aware listing URL seam', () => {
+    const source = readFileSync(join(ROOT, 'lib/announce-sale.ts'), 'utf8')
+    expect(source).toContain('listingUrlFor(storeDomain ? `https://${storeDomain}` : siteUrl, productId)')
     expect(source).not.toContain('`${siteBase}/mx/l/${product_id}`')
   })
 })

@@ -11,16 +11,16 @@
  *      session so authorizePayment will pass.
  *   2. For each ready cart, call the built-in /store/carts/:id/complete (the same
  *      idempotent path the webhooks use) → creates the Medusa order.
- *   3. Backfill the Supabase order mirror via upsertOrderMirror (idempotent).
+ *   3. Announce the sale (buyer + seller) unless the provider's notice already did.
  *   4. Telegram alert so Daniel knows a reconciliation happened (these are
  *      exceptions worth eyeballing).
  *
  * Called by Vercel Cron (see vercel.json). Protected by CRON_SECRET.
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { upsertOrderMirror } from '@/lib/order-mirror'
-import { markListingPurchased } from '@/lib/offer-state'
-import { deliverOrderWebhook } from '@/lib/ucp/webhooks'
+import { announceSale } from '@/lib/announce-sale'
+import { completeCart } from '@/lib/complete-cart'
+import { handlePrintAdPaid } from '@/lib/print-server'
 import { tg } from '@/lib/telegram'
 import { issuePaidTicketsForOrder } from '@/lib/paid-event-tickets'
 
@@ -55,27 +55,6 @@ type ReadyCart = {
   offer_id: string | null
   stripe_session_id: string | null
   mp_payment_id: string | null
-}
-
-/** Complete a Medusa cart → creates the order. Returns the order ID (idempotent). */
-async function completeMedusaCart(cartId: string): Promise<string | null> {
-  try {
-    const res = await fetch(`${MEDUSA_BASE}/store/carts/${cartId}/complete`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-publishable-api-key': MEDUSA_PUB_KEY },
-      cache: 'no-store',
-    })
-    if (!res.ok) {
-      const b = await res.json().catch(() => ({}))
-      console.error('[reconcile] complete failed:', cartId, b)
-      return null
-    }
-    const data = await res.json().catch(() => ({}))
-    return data?.order?.id ?? null
-  } catch (e) {
-    console.error('[reconcile] complete error:', cartId, e)
-    return null
-  }
 }
 
 export async function GET(req: NextRequest) {
@@ -119,43 +98,35 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ reconciled: 0, message: 'No incomplete-paid carts.' })
   }
 
-  // ── 2-3. Complete each cart + backfill the mirror ─────────────────────────
+  // ── 2-3. Complete each cart + announce it ─────────────────────────
+  const failed: string[] = []
   const reconciled: Array<{ cartId: string; orderId: string; created: boolean; provider: string }> = []
 
   for (const c of ready) {
-    const orderId = await completeMedusaCart(c.cart_id)
-    if (!orderId) continue
-    const eventTickets = await issuePaidTicketsForOrder(orderId)
+    const order = await completeCart(c.cart_id, 'reconcile')
+    if (!order) { failed.push(c.cart_id); continue }
+    const orderId = order.orderId
+    const buyerEmail = order.email ?? c.buyer_email
+    if (await handlePrintAdPaid({
+      cartId: c.cart_id, medusaOrderId: orderId, amountCents: c.amount_cents, currency: c.currency, buyerEmail, buyerName: c.buyer_name,
+    })) { reconciled.push({ cartId: c.cart_id, orderId, created: true, provider: c.provider }); continue }
 
-    const { created } = await upsertOrderMirror({
-      medusaOrderId: orderId,
-      cartId: c.cart_id,
-      sellerId: c.seller_id,
+    // False when a late provider notice already announced this order.
+    const created = await announceSale({
+      order,
+      provider: c.provider,
+      via: 'reconcile',
       productId: c.product_id,
-      paymentMethod: c.provider,
+      offerId: c.offer_id,
+      fulfillmentMethod: c.fulfillment_method,
+      source: typeof order.metadata.source === 'string' ? order.metadata.source : null,
       amountCents: c.amount_cents,
       currency: c.currency,
-      buyerEmail: c.buyer_email,
+      buyerEmail,
       buyerName: c.buyer_name,
-      fulfillmentMethod: c.fulfillment_method,
-      pickupSpotId: c.pickup_spot_id,
-      shippingAmountCents: c.shipping_amount_cents,
-      shippingQuote: c.shipping_quote,
-      offerId: c.offer_id,
-      stripeSessionId: c.stripe_session_id,
-      mpPaymentId: c.mp_payment_id,
-      eventTickets,
+      eventTickets: await issuePaidTicketsForOrder(orderId),
+      isSupport: (order.metadata.support as { kind?: string } | null)?.kind === 'support',
     })
-
-    // Only run one-time side effects when this run actually created the mirror
-    // (i.e. a genuinely-missed order, not a late webhook we raced).
-    if (created) {
-      if (c.product_id) {
-        markListingPurchased({ listingId: c.product_id, offerId: c.offer_id ?? undefined })
-          .catch(e => console.error('[reconcile] markListingPurchased:', e))
-      }
-      deliverOrderWebhook(orderId, 'order.created').catch(e => console.error('[reconcile] ucp webhook:', e))
-    }
 
     reconciled.push({ cartId: c.cart_id, orderId, created, provider: c.provider })
   }
@@ -166,7 +137,13 @@ export async function GET(req: NextRequest) {
     tg.alert(`🔧 Reconciliados ${newlyCreated.length} pedido(s) pagados sin completar:\n${lines}`).catch(() => {})
   }
 
+  // Paid money with no order behind it is the one thing this job must never stay quiet about.
+  if (failed.length > 0) {
+    tg.alert(`🚨 ${failed.length} pago(s) sin pedido tras reintentar: ${failed.join(', ')}`).catch(() => {})
+  }
+
   return NextResponse.json({
+    failed,
     reconciled: reconciled.length,
     newly_created: newlyCreated.length,
     orders: reconciled,

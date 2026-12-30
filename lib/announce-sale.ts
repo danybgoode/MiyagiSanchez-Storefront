@@ -1,0 +1,188 @@
+import 'server-only'
+/**
+ * Tell people about a paid order, once. Called by the Stripe webhook, the Mercado Pago webhook and the reconcile job
+ * (the safety net for a missed notice). The decision is `planSaleAnnouncement`; this file only sends.
+ */
+import { db } from '@/lib/supabase'
+import {
+  sendCoordinatedOrderToBuyer,
+  sendCoordinatedOrderToSeller,
+  sendNewOrderToSeller,
+  sendOrderConfirmedToBuyer,
+  sendPickupOrderToBuyer,
+  sendPickupOrderToSeller,
+  sendSaleCompletedToSeller,
+} from '@/lib/email'
+import { emailMoney, setEmailMarketFromCurrency } from '@/lib/email-market'
+import { dispatchToBuyer, dispatchToSeller } from '@/lib/notifications/dispatch'
+import { buildBuyerMessage } from '@/lib/notifications/buyer-messages'
+import { isEnabled } from '@/lib/flags'
+import { resolveBuyerClerkId } from '@/lib/order-buyer'
+import { formatOfferAmount } from '@/lib/offers'
+import { markListingPurchased } from '@/lib/offer-state'
+import { maybeRewardReferralOnOrder } from '@/lib/referrals'
+import { deliverOrderWebhook } from '@/lib/ucp/webhooks'
+import { escapeHtml, tg } from '@/lib/telegram'
+import { telegramBuyerLabel } from '@/lib/in-person/notify-policy'
+import { isVerifiedCustomDomain } from '@/lib/custom-domain'
+import { listingUrlFor } from '@/lib/market-url'
+import type { CompletedCart } from '@/lib/complete-cart'
+import type { EventTicket } from '@/lib/event-ticket-state'
+import type { RentalBookingLike } from '@/lib/rental-booking'
+import { claimFromInsert, planSaleAnnouncement, type AnnouncementClaim } from '@/lib/sale-announcement'
+
+const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
+const MEDUSA_PUB_KEY = process.env.MEDUSA_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? ''
+
+export type PaidSale = {
+  order: CompletedCart
+  provider: 'stripe' | 'mercadopago'
+  via: 'webhook' | 'reconcile'
+  productId: string
+  offerId?: string | null
+  fulfillmentMethod?: string | null
+  source?: string | null
+  amountCents: number
+  currency: string
+  buyerEmail: string | null
+  buyerName: string | null
+  eventTickets: EventTicket[]
+  isSupport?: boolean
+}
+
+async function claim(sale: PaidSale): Promise<AnnouncementClaim> {
+  try {
+    const result = claimFromInsert(await db.from('order_announcements')
+      .insert({ medusa_order_id: sale.order.orderId, provider: sale.provider, via: sale.via }))
+    if (result === 'unavailable') console.error('[sale] announcement claim unavailable; announcing anyway:', sale.order.orderId)
+    return result
+  } catch (e) {
+    console.error('[sale] announcement claim failed; announcing anyway:', sale.order.orderId, e)
+    return 'unavailable'
+  }
+}
+
+/** Fetch listing info from Medusa for email context */
+type ListingInfo = {
+  title: string
+  seller_name: string
+  seller_clerk_id?: string
+  seller_phone?: string | null
+  seller_whatsapp?: string | null
+  pickup_spots?: Array<{ name?: string; address?: string; instructions?: string }>
+}
+
+async function getMedusaListing(productId: string): Promise<ListingInfo | null> {
+  try {
+    const res = await fetch(`${MEDUSA_BASE}/store/listings/${productId}`, {
+      headers: { 'x-publishable-api-key': MEDUSA_PUB_KEY },
+    })
+    if (!res.ok) return null
+    const { listing } = await res.json()
+    const shopMeta = (listing?.shop?.metadata ?? listing?.seller?.metadata ?? {}) as Record<string, unknown>
+    const settings = (shopMeta.settings ?? {}) as Record<string, unknown>
+    const checkout = (settings.checkout ?? {}) as Record<string, unknown>
+    const theme    = (settings.theme    ?? {}) as Record<string, unknown>
+    const social   = (theme.social      ?? {}) as Record<string, unknown>
+    const shipping = (settings.shipping ?? {}) as Record<string, unknown>
+    return {
+      title: listing?.title ?? listing?.name ?? 'Producto',
+      seller_name: listing?.seller?.name ?? listing?.shop?.name ?? '',
+      seller_clerk_id: listing?.seller?.clerk_user_id ?? listing?.shop?.clerk_user_id ?? undefined,
+      seller_phone: checkout.show_phone && checkout.phone ? String(checkout.phone) : null,
+      seller_whatsapp: typeof social.whatsapp === 'string'
+        ? social.whatsapp
+        : typeof checkout.phone === 'string' ? checkout.phone : null,
+      pickup_spots: (shipping.pickup_spots ?? []) as ListingInfo['pickup_spots'],
+    }
+  } catch {
+    return null
+  }
+}
+
+/** Returns whether THIS call announced the sale (false = an earlier delivery already did). */
+export async function announceSale(sale: PaidSale): Promise<boolean> {
+  const { order, provider, productId, currency, buyerEmail, buyerName, eventTickets } = sale
+  const orderId = order.orderId
+  const plan = planSaleAnnouncement(sale, await claim(sale))
+  if (!plan.announce) return false
+
+  setEmailMarketFromCurrency(currency)
+  deliverOrderWebhook(orderId, 'order.created').catch(e => console.error('[sale] ucp webhook:', e))
+
+  if (sale.isSupport) {
+    const cents = Number((order.metadata.support as { amount_cents?: unknown } | null)?.amount_cents ?? sale.amountCents)
+    tg.salePaid(emailMoney(cents, currency), 'Apoyo / contribución', buyerEmail ?? 'comprador', provider)
+    return true
+  }
+
+  const buyerClerkId = resolveBuyerClerkId(order.buyerClerkId, await isEnabled('notifications.buyer_moneypath_enabled'))
+  tg.salePaid(emailMoney(sale.amountCents, currency), productId || 'Producto', telegramBuyerLabel({ source: sale.source }, buyerEmail), provider)
+  // Mark the winning offer paid, decline competing offers, close the mirror listing.
+  await markListingPurchased({ listingId: productId, offerId: sale.offerId ?? undefined })
+    .catch(e => console.error('[sale] markListingPurchased:', e))
+  maybeRewardReferralOnOrder({ buyerClerkUserId: buyerClerkId, buyerEmail }).catch(e => console.error('[sale] referral:', e))
+
+  if (!plan.buyer && !plan.seller) return true
+  const listing = await getMedusaListing(productId)
+  if (!listing) {
+    console.error('[sale] listing unreadable, nobody was emailed:', orderId, productId)
+    tg.alert(`⚠️ Pedido ${orderId} pagado, pero no se pudo leer el producto: no se avisó por correo.`)
+    return true
+  }
+
+  // A sale on a shop's own VERIFIED domain keeps that domain in the buyer's email. Order links need a sign-in, so
+  // they stay on the platform. The check guards against forged cart metadata.
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://miyagisanchez.com'
+  const originDomain = typeof order.metadata.origin_domain === 'string' ? order.metadata.origin_domain : null
+  const storeDomain = order.metadata.channel === 'custom_domain' && originDomain && (await isVerifiedCustomDomain(originDomain))
+    ? originDomain
+    : null
+  const listingUrl = listingUrlFor(storeDomain ? `https://${storeDomain}` : siteUrl, productId)
+  const common = {
+    buyerName,
+    listingTitle: listing.title,
+    listingUrl,
+    amountPaid: formatOfferAmount(sale.amountCents, currency),
+    shopName: listing.seller_name,
+    personalization: order.personalization,
+  }
+  const rentalBooking = (order.metadata.rental_booking as RentalBookingLike | undefined) ?? null
+
+  if (plan.buyer && buyerEmail) {
+    const orderUrl = `${siteUrl}/account/orders/${orderId}`
+    const contact = { sellerPhone: listing.seller_phone ?? null, sellerWhatsapp: listing.seller_whatsapp ?? null }
+    const buyer = { ...common, buyerEmail, eventTickets, storeDomain }
+    const spot = listing.pickup_spots?.[0]
+    const sent = plan.buyer === 'pickup'
+      ? sendPickupOrderToBuyer({ ...buyer, ...contact, orderUrl, pickupAddress: spot?.address ?? null, pickupInstructions: spot?.instructions ?? null })
+      : plan.buyer === 'coordinated'
+        ? sendCoordinatedOrderToBuyer({ ...buyer, ...contact, orderUrl, rentalBooking, currency })
+        : sendOrderConfirmedToBuyer({ ...buyer, isDigital: false })
+    sent.catch(e => console.error('[sale] buyer email:', orderId, e))
+
+    // Push and Telegram, by the buyer's own preferences; the email above always goes.
+    const msg = buildBuyerMessage('order_confirmed', { listingTitle: listing.title, url: orderUrl, amountPaid: common.amountPaid })
+    void dispatchToBuyer({ clerkUserId: buyerClerkId, email: buyerEmail }, { group: 'buyer.compras', push: msg.push, telegram: msg.telegram })
+  }
+
+  if (plan.seller && listing.seller_clerk_id) {
+    const kind = plan.seller
+    const orderUrl = `${siteUrl}/shop/manage/orders/${orderId}`
+    void dispatchToSeller(listing.seller_clerk_id, {
+      group: 'orders',
+      email: (sellerEmail) => {
+        const seller = { ...common, sellerEmail, buyerEmail }
+        if (kind === 'pickup') return sendPickupOrderToSeller({ ...seller, orderUrl })
+        if (kind === 'coordinated') return sendCoordinatedOrderToSeller({ ...seller, orderId, orderUrl, rentalBooking, currency })
+        if (kind === 'shipping') return sendNewOrderToSeller({ ...seller, orderId, orderUrl, shippingAddress: null })
+        return sendSaleCompletedToSeller({ ...seller, isDigital: false })
+      },
+      push: { kind: 'order', title: '¡Vendiste!', body: `${common.amountPaid} · ${listing.title}`, url: orderUrl },
+      telegram:
+        `🛒 <b>¡Vendiste!</b>\n${escapeHtml(listing.title)} — <b>${escapeHtml(common.amountPaid)}</b>\n` +
+        `Comprador: ${escapeHtml(buyerName || buyerEmail || '')}\n${escapeHtml(orderUrl)}`,
+    })
+  }
+  return true
+}
