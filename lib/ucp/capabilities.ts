@@ -159,6 +159,11 @@ export const MCP_SELLER_TOOLS = [
   'unlink_telegram',           // mcp-parity-config S2.4 — audience-safe disconnect (token-scoped)
   'test_telegram',             // mcp-parity-config S2.4 — delivery test to the linked chat (token-scoped)
   'update_listing',
+  'list_stock_locations',       // the shop's own places (token-scoped)
+  'create_stock_location',
+  'update_stock_location',
+  'get_listing_stock',          // units per variant and place (token-scoped)
+  'set_listing_stock',
   'set_listing_status',
   'configure_listing_options',  // mcp-parity-core S2 — priced option dimensions + quantity tiers (token-scoped, flag mcp.configure_options.enabled)
   'delete_listing',             // mcp-parity-core S3.1 — soft-delete an owned listing (token-scoped, flag mcp.delete_listing.enabled)

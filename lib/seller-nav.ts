@@ -41,7 +41,7 @@ const NAV_LABELS = {
   es: {
     operar: 'Operar', resumen: 'Resumen', pedidos: 'Pedidos', ofertas: 'Ofertas', preguntas: 'Preguntas', venderEnPersona: 'Vender en persona', cobrarConLink: 'Cobrar con un link',
     catalogo: 'Catálogo', anuncios: 'Anuncios', colecciones: 'Colecciones',
-    canales: 'Canales', mercadoLibre: 'Mercado Libre', importar: 'Importar catálogo',
+    canales: 'Canales', mercadoLibre: 'Mercado Libre', importar: 'Importar catálogo', ubicaciones: 'Ubicaciones',
     crecer: 'Crecer', cupones: 'Cupones', suscripciones: 'Suscripciones',
     contenido: 'Contenido', eventos: 'Eventos',
     analiticas: 'Analíticas', ganancias: 'Ganancias', tuPlan: 'Tu plan', tuSuscripcion: 'Tu suscripción', configuracion: 'Configuración',
@@ -50,7 +50,7 @@ const NAV_LABELS = {
   en: {
     operar: 'Operate', resumen: 'Overview', pedidos: 'Orders', ofertas: 'Offers', preguntas: 'Questions', venderEnPersona: 'Sell in person', cobrarConLink: 'Charge with a link',
     catalogo: 'Catalog', anuncios: 'Listings', colecciones: 'Collections',
-    canales: 'Channels', mercadoLibre: 'Mercado Libre', importar: 'Import catalog',
+    canales: 'Channels', mercadoLibre: 'Mercado Libre', importar: 'Import catalog', ubicaciones: 'Locations',
     crecer: 'Grow', cupones: 'Coupons', suscripciones: 'Subscriptions',
     contenido: 'Content', eventos: 'Events',
     analiticas: 'Analytics', ganancias: 'Earnings', tuPlan: 'Your plan', tuSuscripcion: 'Your subscription', configuracion: 'Settings',
@@ -164,6 +164,7 @@ export const SELLER_NAV: SellerNavGroup[] = [
       { key: 'canales', label: 'Canales', href: '/shop/manage/canal-propio', icon: 'iconoir-internet' },
       { key: 'mercadolibre', label: 'Mercado Libre', href: '/shop/manage/mercadolibre', icon: 'iconoir-shop', mxOnly: true },
       { key: 'importar', label: 'Importar catálogo', href: '/shop/manage/import', icon: 'iconoir-cloud-upload' },
+      { key: 'ubicaciones', label: 'Ubicaciones', href: '/shop/manage/ubicaciones', icon: 'iconoir-map-pin' },
     ],
   },
   {
@@ -235,7 +236,7 @@ export const SELLER_NAV_MOBILE_PRIMARY: SellerNavEntry[] = [
  */
 export const SELLER_NAV_MOBILE_OVERFLOW_GROUPS: SellerNavMobileOverflowGroup[] = [
   { key: 'operar', label: 'Operar', entries: SELLER_NAV[0].entries.slice(2) }, // Ofertas, Preguntas, Vender en persona, Cobrar con un link
-  { key: 'catalogo', label: 'Catálogo', entries: SELLER_NAV[1].entries.slice(1) }, // Colecciones, Canales, Mercado Libre, Importar catálogo
+  { key: 'catalogo', label: 'Catálogo', entries: SELLER_NAV[1].entries.slice(1) }, // Colecciones, Canales, Mercado Libre, Importar catálogo, Ubicaciones
   { key: 'crecer', label: 'Crecer', entries: SELLER_NAV[2].entries, layout: 'grid' },
   { key: 'configuracion', label: 'Configuración', entries: SELLER_NAV[3].entries },
 ]

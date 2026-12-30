@@ -47,6 +47,7 @@ const REAL_MANAGE_ROUTES = new Set([
   '/shop/manage/content',
   '/shop/manage/eventos',
   '/shop/manage/import',
+  '/shop/manage/ubicaciones',
   '/shop/manage/mercadolibre',
   '/shop/manage/settings',
   // Living Shop (epic 07) — the Wall/Sections/Theme/Brand studio. This set is a
@@ -140,7 +141,7 @@ test.describe('seller-mode · SELLER_NAV config', () => {
 
   test('labels match the sprint spec', () => {
     expect(SELLER_NAV[0].entries.map(e => e.label)).toEqual(['Resumen', 'Pedidos', 'Ofertas', 'Preguntas', 'Vender en persona', 'Cobrar con un link'])
-    expect(SELLER_NAV[1].entries.map(e => e.label)).toEqual(['Anuncios', 'Colecciones', 'Canales', 'Mercado Libre', 'Importar catálogo'])
+    expect(SELLER_NAV[1].entries.map(e => e.label)).toEqual(['Anuncios', 'Colecciones', 'Canales', 'Mercado Libre', 'Importar catálogo', 'Ubicaciones'])
     expect(SELLER_NAV[2].entries.map(e => e.label)).toEqual([
       'Cupones', 'Suscripciones', 'Contenido', 'Analíticas', 'Ganancias', 'Tu plan', 'Tu suscripción',
     ])
