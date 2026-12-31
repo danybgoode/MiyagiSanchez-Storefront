@@ -121,6 +121,7 @@ const BUYER_COPY_SECTIONS: Record<string, RouteInfo | null> = {
   wall: { label: 'Muro de la tienda', path: '/s/[slug]' },
   shopNav: { label: 'Navegación de la tienda', path: '(en todas las páginas de la tienda)' },
   bonetera: { label: 'Bonetera Nacional', path: '/s/[slug]' },
+  packs: { label: 'Arma tu paquete', path: '/s/[slug]/paquetes' },
   shopSections: { label: 'Secciones de la tienda', path: '/s/[slug]/tienda' },
   // Living Shop (epic 07, Sprint 8) — the shop's own header, hero and footer,
   // and the supporting rail beside the Wall. Both render on every page of a

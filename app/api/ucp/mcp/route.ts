@@ -135,6 +135,8 @@ import { isMarketUnavailable, planMarketCatalogRead, verifyMarketFilter } from '
 import { MARKETS, type MarketCode } from '@/lib/markets'
 import { PROCESS_MARKET_ENV, resolvePublishableKeyForMarket } from '@/lib/market-medusa'
 import { normalizeShippingDestination, resolveUcpFulfillmentSelection } from '@/lib/ucp/fulfillment'
+import { MAX_PACK_LINES, linesTotal, packCheckoutPath, packOrder, packSteps, readPicks, totalPieces } from '@/lib/mixed-packs'
+import { getShopPacksNow } from '@/lib/mixed-packs-read'
 import { fetchBackendCheckoutOptions, fetchBackendShippingRates } from '@/lib/ucp/fulfillment-server'
 
 const MEDUSA_BASE = process.env.MEDUSA_STORE_URL ?? 'http://localhost:9000'
@@ -310,6 +312,29 @@ const TOOLS = [
         variant_id:  { type: 'string', description: 'Configurator variant id from get_listing.price_grid.variants[].id — required for a listing that has a price_grid' },
         quantity:    { type: 'number', description: 'Units to buy, resolves the quantity price tier from price_grid. Only used with variant_id. Defaults to 1.' },
         artwork_url: { type: 'string', description: 'Publicly reachable URL to the buyer\'s artwork file. The server downloads it, validates format/size against the listing\'s real requirement, and stores its own copy — only used with variant_id.' },
+      },
+    },
+  },
+  {
+    name: 'get_mixed_packs',
+    description: "What a shop lets buyers mix into one pack (e.g. a dozen socks of different prints and sizes): every product, size, stock and quantity price. All pieces of a group count together toward each product's quantity price. Pass `pieces` to also get the exact total and a checkout_url for that pack, where the buyer picks delivery and pays. Nothing is reserved or charged.",
+    inputSchema: {
+      type: 'object',
+      required: ['shop'],
+      properties: {
+        shop: { type: 'string', description: 'Shop slug, e.g. "bonetera-nacional"' },
+        pieces: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['variant_id', 'quantity'],
+            properties: {
+              variant_id: { type: 'string', description: 'A variant id from this same tool' },
+              quantity: { type: 'integer', minimum: 1, description: 'How many of that size' },
+            },
+          },
+          description: 'The pack to price. Omit to only browse.',
+        },
       },
     },
   },
@@ -911,7 +936,18 @@ const TOOLS = [
               amount:       { type: 'number', description: 'Unit price in integer CENTS for this tier (>0)' },
             },
           },
-          description: 'Full-replacement quantity-break ladder for ONE variant: gapless, non-overlapping, starts at 1, last tier open-ended (max_quantity null). E.g. [{min_quantity:1,max_quantity:2,amount:20000},{min_quantity:3,max_quantity:null,amount:15000}]. Cannot be combined with option_dimensions.',
+          description: 'Full-replacement quantity-break ladder for ONE variant (or for all of them with tiers_for_all): gapless, non-overlapping, starts at 1, last tier open-ended (max_quantity null). E.g. [{min_quantity:1,max_quantity:2,amount:20000},{min_quantity:3,max_quantity:null,amount:15000}]. Cannot be combined with option_dimensions.',
+        },
+        tiers_for_all: { type: 'boolean', description: 'true = give variant_tiers to EVERY size and combination of the product. Use it instead of variant_id.' },
+        mix_group: { type: ['string', 'null'], description: 'Mixed packs: name of the group this product can be mixed with, e.g. "Calcetines" (max 40 chars). Pieces of every product with the same name count together toward each one\'s quantity price. null = sold on its own. May be sent alone.' },
+        add_option_value: {
+          type: 'object',
+          required: ['title', 'value'],
+          properties: {
+            title: { type: 'string', description: 'An option the product already has, e.g. "Talla"' },
+            value: { type: 'string', description: 'The new value, e.g. "Grande" (max 40 chars)' },
+          },
+          description: 'Add one more size (or color…) to a product already on sale. It copies its siblings\' prices; if stock is counted it starts at 0. Cannot be combined with option_dimensions.',
         },
       },
     },
@@ -1311,7 +1347,13 @@ async function handleGetListing(args: Record<string, unknown>, baseUrl: string) 
       const tiers = v.tiers.map(t =>
         `${t.min_quantity}${t.max_quantity ? `–${t.max_quantity}` : '+'} u. → $${(t.amount / 100).toFixed(2)} c/u`,
       ).join(' · ')
-      configuratorLines.push(`- **${optionsLabel}** (variant_id: \`${v.id}\`): ${tiers}`)
+      const left = v.available === null ? '' : v.available === 0 ? (english ? ' · sold out' : ' · agotado') : english ? ` · ${v.available} available` : ` · ${v.available} disponibles`
+      configuratorLines.push(`- **${optionsLabel}** (variant_id: \`${v.id}\`): ${tiers}${left}`)
+    }
+    if (item.price_grid.mix_group) {
+      configuratorLines.push(english
+        ? `Can be mixed with the shop's other “${item.price_grid.mix_group}”: all pieces count together toward the quantity price. Use get_mixed_packs.`
+        : `Se combina con los demás «${item.price_grid.mix_group}» de la tienda: todas las piezas cuentan juntas para el precio por cantidad. Usa get_mixed_packs.`)
     }
   }
   const fileField = item.personalization_fields.find(f => f.type === 'file')
@@ -1817,6 +1859,38 @@ async function handleCreateConfiguredCheckout(
   } catch (e) {
     return { isError: true, content: [{ type: 'text', text: `Checkout failed: ${publicCheckoutError(e, 'Unable to create configured checkout')}` }] }
   }
+}
+
+async function handleGetMixedPacks(args: Record<string, unknown>, baseUrl: string): Promise<ToolResult> {
+  const slug = String(args.shop ?? '')
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return toolError('shop es obligatorio: el identificador de la tienda, por ejemplo "bonetera-nacional".')
+  const [shop, packs] = await Promise.all([getShop(slug), getShopPacksNow(slug)])
+  if (!shop) return toolError(`No encontramos la tienda "${slug}".`)
+  if (hiddenFromAssistants(packs?.market === 'us' ? 'us' : 'mx', shop)) return toolError(`No encontramos la tienda "${slug}".`)
+  if (!packs) return toolError('No pudimos leer los paquetes de esta tienda. Inténtalo de nuevo.')
+  if (!packs.groups.length) return toolAnswer(`${shop.name} no vende paquetes surtidos.`, { shop: slug, groups: [] })
+  const money = (cents: number) => formatPriceGridAmount(cents, packs.currency)
+
+  if (args.pieces === undefined) {
+    const text = packs.groups.map((g) => `«${g.name}»: ${packSteps(g.products).map((s) => `${s.from}+ → ${s.exact ? '' : 'desde '}${money(s.cents)} c/u`).join(' · ')}`).join('\n')
+    return toolAnswer(`Paquetes surtidos de ${shop.name}:\n${text}`, { shop: slug, currency: packs.currency, groups: packs.groups, builder_url: `${baseUrl}/mx/s/${slug}/paquetes` })
+  }
+  const asked = Array.isArray(args.pieces) ? args.pieces as Array<Record<string, unknown>> : []
+  const picks = readPicks(asked.map((p) => `${p?.variant_id}:${p?.quantity}`).join(','))
+  const { lines, dropped } = packOrder(packs, picks)
+  if (!lines.length || dropped || asked.length > MAX_PACK_LINES || totalPieces(picks) !== asked.reduce((n, p) => n + Number(p?.quantity), 0)) {
+    return toolError('Alguna pieza no existe en esta tienda o no hay tantas. Consulta get_mixed_packs sin pieces para ver tallas y existencias.')
+  }
+  if (!isShopClaimed(shop)) return toolError('Esta tienda todavía no recibe pagos en línea.')
+  const total = linesTotal(lines)
+  return toolAnswer(
+    `Paquete de ${totalPieces(picks)} piezas en ${shop.name}: ${money(total)}, sin envío.\n**Abre este enlace para elegir la entrega y pagar:**\n${baseUrl}${packCheckoutPath(slug, picks)}`,
+    {
+      shop: slug, currency: packs.currency, total_cents: total,
+      lines: lines.map((l) => ({ product_id: l.product.id, title: l.product.title, variant_id: l.variant.id, options: l.variant.options, quantity: l.quantity, unit_cents: l.unitCents })),
+      checkout_url: `${baseUrl}${packCheckoutPath(slug, picks)}`,
+    },
+  )
 }
 
 async function handleGetSupportOptions(args: Record<string, unknown>, baseUrl: string) {
@@ -3720,8 +3794,21 @@ async function handleConfigureListingOptions(args: Record<string, unknown>, auth
     fields.push('variant_tiers', 'price')
   }
 
-  if (!patch.option_dimensions && !patch.variant_tiers) {
-    return { isError: true, content: [{ type: 'text', text: 'Indica option_dimensions + variant_prices (convertir a combinaciones con precio) o variant_tiers (niveles por cantidad).' }] }
+  if (args.tiers_for_all === true) patch.tiers_for_all = true
+  if (args.mix_group !== undefined) {
+    if (args.mix_group !== null && typeof args.mix_group !== 'string') return toolError('mix_group debe ser un nombre o null.')
+    patch.mix_group = args.mix_group
+    fields.push('mix_group')
+  }
+  if (args.add_option_value !== undefined) {
+    const add = args.add_option_value as Record<string, unknown> | null
+    if (typeof add?.title !== 'string' || typeof add.value !== 'string') return toolError('add_option_value debe ser { title, value }.')
+    patch.add_option_value = { title: add.title, value: add.value }
+    fields.push('add_option_value')
+  }
+
+  if (!patch.option_dimensions && !patch.variant_tiers && patch.mix_group === undefined && !patch.add_option_value) {
+    return { isError: true, content: [{ type: 'text', text: 'Indica option_dimensions + variant_prices (convertir a combinaciones con precio), variant_tiers (niveles por cantidad), add_option_value (una talla más) o mix_group (con qué se combina).' }] }
   }
 
   const result = await patchSellerProductViaInternal(shop.slug, productId, patch)
@@ -3785,7 +3872,11 @@ async function handleConfigureListingOptions(args: Record<string, unknown>, auth
     : ''
   const summary = patch.option_dimensions !== undefined
     ? `✅ Anuncio convertido a combinaciones con precio (${Object.keys(patch.variant_prices ?? {}).length} combinación(es))${mirrorError ? '.' : '; precio "desde" actualizado.'}${mirrorNote}`
-    : `✅ Niveles de precio por cantidad actualizados (${patch.variant_tiers!.length} nivel(es)).${mirrorNote}`
+    : `✅ ${[
+        patch.variant_tiers && `Niveles de precio por cantidad actualizados (${patch.variant_tiers.length} nivel(es)${patch.tiers_for_all ? ', en todas las combinaciones' : ''}).`,
+        patch.add_option_value && `Agregada a ${patch.add_option_value.title}: ${patch.add_option_value.value}. Si cuentas existencias, empieza en 0.`,
+        patch.mix_group !== undefined && (patch.mix_group ? `Se combina con los demás productos de «${patch.mix_group}».` : 'Ya se vende por separado.'),
+      ].filter(Boolean).join(' ')}${mirrorNote}`
   return { content: [{ type: 'text', text: summary }] }
 }
 
@@ -4489,6 +4580,7 @@ async function handleMcpMethod(
       case 'get_listing':          { const r = await handleGetListing(args, baseUrl); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'get_checkout_options': { const r = await handleGetCheckoutOptions(args, baseUrl); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'create_checkout':      { const r = await handleCreateCheckout(args, baseUrl); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
+      case 'get_mixed_packs':      { const r = await handleGetMixedPacks(args, baseUrl); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'get_support_options':  { const r = await handleGetSupportOptions(args, baseUrl); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'create_support_checkout': { const r = await handleCreateSupportCheckout(args, baseUrl); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'make_offer':           { const r = await handleMakeOffer(args, baseUrl, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }

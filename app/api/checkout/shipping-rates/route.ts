@@ -4,7 +4,7 @@
  * Thin proxy to the Medusa backend's /store/envia/rates endpoint.
  * All Envia quoting logic lives in the backend (Medusa-first).
  *
- * Body: { listingId?, items?, address }
+ * Body: { listingId?, items?, pieces?: { [listingId]: number }, address }
  * Returns: { rates[], package_count } | { rates: [], message } | { error }
  */
 import { NextRequest, NextResponse } from 'next/server'

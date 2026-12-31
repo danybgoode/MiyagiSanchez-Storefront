@@ -574,10 +574,15 @@
         "s_026c570c8b0c21be",
         "s_293f823089456797",
         "s_d709f74ba2b5b8dc",
+        "s_05e97dfc1bbf0197",
+        "s_63fc3e5a7e99bf31",
+        "s_6396e9370ad12243",
         "s_3dcda9bab7249366",
+        "s_9d91d07abbf6f223",
         "s_bb9dbb406dcbd524",
         "s_aeccae342e4bd0a7",
         "s_ae6afe84787acd0d",
+        "s_89530c52a3386cac",
         "s_472d9d71167df5af",
         "s_fd7ca9e7c9d9db5d",
         "s_7b5825e6fdd079cb",
@@ -592,14 +597,17 @@
         "s_43c9aeb4bdba1bbf",
         "s_801a890d840e7b6c",
         "s_e4688f0629ed559b",
+        "s_89731fce18ec7770",
         "s_8f6953d2fe7ea5ee",
+        "s_994ba104a6765331",
         "s_5e9e1ae59dd5958e",
         "s_565568466bf94243",
         "s_3c8dc4dc7a83dd2d",
         "s_bdb5f049df00bcda",
+        "s_784402f0c8235c2b",
         "s_9f5aa6f9dc2dd406",
         "s_ffad39d1d52d8d52",
-        "s_dcb7a44cbdde42e4",
+        "s_904a3c5049e94c31",
         "s_a18fe5cebb806350",
         "s_cb46b7dc97992ba9",
         "s_994d51043f7d6951",
@@ -612,13 +620,16 @@
         "s_2e4385b6057f6d7f",
         "s_453c15b1d542ebcd",
         "s_1b9a9bfbb32dd16e",
+        "s_3eb46688f48264af",
         "s_76dc807518c45596",
         "s_0d8c9a70c753b02e",
+        "s_f58736422a427876",
         "s_84277eff88e3ee7e",
         "s_6cd93786e9b3816c",
         "s_b8e5a32289f5ff9d",
         "s_8db4993038cb86e6",
         "s_5a423421d1ad60ee",
+        "s_9d5417819a4f4469",
         "s_d624ae7b8d83c8db",
         "s_a43866f244e960fa",
         "s_a0f6dc6453d19cf9",
@@ -5406,6 +5417,10 @@
       "source": "Solo catálogo"
     },
     {
+      "key": "s_05e97dfc1bbf0197",
+      "source": "Agregada:"
+    },
+    {
       "key": "s_060bda593b21b960",
       "source": "Largo"
     },
@@ -7978,6 +7993,10 @@
       "source": "Cambios guardados correctamente."
     },
     {
+      "key": "s_3eb46688f48264af",
+      "source": "Puedes agregar opciones y ajustar precios y existencias. Quitar o renombrar una opción todavía no se puede: para eso, crea un anuncio nuevo."
+    },
+    {
       "key": "s_3ebf56bb5c431184",
       "source": "Envío a domicilio con tarifas en vivo"
     },
@@ -9610,6 +9629,10 @@
       "source": "Error al cambiar la publicación en el marketplace."
     },
     {
+      "key": "s_6396e9370ad12243",
+      "source": "Agregar una opción"
+    },
+    {
       "key": "s_6399b17b74dba110",
       "source": "Error al cotizar: {0}"
     },
@@ -9636,6 +9659,10 @@
     {
       "key": "s_63fa4d75a44700fc",
       "source": "Aplicado"
+    },
+    {
+      "key": "s_63fc3e5a7e99bf31",
+      "source": "Agregar opción"
     },
     {
       "key": "s_63fc8a03730cb009",
@@ -10598,6 +10625,10 @@
       "source": "Tarjeta"
     },
     {
+      "key": "s_784402f0c8235c2b",
+      "source": "Guardar grupo"
+    },
+    {
       "key": "s_784b02d450d3b26d",
       "source": "Máximo {0} dimensiones."
     },
@@ -11370,6 +11401,10 @@
       "source": "Indica la hora del evento."
     },
     {
+      "key": "s_89530c52a3386cac",
+      "source": "Copia los precios de las que ya tienes. Si cuentas tus existencias, empieza en cero: captúralas después de agregarla."
+    },
+    {
       "key": "s_89648c2bfb2a79f3",
       "source": "El porcentaje no puede ser mayor a 100."
     },
@@ -11696,6 +11731,10 @@
     {
       "key": "s_903bf72e7d4b9feb",
       "source": "Importar catálogo"
+    },
+    {
+      "key": "s_904a3c5049e94c31",
+      "source": "Hoy tienes precios distintos. Al guardar aquí, esta lista reemplaza todos."
     },
     {
       "key": "s_90635d8cc5b7e44e",
@@ -12102,6 +12141,10 @@
       "source": "get_share_kit"
     },
     {
+      "key": "s_994ba104a6765331",
+      "source": "Escribe el mismo nombre en cada producto que se pueda combinar, por ejemplo «Calcetines». Sus piezas cuentan juntas para el precio por cantidad. Déjalo vacío para venderlo por separado."
+    },
+    {
       "key": "s_994d51043f7d6951",
       "source": "Máximo"
     },
@@ -12286,12 +12329,20 @@
       "source": "Tus links"
     },
     {
+      "key": "s_9d5417819a4f4469",
+      "source": "Una sola lista de precios para todas las combinaciones"
+    },
+    {
       "key": "s_9d6c53a1d849dc1c",
       "source": "Nombre / Host: {0} · Valor / Apunta a: {1}"
     },
     {
       "key": "s_9d71f7f43452e795",
       "source": "Rechazaste la devolución"
+    },
+    {
+      "key": "s_9d91d07abbf6f223",
+      "source": "Calcetines"
     },
     {
       "key": "s_9dbf02d2a1c392b8",
@@ -15378,10 +15429,6 @@
       "source": "Compartir enlace"
     },
     {
-      "key": "s_dcb7a44cbdde42e4",
-      "source": "Las dimensiones de un anuncio con opciones no se pueden editar todavía — para cambiarlas, crea un anuncio nuevo. Los precios, niveles por cantidad y stock por combinación sí se pueden ajustar."
-    },
-    {
       "key": "s_dcc010637f5bad90",
       "source": "un método de pago (MercadoPago, Stripe, SPEI o DiMo)"
     },
@@ -16500,6 +16547,10 @@
     {
       "key": "s_f57fff2733e789f6",
       "source": "No se publicará en el marketplace de México — seguirá comprable en tu propia tienda. Puedes publicarlo al marketplace más tarde desde tu catálogo."
+    },
+    {
+      "key": "s_f58736422a427876",
+      "source": "Se puede combinar con otros productos"
     },
     {
       "key": "s_f5877fb46b7ae0c9",

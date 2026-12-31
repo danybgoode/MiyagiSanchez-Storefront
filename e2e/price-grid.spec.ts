@@ -76,9 +76,10 @@ test.describe('price-grid · resolveTierForQuantity — tier boundaries', () => 
 test.describe('price-grid · readPriceGrid', () => {
   const GRID: PriceGrid = {
     product_id: 'prod_1',
+    mix_group: null,
     variants: [
-      { id: 'variant_a', options: { Tamaño: '5cm', Material: 'vinil' }, manage_inventory: true, tiers: LADDER },
-      { id: 'variant_b', options: { Tamaño: '7.5cm', Material: 'holográfico' }, manage_inventory: true, tiers: [{ min_quantity: 1, max_quantity: null, amount: 1500 }] },
+      { id: 'variant_a', options: { Tamaño: '5cm', Material: 'vinil' }, manage_inventory: true, available: null, tiers: LADDER },
+      { id: 'variant_b', options: { Tamaño: '7.5cm', Material: 'holográfico' }, manage_inventory: true, available: null, tiers: [{ min_quantity: 1, max_quantity: null, amount: 1500 }] },
     ],
   }
 

@@ -4,8 +4,8 @@ import { BuyerCopyText, useBuyerCopy } from '@/app/components/BuyerPresentationC
 /**
  * ConfiguratorBuyBox — the buy box for a print-configurator (multi-variant,
  * tiered-price) listing (custom-print-products epic, Sprint 2 Story 2.3):
- * one <select> per option dimension (Tamaño / Material / Acabado) + a
- * quantity stepper + a live price derived from the price-grid fetched once
+ * the values of each option dimension (Tamaño / Material / Acabado) as buttons,
+ * sold-out ones marked, + the price list + a quantity stepper + a live price derived from the price-grid fetched once
  * server-side (`lib/price-grid.ts`'s pure resolver — no per-keystroke network
  * call).
  *
@@ -21,6 +21,8 @@ import { BuyerCopyText, useBuyerCopy } from '@/app/components/BuyerPresentationC
 
 import { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { packSteps } from '@/lib/mixed-packs'
 import { checkoutHopHref } from '@/lib/checkout-hop'
 import {
   type PriceGrid,
@@ -43,12 +45,15 @@ export default function ConfiguratorBuyBox({
   customDomain,
   currency,
   customFields = [],
+  packHref = null,
 }: {
   listingId: string
   priceGrid: PriceGrid
   customDomain: string | null
   currency: string
   customFields?: CustomFieldDef[]
+  /** The shop's «Arma tu paquete», when this product can be mixed with others. */
+  packHref?: string | null
 }) {
   const copy = useBuyerCopy()
   const router = useRouter()
@@ -71,18 +76,23 @@ export default function ConfiguratorBuyBox({
   }, [priceGrid])
 
   const [selected, setSelected] = useState<Record<string, string>>(() => ({
-    ...(priceGrid.variants[0]?.options ?? {}),
+    // Open on something that can be bought; only when everything is gone, on the first.
+    ...((priceGrid.variants.find((v) => v.available !== 0) ?? priceGrid.variants[0])?.options ?? {}),
   }))
-  const [qty, setQty] = useState(1)
+  const [wanted, setQty] = useState(1)
   const [values, setValues] = useState<Record<string, string>>({})
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   const variant = resolveVariantForOptions(priceGrid, selected)
+  const room = variant?.available ?? Infinity
+  const soldOut = room === 0
+  const qty = Math.max(1, Math.min(wanted, room))
+  const steps = variant ? packSteps([{ variants: [variant] }]) : []
   const tier = variant ? resolveTierForQuantity(variant.tiers, qty) : null
   const unitCents = tier?.amount ?? null
   const totalCents = unitCents != null ? unitCents * Math.max(1, qty) : null
-  const canBuy = !!variant && unitCents != null
+  const canBuy = !!variant && unitCents != null && !soldOut
 
   // Best-effort physical size (cm) from whichever selected dimension value
   // parses — feeds the low-res artwork preflight (S3.3); silently absent for
@@ -120,17 +130,9 @@ export default function ConfiguratorBuyBox({
 
   const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }
   const labelStyle: React.CSSProperties = { fontSize: 13, color: 'var(--fg-muted)' }
-  const selectStyle: React.CSSProperties = {
-    padding: '8px 10px',
-    borderRadius: 8,
-    border: '1.5px solid var(--border)',
-    background: 'var(--bg-elevated)',
-    color: 'var(--fg)',
-    fontSize: 14,
-  }
   const stepBtn: React.CSSProperties = {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 8,
     border: '1.5px solid var(--border)',
     background: 'var(--bg-elevated)',
@@ -147,43 +149,59 @@ export default function ConfiguratorBuyBox({
           that only has quantity tiers (nothing to choose — the sole variant
           always resolves) — just the qty stepper + live tier price below. */}
       {priceGrid.variants.length > 1 && dimensions.map((dim) => (
-        <div key={dim.title} style={rowStyle}>
-          <span style={labelStyle}>{dim.title}</span>
-          <select
-            value={selected[dim.title] ?? ''}
-            onChange={(e) => setSelected((prev) => ({ ...prev, [dim.title]: e.target.value }))}
-            style={selectStyle}
-            aria-label={dim.title}
-          >
-            {dim.values.map((v) => (
-              <option key={v} value={v}>{v}</option>
-            ))}
-          </select>
-        </div>
+        <fieldset key={dim.title} style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }}>
+          <legend style={{ ...labelStyle, padding: '0 0 6px' }}>{dim.title}</legend>
+          {/* One swipeable row in the phone's fixed bar, so sizes never push the product off the screen. */}
+          <div className="flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible" style={{ scrollbarWidth: 'none' }}>
+            {dim.values.map((v) => {
+              const on = selected[dim.title] === v
+              // With what is chosen in the other options, there is none left.
+              const gone = (resolveVariantForOptions(priceGrid, { ...selected, [dim.title]: v })?.available ?? null) === 0
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={gone ? `${v}, ${copy('packs.soldOut')}` : undefined}
+                  onClick={() => setSelected((prev) => ({ ...prev, [dim.title]: v }))}
+                  style={{
+                    flex: 'none',
+                    minHeight: 44,
+                    minWidth: 44,
+                    padding: '0 14px',
+                    borderRadius: 10,
+                    border: `1.5px solid ${on ? 'var(--fg)' : 'var(--border)'}`,
+                    background: on ? 'var(--fg)' : 'var(--bg-elevated)',
+                    color: on ? 'var(--fg-inverse)' : gone ? 'var(--fg-muted)' : 'var(--fg)',
+                    textDecoration: gone ? 'line-through' : 'none',
+                    fontSize: 14,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {v}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
       ))}
 
-      <div style={rowStyle}>
-        <span style={labelStyle}><BuyerCopyText copyKey="l.id.ConfiguratorBuyBox.8b45d2d3" /></span>
-        <div role="group" aria-label={copy('l.id.ConfiguratorBuyBox.8b45d2d3')} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button
-            type="button"
-            onClick={() => setQty((q) => Math.max(1, q - 1))}
-            disabled={qty <= 1}
-            aria-label={copy('l.id.ConfiguratorBuyBox.7ebd101f')}
-            style={{ ...stepBtn, opacity: qty <= 1 ? 0.4 : 1, cursor: qty <= 1 ? 'not-allowed' : 'pointer' }}
-          >
-            −
-          </button>
-          <span data-testid="configurator-qty" style={{ minWidth: 32, textAlign: 'center', fontSize: 16, fontWeight: 800 }}>
-            {qty}
-          </span>
-          <button type="button" onClick={() => setQty((q) => q + 1)} aria-label={copy('l.id.ConfiguratorBuyBox.080e2611')} style={stepBtn}>
-            +
-          </button>
-        </div>
-      </div>
+      {steps.length > 1 && (
+        <ul aria-label={copy('packs.priceList')} style={{ display: 'flex', gap: 6, margin: 0, padding: 0, listStyle: 'none', overflowX: 'auto', scrollbarWidth: 'none' }}>
+          {steps.map((step, i) => {
+            const on = qty >= step.from && (steps[i + 1] === undefined || qty < steps[i + 1].from)
+            return (
+              <li key={step.from} style={{ flex: '1 0 auto', display: 'grid', padding: '6px 10px', borderRadius: 10, fontSize: 13, lineHeight: 1.35, border: `1.5px solid ${on ? 'var(--fg)' : 'var(--border)'}` }}>
+                <span style={{ color: 'var(--fg-muted)' }}>{step.from === 1 ? copy('packs.one') : <BuyerCopyText copyKey="packs.from" values={[step.from]} />}</span>
+                <span style={{ fontVariantNumeric: 'tabular-nums' }}><b>{formatPriceGridAmount(step.cents, currency)}</b> <BuyerCopyText copyKey="l.id.ConfiguratorBuyBox.a654c236" /></span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
 
-      {unitCents != null && (
+      {unitCents != null && steps.length < 2 && (
         <p style={{ fontSize: 12, color: 'var(--fg-muted)', textAlign: 'right' }}>
           {formatPriceGridAmount(unitCents, currency)} <BuyerCopyText copyKey="l.id.ConfiguratorBuyBox.a654c236" /></p>
       )}
@@ -200,6 +218,30 @@ export default function ConfiguratorBuyBox({
         />
       )}
 
+      <div style={rowStyle}>
+        <div role="group" aria-label={copy('l.id.ConfiguratorBuyBox.8b45d2d3')} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <button
+            type="button"
+            onClick={() => setQty(Math.max(1, qty - 1))}
+            disabled={qty <= 1}
+            aria-label={copy('l.id.ConfiguratorBuyBox.7ebd101f')}
+            style={{ ...stepBtn, opacity: qty <= 1 ? 0.4 : 1, cursor: qty <= 1 ? 'not-allowed' : 'pointer' }}
+          >
+            −
+          </button>
+          <span data-testid="configurator-qty" style={{ minWidth: 32, textAlign: 'center', fontSize: 16, fontWeight: 800 }}>
+            {qty}
+          </span>
+          <button
+            type="button"
+            onClick={() => setQty(qty + 1)}
+            disabled={qty >= room}
+            aria-label={copy('l.id.ConfiguratorBuyBox.080e2611')}
+            style={{ ...stepBtn, opacity: qty >= room ? 0.4 : 1, cursor: qty >= room ? 'not-allowed' : 'pointer' }}
+          >
+            +
+          </button>
+        </div>
       {canBuy ? (
         <button
           type="button"
@@ -216,8 +258,15 @@ export default function ConfiguratorBuyBox({
           )}
         </button>
       ) : (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: 'var(--fg-muted)', textAlign: 'center', padding: '0 8px' }}>
-          <BuyerCopyText copyKey="l.id.ConfiguratorBuyBox.9f7c850b" /></div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: 'var(--fg-muted)', textAlign: 'center', flex: 1, minHeight: 44, padding: '0 8px' }}>
+          <BuyerCopyText copyKey={soldOut ? 'packs.soldOut' : 'l.id.ConfiguratorBuyBox.9f7c850b'} /></div>
+      )}
+      </div>
+
+      {packHref && priceGrid.mix_group && (
+        <Link href={packHref} prefetch={false} style={{ minHeight: 44, display: 'grid', placeItems: 'center', fontSize: 14, lineHeight: 1.3, textDecoration: 'underline', textAlign: 'center', color: 'var(--fg)', textUnderlineOffset: 4 }}>
+          <BuyerCopyText copyKey="packs.mixLink" values={[priceGrid.mix_group]} />
+        </Link>
       )}
     </div>
   )

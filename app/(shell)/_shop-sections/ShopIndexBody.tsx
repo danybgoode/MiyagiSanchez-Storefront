@@ -1,4 +1,6 @@
+import Link from 'next/link'
 import { getShopListings } from '@/lib/listings'
+import { getShopPacks } from '@/lib/mixed-packs-read'
 import { publicShopPaymentAvailability } from '@/lib/public-shop-commerce'
 import ShopIndexGrid from './ShopIndexGrid'
 import ShopSectionNav from './ShopSectionNav'
@@ -29,7 +31,7 @@ export default async function ShopIndexBody({ ctx }: { ctx: ShopPresentationCont
   const dict = await getDictionary(presentation.language)
   const copy = dict.buyerCopy
 
-  const listings = await getShopListings(ctx.shop.slug)
+  const [listings, packs] = await Promise.all([getShopListings(ctx.shop.slug), getShopPacks(ctx.shop.slug)])
   const payments = publicShopPaymentAvailability(ctx.shop.metadata)
 
   return (
@@ -59,6 +61,12 @@ export default async function ShopIndexBody({ ctx }: { ctx: ShopPresentationCont
           activeTextColor={ctx.accentTextColor}
           activeShortSlug={null}
         />
+
+        {packs?.groups.length ? (
+          <Link href={`${ctx.basePath}/paquetes`} prefetch={false} className="flex items-center justify-between gap-3 min-h-[52px] px-4 mb-4 rounded-[var(--r-lg)] font-semibold no-underline" style={{ background: ctx.accent, color: ctx.accentTextColor }}>
+            {copy['packs.banner']} <span aria-hidden>→</span>
+          </Link>
+        ) : null}
 
         {listings.length === 0 ? (
           <p className="text-center py-16 text-[var(--color-muted)]">{copy['shopSections.shopEmpty']}</p>

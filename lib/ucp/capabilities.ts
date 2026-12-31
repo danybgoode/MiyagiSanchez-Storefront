@@ -116,6 +116,7 @@ export const MCP_BUYER_TOOLS = [
   'check_availability',
   'book_appointment',
   'get_buyer_trust',
+  'get_mixed_packs',   // mixed packs: what can be combined, what it costs, and a checkout link (no auth)
   'get_support_options',
   'create_support_checkout',
   'about_miyagi',

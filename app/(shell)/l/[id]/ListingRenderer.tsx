@@ -294,6 +294,10 @@ export async function ListingPage({
   // reverts to Sprint 2's already-proven variant/tier buy box (no artwork/
   // personalization fields), never all the way back to a broken pre-
   // Sprint-2 checkout.
+  // «Arma tu paquete» of this shop: on its own address the page hangs from the root, on the marketplace from the shop.
+  const packHref = market === 'mx' && priceGrid?.mix_group && listing.shop?.slug
+    ? channelSlug && !requestContext.platformShopScoped ? '/paquetes' : `/mx/s/${listing.shop.slug}/paquetes`
+    : null
   const hasConfigurator = !!priceGrid
     && (priceGrid.variants.length > 1 || priceGrid.variants.some((v) => v.tiers.length > 1))
 
@@ -609,7 +613,8 @@ export async function ListingPage({
         )
         .slice(0, 5)
     : []
-  const bundleItems = currentBundleItem ? [
+  // A product with a mix group has the shop's own pack page, which knows its sizes and quantity prices; this block does not.
+  const bundleItems = currentBundleItem && !packHref ? [
     currentBundleItem,
     ...bundleListings.map(item => ({
       productId: item.id,
@@ -704,6 +709,7 @@ export async function ListingPage({
       marketBasePath="/mx"
       customDomain={customDomain}
       action={publicAction}
+      packHref={packHref}
       commerceReadiness={commerceReadiness}
     />
   ) : null
@@ -772,6 +778,7 @@ export async function ListingPage({
               customDomain={customDomain}
               currency={listing.currency}
               customFields={configuratorFlagOn ? customFields : []}
+              packHref={packHref}
             />
           ) : customFields.length > 0 ? (
             <PersonalizationBuyBox
@@ -844,6 +851,7 @@ export async function ListingPage({
         customDomain={customDomain}
         currency={listing.currency}
         customFields={configuratorFlagOn ? customFields : []}
+        packHref={packHref}
       />
     ) : customFields.length > 0 ? (
       <PersonalizationBuyBox

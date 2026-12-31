@@ -84,10 +84,12 @@ test.describe('owned shop display price selection', () => {
 test.describe('owned shop PDP price-grid contract', () => {
   const FLAT_GRID = {
     product_id: 'prod_flat',
+    mix_group: null,
     variants: [{
       id: 'variant_flat',
       options: { Presentación: 'Única' },
       manage_inventory: false,
+      available: null,
       tiers: [{ min_quantity: 1, max_quantity: null, amount: 3_000 }],
     }],
   }

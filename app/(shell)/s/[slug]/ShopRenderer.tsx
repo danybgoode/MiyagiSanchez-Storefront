@@ -27,7 +27,9 @@ import type { MarketCode } from '@/lib/markets'
 import { marketCatalogCanonical } from '@/lib/market-seo'
 import { readPublicSellerMarket } from '@/lib/owned-market'
 import { getDictionary } from '@/lib/dictionary'
-import { resolveMarketPresentation } from '@/lib/market-presentation'
+import { formatPresentationCurrency, resolveMarketPresentation } from '@/lib/market-presentation'
+import { packSteps } from '@/lib/mixed-packs'
+import { getShopPacks } from '@/lib/mixed-packs-read'
 import type { SiteLanguage } from '@/lib/site-language'
 import { readPublicWall } from '@/lib/wall/public'
 import { resolvePublicWallShop } from '@/lib/wall/store'
@@ -379,6 +381,7 @@ export async function ShopPage({
   if (isBonetera(shop.slug)) {
     const siteKey = process.env.TURNSTILE_SITE_KEY || null
     const chat = isShopClaimed(shop) && siteKey
+    const mixed = listings.length ? await getShopPacks(shop.slug) : null
     return (
       <>
         <SetAgentContext shopName={shop.name} />
@@ -392,6 +395,11 @@ export async function ShopPage({
           designHref={`${navBasePath}/disena`}
           listingHref={(id) => listingHref({ listingBase: productLinkBase }, id)}
           canAsk={!!chat}
+          packs={mixed?.groups.length ? {
+            href: `${navBasePath}/paquetes`,
+            steps: packSteps(mixed.groups[0].products),
+            money: (cents) => formatPresentationCurrency(presentation, cents, mixed.currency, { minimumFractionDigits: 0, maximumFractionDigits: 2 }),
+          } : null}
         />
         <script
           type="application/ld+json"

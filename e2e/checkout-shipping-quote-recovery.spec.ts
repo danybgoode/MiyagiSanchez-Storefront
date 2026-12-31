@@ -32,7 +32,7 @@ test.describe('shipping quote recovery', () => {
     expect(src('app/components/CheckoutPayButton.tsx')).toMatch(/isShippingQuoteInvalid\(err\)\) onShippingQuoteInvalid\?\.\(\)/)
     const page = src('app/(shell)/checkout/CheckoutExperience.tsx')
     expect(page).toMatch(/onShippingQuoteInvalid=\{\(\) => \{ setSelectedShippingRateId\(null\); setShippingRates\(\[\]\); setRateRefreshKey/)
-    expect(page).toMatch(/\[needsShippingRate, addressReady, listingId, items, address, rateRefreshKey\]/)
+    expect(page).toMatch(/\[needsShippingRate, addressReady, listingId, items, quantity, address, rateRefreshKey\]/)
     expect(src('app/api/checkout/start/route.ts')).toContain('CheckoutStartError')
   })
 })

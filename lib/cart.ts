@@ -494,14 +494,23 @@ export async function startCheckout(params: StartCheckoutParams): Promise<StartC
     } catch { /* non-fatal */ }
   }
 
-  // 2. Create cart in the market's region. Medusa v2 Store cart creation does not
-  // accept customer_id; authenticated carts are associated by token/email.
+  // 2. Create the cart in the market's region with everything in it: one request, however many sizes a pack has.
+  // Medusa v2 Store cart creation does not accept customer_id; authenticated carts are associated by token/email.
   const cartRes = await medusaFetch('/store/carts', {
     method: 'POST',
     headers: authHeaders,
     body: JSON.stringify({
       region_id: regionId,
       ...(buyerEmail ? { email: buyerEmail } : {}),
+      items: resolvedLines.map((lineItem) => ({
+        variant_id: lineItem.resolvedVariantId,
+        // Default 1; event admissions can buy N (clamped to available_quantity
+        // upstream). The backend issuance loop mints one ticket PER UNIT.
+        quantity: Math.max(1, Math.floor(Number(lineItem.quantity ?? 1)) || 1),
+        // Buyer personalization + event ticket tokens ride line-item metadata →
+        // order line item metadata natively (no commerce table).
+        ...lineItemCheckoutMetadata({ personalization: lineItem.personalization, eventTicket: eventTicketForProduct(lineItem.productId, lineItem.productMetadata) }),
+      })),
     }),
   })
   if (!cartRes.ok) {
@@ -509,28 +518,6 @@ export async function startCheckout(params: StartCheckoutParams): Promise<StartC
   }
   const { cart } = await cartRes.json()
   const cartId = cart.id
-
-  // 3. Add each item (resolve variant ID on-the-fly if missing)
-  for (const lineItem of resolvedLines) {
-    const eventTicket = eventTicketForProduct(lineItem.productId, lineItem.productMetadata)
-
-    const itemRes = await medusaFetch(`/store/carts/${cartId}/line-items`, {
-      method: 'POST',
-      headers: authHeaders,
-      body: JSON.stringify({
-        variant_id: lineItem.resolvedVariantId,
-        // Default 1; event admissions can buy N (clamped to available_quantity
-        // upstream). The backend issuance loop mints one ticket PER UNIT.
-        quantity: Math.max(1, Math.floor(Number(lineItem.quantity ?? 1)) || 1),
-        // Buyer personalization + event ticket tokens ride line-item metadata →
-        // order line item metadata natively (no commerce table).
-        ...lineItemCheckoutMetadata({ personalization: lineItem.personalization, eventTicket }),
-      }),
-    })
-    if (!itemRes.ok) {
-      throw new Error(await responseMessage(itemRes, 'Failed to add item to cart'))
-    }
-  }
 
   // 3b. Refuse a $0 cart BEFORE start-checkout (see lib/checkout-zero.ts). The cart's own subtotal is the
   // authority — what the listing price field says does not matter, only what Medusa would charge. If the

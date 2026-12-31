@@ -85,6 +85,12 @@ export function drawingFor(product: { title: string; tags?: string[] | null }): 
   return garment && print ? { garment, print } : null
 }
 
+/** The ready picture of that drawing, for a list of products. */
+export function drawnPicture(product: { title: string; tags?: string[] | null }): string | null {
+  const drawn = drawingFor(product)
+  return drawn && `/bonetera/${drawn.garment}-${drawn.print}.webp`
+}
+
 /** Socks (and anything we cannot name) hang on the first line; underwear and T-shirts on the second. */
 export const isUnderwear = (product: { title: string; tags?: string[] | null }): boolean => {
   const words = plain([product.title, ...(product.tags ?? [])].join(' '))

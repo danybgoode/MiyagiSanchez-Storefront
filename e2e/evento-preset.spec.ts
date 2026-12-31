@@ -150,7 +150,7 @@ test.describe('a crafted /api/checkout/start cannot buy a $0 cart (review #491)'
     const cart = read('lib/cart.ts')
     const fn = cart.slice(cart.indexOf('export async function startCheckout'))
     const guard = fn.indexOf('zeroTotalDecision(')
-    expect(guard).toBeGreaterThan(fn.indexOf('/line-items'))
+    expect(guard).toBeGreaterThan(fn.indexOf('items: resolvedLines.map('))
     expect(guard).toBeLessThan(fn.indexOf('/start-checkout'))
     expect(fn).toContain('const refusal = zeroTotalRefusal(decision)')
     expect(fn).toContain('if (refusal) throw new Error(refusal)')

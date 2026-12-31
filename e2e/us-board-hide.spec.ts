@@ -35,7 +35,7 @@ test('each public catalog reader goes through the rule', () => {
   expect(uses('lib/listings.ts')).toBe(4) // search (+ sitemap), recent, front-page pool, category counts
   expect(uses('app/api/ucp/catalog/route.ts')).toBe(1)
   expect(uses('app/api/ucp/catalog/[id]/route.ts')).toBe(2) // an assistant, and a maker's own widget
-  expect(uses('app/api/ucp/mcp/route.ts')).toBe(3) // search, one listing, one shop
+  expect(uses('app/api/ucp/mcp/route.ts')).toBe(4) // search, one listing, one shop, its mixed packs
 })
 
 test('only our own storage is resized; a photo anywhere else loads directly instead of breaking', () => {

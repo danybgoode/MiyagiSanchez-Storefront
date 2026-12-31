@@ -24,11 +24,15 @@ export interface PriceGridVariant {
   id: string
   options: Record<string, string>
   manage_inventory: boolean
+  /** Pieces that can be bought now; null = no limit, or the backend did not say. */
+  available: number | null
   tiers: PriceGridTier[]
 }
 
 export interface PriceGrid {
   product_id: string
+  /** Products with the same name here can be mixed toward a quantity price (lib/mixed-packs.ts). */
+  mix_group: string | null
   variants: PriceGridVariant[]
 }
 
@@ -76,10 +80,11 @@ export function readPriceGrid(value: unknown): PriceGrid | null {
       id,
       options: r.options as Record<string, string>,
       manage_inventory: r.manage_inventory === true,
+      available: typeof r.available === 'number' && r.available >= 0 ? r.available : null,
       tiers,
     })
   }
-  return { product_id: productId, variants }
+  return { product_id: productId, mix_group: typeof v.mix_group === 'string' && v.mix_group ? v.mix_group : null, variants }
 }
 
 // ── Resolution ──────────────────────────────────────────────────────────────
