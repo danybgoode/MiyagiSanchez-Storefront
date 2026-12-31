@@ -72,7 +72,7 @@ test.describe('market route population', () => {
       .sort()
     expect(mx.length, 'the MX adapter scan found nothing').toBeGreaterThan(5)
     // One shop's own page, and that shop sells in Mexico only: Bonetera Nacional's sock designer (2026-12-30).
-    const mexicoOnly = ['s/[slug]/disena/page.tsx']
+    const mexicoOnly = ['s/[slug]/disena/page.tsx', 's/[slug]/paquetes/page.tsx']
     expect(mx).toEqual(expect.arrayContaining(mexicoOnly))
     expect(us).toEqual(mx.filter((tail) => !mexicoOnly.includes(tail)))
     // The filter must not be what makes this pass: the seller landing IS under

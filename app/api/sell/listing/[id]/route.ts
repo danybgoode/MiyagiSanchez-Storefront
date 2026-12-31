@@ -49,6 +49,10 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     variant_prices?: Record<string, number>
     variant_id?: string
     variant_tiers?: Array<{ min_quantity: number; max_quantity: number | null; amount: number }>
+    // Mixed packs: the same price list for every size, the group this product is mixed with, and one more size.
+    tiers_for_all?: boolean
+    mix_group?: string | null
+    add_option_value?: { title: string; value: string }
     // Unit cost (COGS) in centavos for the targeted variant — seller-private,
     // stored on variant metadata (profit-analyzer S1). null clears it.
     unit_cost_cents?: number | null
@@ -171,6 +175,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     || body.inventory_mode !== undefined || body.dispatch_estimate !== undefined
     || body.miyagi_visible !== undefined || body.ml_enabled !== undefined
     || body.delivery_mode !== undefined || body.publish_to_market !== undefined
+    || body.mix_group !== undefined || body.add_option_value !== undefined
   // Compose ONE metadata object so custom_fields + excerpt never collide as two
   // `metadata` keys in the literal. The backend shallow-merges body.metadata into
   // the product's existing metadata (seller-product-update.ts), so sending only
@@ -193,6 +198,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         ...(body.variant_prices !== undefined && { variant_prices: body.variant_prices }),
         ...(body.variant_id !== undefined && { variant_id: body.variant_id }),
         ...(body.variant_tiers !== undefined && { variant_tiers: body.variant_tiers }),
+        ...(body.tiers_for_all === true && { tiers_for_all: true }),
+        ...(body.mix_group !== undefined && { mix_group: body.mix_group }),
+        ...(body.add_option_value !== undefined && { add_option_value: body.add_option_value }),
         ...(body.unit_cost_cents !== undefined && { unit_cost_cents: body.unit_cost_cents }),
         ...(body.ml_price_cents !== undefined && { ml_price_cents: body.ml_price_cents }),
         ...(body.inventory_mode !== undefined && { inventory_mode: body.inventory_mode }),
@@ -226,7 +234,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     // reflect the new membership on the NEXT request rather than after a deploy —
     // the same pair every other seller-facing catalog write in this repo already
     // revalidates (app/api/sell/ml/publish, app/api/sell/shop, …).
-    if (body.publish_to_market !== undefined) {
+    // Prices, sizes and mix groups are also read by the shop's pack page.
+    if (body.publish_to_market !== undefined || body.variant_tiers !== undefined || body.option_dimensions !== undefined
+      || body.mix_group !== undefined || body.add_option_value !== undefined) {
       revalidateTag('listings', 'default')
       revalidateTag('shops', 'default')
     }

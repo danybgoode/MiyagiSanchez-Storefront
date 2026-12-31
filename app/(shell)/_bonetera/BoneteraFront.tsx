@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Listing } from '@/lib/types'
 import { formatPrice } from '@/lib/listings'
+import type { PackStep } from '@/lib/mixed-packs'
 import { LINE_PRINTS, drawingFor, isUnderwear, type Garment as Kind, type PrintId } from '@/lib/bonetera/prints'
 import AskButton from './AskButton'
 import City from './City'
@@ -18,7 +19,7 @@ import styles from './bonetera.module.css'
  */
 const SOON_WEAR: Array<[Kind, PrintId]> = [['boxer', 'mantel'], ['brief', 'velador'], ['tee', 'liso'], ['boxer', 'vocho'], ['brief', 'concha'], ['boxer', 'danzon']]
 
-export default function BoneteraFront({ shopName, listings, htmlLang, timeZone, copy, designHref, listingHref, canAsk }: {
+export default function BoneteraFront({ shopName, listings, htmlLang, timeZone, copy, designHref, listingHref, canAsk, packs }: {
   shopName: string
   listings: Listing[]
   htmlLang: string
@@ -28,6 +29,8 @@ export default function BoneteraFront({ shopName, listings, htmlLang, timeZone, 
   listingHref: (id: string) => string
   /** The chat needs its human check configured; without it the button would do nothing, so it is not shown. */
   canAsk: boolean
+  /** Real quantity prices, only when there are products to mix. */
+  packs: { href: string; steps: PackStep[]; money: (cents: number) => string } | null
 }) {
   const t = (key: string) => copy[`bonetera.${key}`]
   const hang = (listing: Listing): Hanging => ({
@@ -75,6 +78,19 @@ export default function BoneteraFront({ shopName, listings, htmlLang, timeZone, 
         <h2>{t('dozenTitle')}</h2>
         <div>
           <p>{t('dozenBody')}</p>
+          {packs && (
+            <>
+              <ul className={styles.prices}>
+                {packs.steps.map((s) => (
+                  <li key={s.from}>
+                    <span>{s.from === 1 ? copy['packs.one'] : copy['packs.from'].replace('{0}', String(s.from))}</span>
+                    <b>{s.exact ? packs.money(s.cents) : copy['packs.low'].replace('{0}', packs.money(s.cents))}</b> {copy['packs.each']}
+                  </li>
+                ))}
+              </ul>
+              <Link className={styles.go} href={packs.href} prefetch={false}>{t('dozenBuild')}</Link>{' '}
+            </>
+          )}
           {canAsk && <AskButton className={styles.go}>{t('dozenCta')}</AskButton>}
         </div>
       </section>

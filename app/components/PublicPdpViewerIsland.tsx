@@ -46,6 +46,7 @@ type Props = {
   marketBasePath: '/mx'
   customDomain: string | null
   action: PublicPdpAction
+  packHref?: string | null
   commerceReadiness: CommerceReadiness
 }
 
@@ -60,6 +61,7 @@ export default function PublicPdpViewerIsland({
   marketBasePath,
   customDomain,
   action,
+  packHref = null,
   commerceReadiness,
 }: Props) {
   const { isLoaded } = useAuth()
@@ -167,6 +169,7 @@ export default function PublicPdpViewerIsland({
       customDomain={customDomain}
       currency={action.currency}
       customFields={action.customFields}
+      packHref={packHref}
     />
   ) : action.kind === 'personalization' ? (
     <PersonalizationBuyBox

@@ -20,12 +20,13 @@ export const MARKETPLACE_SHOP_TAILS: ReadonlySet<string> = new Set([
   'colecciones',
   'disena',
   'faq',
+  'paquetes',
   'politicas',
   'tienda',
 ])
 
 /** The same for a shop's own address: the sections that render from the shop alone (`resolveShopPresentation`). */
-export const OWN_ADDRESS_TAILS: ReadonlySet<string> = new Set(['catalogo', 'colecciones', 'disena', 'tienda'])
+export const OWN_ADDRESS_TAILS: ReadonlySet<string> = new Set(['catalogo', 'colecciones', 'disena', 'paquetes', 'tienda'])
 
 /** D9/D10/D19: exact public shapes only; every unrecognised query/path stays dynamic. */
 export function marketplacePublicReadCandidate(

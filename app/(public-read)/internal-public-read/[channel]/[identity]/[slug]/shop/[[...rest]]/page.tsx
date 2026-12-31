@@ -14,6 +14,7 @@ import CollectionsIndexBody from '@/app/(shell)/_shop-sections/CollectionsIndexB
 import ShopIndexBody from '@/app/(shell)/_shop-sections/ShopIndexBody'
 import CatalogBody, { catalogFor, catalogMetadata } from '@/app/(shell)/_shop-sections/CatalogBody'
 import DesignBody, { designMetadata } from '@/app/(shell)/_bonetera/DesignBody'
+import PackBody, { packMetadata } from '@/app/(shell)/_packs/PackBody'
 import EmbedShopPage, { generateMetadata as generateEmbedMetadata } from '@/app/(shell)/embed/s/[slug]/page'
 import { OWN_ADDRESS_TAILS } from '@/lib/public-read-routing'
 import { isPublicReadChannel, type PublicReadChannel } from '@/lib/public-read'
@@ -102,6 +103,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     case 'acerca': return generateShopAcercaMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'colecciones': return sectionMetadata(channel, slug)
     case 'disena': return designMetadata(await contextFor(channel, slug))
+    case 'paquetes': return packMetadata(await contextFor(channel, slug))
     case 'faq': return generateShopFaqMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'politicas': return generateShopPoliciesMetadata({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'tienda': return sectionMetadata(channel, slug)
@@ -134,6 +136,7 @@ export default async function PublicShopPage({ params }: Props) {
     case 'acerca': return ShopAcercaPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'colecciones': return sectionPage(channel, slug, 'collections')
     case 'disena': return <DesignBody ctx={await contextFor(channel, slug)} />
+    case 'paquetes': return <PackBody ctx={await contextFor(channel, slug)} />
     case 'faq': return ShopFaqPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'politicas': return ShopPoliticasPage({ params: routeParams, market: 'mx', marketBasePath: '/mx' })
     case 'tienda': return sectionPage(channel, slug, 'shop')

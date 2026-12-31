@@ -27,7 +27,8 @@ test.describe('buyer locale population · generated, never hand-counted', () => 
     // → 99: raffles, the book launchpad and their public pages retired (2026-12-30).
     // → 95: free event sign-ups and their shop section retired (2026-12-30).
     // → 96: Bonetera Nacional's «design your own» page (2026-12-30).
-    expect(population.direct.length).toBe(96)
+    // → 98: «Arma tu paquete» and its checkout (2026-12-30).
+    expect(population.direct.length).toBe(98)
     expect(population.direct).toContain('app/(shell)/mx/l/page.tsx')
     expect(population.direct).toContain('app/(shell)/checkout/CheckoutExperience.tsx')
     expect(population.direct).toContain('app/(shell)/s/[slug]/tienda/page.tsx')

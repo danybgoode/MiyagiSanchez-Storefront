@@ -34,7 +34,7 @@ import {
  *
  * Backend contract (apps/backend src/api/store/_utils/seller-product-update.ts):
  * dimensions can only be ADDED to a listing still on its single Default
- * variant, never edited afterwards (422), and never on a listing with order
+ * variant; afterwards a dimension can gain values but never lose or rename one (422), and never on a listing with order
  * history (422) — this section states those limits honestly instead of hiding
  * them. `option_dimensions` cannot ride the form's main "Guardar cambios" PUT
  * (the backend rejects it combined with price_cents/quantity/variant_tiers),
@@ -134,13 +134,20 @@ export default function OpcionesSection({
           onSaved={refetchGrid}
         />
       ) : (
-        <DimensionsEditor
-          productId={productId}
-          manageInventory={variants[0]?.manage_inventory ?? false}
-          currency={currency}
-          onConverted={refetchGrid}
-        />
+        <>
+          {/* Sold in one size: the price by quantity still applies, so a dozen needs no invented sizes. */}
+          <div className="border border-[var(--color-border)] rounded-[var(--r-md)] p-3 mb-3 bg-[var(--color-background)]">
+            <TierLadderEditor productId={productId} variantId={null} initialTiers={variants[0]?.tiers ?? []} currency={currency} onSaved={refetchGrid} />
+          </div>
+          <DimensionsEditor
+            productId={productId}
+            manageInventory={variants[0]?.manage_inventory ?? false}
+            currency={currency}
+            onConverted={refetchGrid}
+          />
+        </>
       )}
+      {isActive && grid && <MixGroupEditor key={grid.mix_group ?? ''} productId={productId} initial={grid.mix_group} onSaved={refetchGrid} />}
     </div>
   )
 }
@@ -171,8 +178,19 @@ function ConfiguredView({
   stock: VariantStock[] | null
   onSaved: () => Promise<void>
 }) {
+  // Every combination already shares one list: show it. Otherwise start from the first, and say it replaces the rest.
+  const lists = new Set(variants.map(v => JSON.stringify(v.tiers)))
   return (
     <div>
+      <div className="border border-[var(--color-border)] rounded-[var(--r-md)] p-3 mb-3 bg-[var(--color-background)]">
+        <p className="text-sm font-semibold text-[var(--color-text)]">Una sola lista de precios para todas las combinaciones</p>
+        {lists.size > 1 && (
+          <p className="text-xs text-[var(--color-muted)] mt-1">Hoy tienes precios distintos. Al guardar aquí, esta lista reemplaza todos.</p>
+        )}
+        <div className="mt-2">
+          <TierLadderEditor key={[...lists][0]} productId={productId} variantId={null} initialTiers={variants[0].tiers} currency={currency} onSaved={onSaved} />
+        </div>
+      </div>
       <div className="space-y-2">
         {variants.map(v => (
           <VariantCard
@@ -188,10 +206,10 @@ function ConfiguredView({
         ))}
       </div>
       <p className="text-xs text-[var(--color-muted)] mt-2">
-        Las dimensiones de un anuncio con opciones no se pueden editar todavía — para cambiarlas,
-        crea un anuncio nuevo. Los precios, niveles por cantidad y stock por combinación sí se
-        pueden ajustar.
+        Puedes agregar opciones y ajustar precios y existencias. Quitar o renombrar una opción
+        todavía no se puede: para eso, crea un anuncio nuevo.
       </p>
+      <AddOptionValue productId={productId} dimensionTitles={dimensionTitles} onSaved={onSaved} />
     </div>
   )
 }
@@ -233,6 +251,7 @@ function VariantCard({
       {open && (
         <div className="border-t border-[var(--color-border)] p-3 space-y-4">
           <TierLadderEditor
+            key={JSON.stringify(variant.tiers)}
             productId={productId}
             variantId={variant.id}
             initialTiers={variant.tiers}
@@ -271,7 +290,8 @@ function TierLadderEditor({
   onSaved,
 }: {
   productId: string
-  variantId: string
+  /** null = every size and combination of the product. */
+  variantId: string | null
   initialTiers: PriceGridVariant['tiers']
   currency: string
   onSaved: () => Promise<void>
@@ -297,7 +317,7 @@ function TierLadderEditor({
       const res = await fetch(`/api/sell/listing/${productId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ variant_id: variantId, variant_tiers: built.tiers }),
+        body: JSON.stringify({ ...(variantId ? { variant_id: variantId } : { tiers_for_all: true }), variant_tiers: built.tiers }),
       })
       const data = await res.json().catch(() => ({})) as { error?: string }
       if (!res.ok) {
@@ -393,6 +413,100 @@ function TierLadderEditor({
         >
           {saving ? 'Guardando…' : 'Guardar niveles'}
         </button>
+      </div>
+    </div>
+  )
+}
+
+/** One PUT to the listing. Returns what went wrong, in the seller's words, or null when it was saved. */
+async function saveListing(productId: string, body: Record<string, unknown>): Promise<string | null> {
+  try {
+    const res = await fetch(`/api/sell/listing/${productId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (res.ok) return null
+    const data = await res.json().catch(() => ({})) as { error?: string }
+    return data.error ?? 'Error al guardar los cambios.'
+  } catch {
+    return 'Sin conexión. Verifica tu internet e inténtalo de nuevo.'
+  }
+}
+
+const FIELD = 'min-w-0 flex-1 min-h-[44px] border border-[var(--color-border)] rounded-[var(--r-sm)] px-3 text-sm bg-[var(--fg-inverse)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent'
+const SAVE = 'min-h-[44px] bg-[var(--color-accent)] text-white font-semibold px-4 rounded-[var(--r-md)] text-sm hover:bg-[var(--color-accent-hover)] transition disabled:opacity-60 disabled:cursor-not-allowed'
+
+/**
+ * Which products a buyer can mix to reach the price of a dozen: the ones that carry the same name here. Pieces of all
+ * of them, in any size, count together on the shop's pack page and at checkout.
+ */
+function MixGroupEditor({ productId, initial, onSaved }: { productId: string; initial: string | null; onSaved: () => Promise<void> }) {
+  const [name, setName] = useState(initial ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleSave() {
+    setSaving(true)
+    const problem = await saveListing(productId, { mix_group: name.trim() || null })
+    setError(problem)
+    if (!problem) await onSaved()
+    setSaving(false)
+  }
+
+  return (
+    <div className="border border-[var(--color-border)] rounded-[var(--r-md)] p-3 mt-3 bg-[var(--color-background)]">
+      <label htmlFor="mix-group" className="block text-sm font-semibold text-[var(--color-text)]">Se puede combinar con otros productos</label>
+      <p className="text-xs text-[var(--color-muted)] mt-1 mb-2">
+        Escribe el mismo nombre en cada producto que se pueda combinar, por ejemplo «Calcetines». Sus piezas
+        cuentan juntas para el precio por cantidad. Déjalo vacío para venderlo por separado.
+      </p>
+      {error && <p role="alert" className="text-sm text-red-700 mb-2">{error}</p>}
+      <div className="flex items-center gap-2">
+        <input id="mix-group" type="text" maxLength={40} value={name} onChange={e => setName(e.target.value)} placeholder="Calcetines" className={FIELD} />
+        <button type="button" onClick={handleSave} disabled={saving || name.trim() === (initial ?? '')} className={SAVE}>{saving ? 'Guardando…' : 'Guardar grupo'}</button>
+      </div>
+    </div>
+  )
+}
+
+/** One more size (or colour) of something already on sale. It takes the prices of its siblings and starts with none in stock. */
+function AddOptionValue({ productId, dimensionTitles, onSaved }: { productId: string; dimensionTitles: string[]; onSaved: () => Promise<void> }) {
+  const [title, setTitle] = useState(dimensionTitles[0] ?? '')
+  const [value, setValue] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [added, setAdded] = useState<string | null>(null)
+
+  async function handleAdd() {
+    setSaving(true)
+    setAdded(null)
+    const problem = await saveListing(productId, { add_option_value: { title, value: value.trim() } })
+    setError(problem)
+    if (!problem) {
+      setAdded(value.trim())
+      setValue('')
+      await onSaved()
+    }
+    setSaving(false)
+  }
+
+  return (
+    <div className="border border-[var(--color-border)] rounded-[var(--r-md)] p-3 mt-3 bg-[var(--color-background)]">
+      <label htmlFor="add-option" className="block text-sm font-semibold text-[var(--color-text)]">Agregar una opción</label>
+      <p className="text-xs text-[var(--color-muted)] mt-1 mb-2">
+        Copia los precios de las que ya tienes. Si cuentas tus existencias, empieza en cero: captúralas después de agregarla.
+      </p>
+      {error && <p role="alert" className="text-sm text-red-700 mb-2">{error}</p>}
+      {added && !error && <p role="status" className="text-sm text-green-700 mb-2">Agregada: {added}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        {dimensionTitles.length > 1 && (
+          <select aria-label="Dimensión" value={title} onChange={e => setTitle(e.target.value)} className={FIELD}>
+            {dimensionTitles.map(t => <option key={t} value={t}>{t}</option>)}
+          </select>
+        )}
+        <input id="add-option" type="text" maxLength={40} value={value} onChange={e => setValue(e.target.value)} placeholder={dimensionTitles.length === 1 ? title : ''} className={FIELD} />
+        <button type="button" onClick={handleAdd} disabled={saving || !value.trim()} className={SAVE}>{saving ? 'Guardando…' : 'Agregar opción'}</button>
       </div>
     </div>
   )

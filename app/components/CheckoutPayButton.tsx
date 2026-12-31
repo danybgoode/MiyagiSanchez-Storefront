@@ -113,7 +113,7 @@ export default function CheckoutPayButton({
         variantId,
         personalization,
         quantity,
-        items: items?.map(item => ({ productId: item.productId, variantId: item.variantId, personalization: item.personalization })),
+        items: items?.map(item => ({ productId: item.productId, variantId: item.variantId, personalization: item.personalization, quantity: item.quantity })),
         sellerId,
         provider,
         buyerEmail,

@@ -61,6 +61,13 @@ function radioDot(active: boolean): CSSProperties {
   return { width: 18, height: 18, borderRadius: '50%', border: `5px solid ${active ? 'var(--accent)' : 'var(--border)'}`, flexShrink: 0, marginTop: 1 }
 }
 
+/** What a carrier has to weigh: how many of each product, over all its sizes. */
+function piecesByProduct(items: CartItem[]): Record<string, number> {
+  const pieces: Record<string, number> = {}
+  for (const i of items) pieces[i.productId] = (pieces[i.productId] ?? 0) + (i.quantity ?? 1)
+  return pieces
+}
+
 function blankAddress(market: MarketCode): CheckoutShippingAddress {
   return { country: market === 'us' ? 'US' : 'MX', name: '', phone: '', line1: '', ext_number: '', int_number: '', line2: '', city: '', state: '', state_code: '', postal_code: '' }
 }
@@ -382,8 +389,8 @@ export default function CheckoutExperience({
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(
               items?.length
-                ? { items: items.map(i => i.productId), address }
-                : { listingId, address },
+                ? { items: [...new Set(items.map(i => i.productId))], pieces: piecesByProduct(items), address }
+                : { listingId, pieces: listingId ? { [listingId]: quantity } : undefined, address },
             ),
             signal: controller.signal,
           }),
@@ -411,7 +418,7 @@ export default function CheckoutExperience({
       }
     }, 450)
     return () => { cancelled = true; controller.abort(); window.clearTimeout(timeout) }
-  }, [needsShippingRate, addressReady, listingId, items, address, rateRefreshKey])
+  }, [needsShippingRate, addressReady, listingId, items, quantity, address, rateRefreshKey])
 
   // ── Loading / error states ─────────────────────────────────────────────────
   if (optionsError) {
@@ -745,7 +752,7 @@ export default function CheckoutExperience({
         <h2 style={{ fontSize: 'var(--t-base)', fontWeight: 800, marginBottom: 10 }}><BuyerCopyText copyKey="checkout.CheckoutExperience.c6e967ad" /></h2>
         <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
-            <span style={{ color: 'var(--fg-muted)' }}>{items?.length ? <BuyerCopyText copyKey="checkout.CheckoutExperience.f0cc03dd" values={[items.length]} /> : quantity > 1 ? <BuyerCopyText copyKey="checkout.CheckoutExperience.d217bfe5" values={[quantity]} /> : <BuyerCopyText copyKey="checkout.CheckoutExperience.7bd49bef" />}</span>
+            <span style={{ color: 'var(--fg-muted)' }}>{items?.length ? <BuyerCopyText copyKey="checkout.CheckoutExperience.f0cc03dd" values={[items.reduce((sum, i) => sum + (i.quantity ?? 1), 0)]} /> : quantity > 1 ? <BuyerCopyText copyKey="checkout.CheckoutExperience.d217bfe5" values={[quantity]} /> : <BuyerCopyText copyKey="checkout.CheckoutExperience.7bd49bef" />}</span>
             <strong>{formatCents(itemsCents, currency)}</strong>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>

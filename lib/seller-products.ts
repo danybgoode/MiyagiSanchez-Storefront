@@ -125,6 +125,12 @@ export interface SellerProductPatch {
   /** Explicit variant to target for variant_tiers on a multi-variant product. */
   variant_id?: string
   variant_tiers?: Array<{ min_quantity: number; max_quantity: number | null; amount: number }>
+  /** Give variant_tiers to every size and combination. */
+  tiers_for_all?: boolean
+  /** Products with the same name are mixed toward a quantity price; null = sold on its own. */
+  mix_group?: string | null
+  /** One more size of a product already on sale. */
+  add_option_value?: { title: string; value: string }
 }
 
 /** PATCH the product through the backend internal route (x-internal-secret). */

@@ -15,7 +15,10 @@ export interface CartItem {
   sellerSlug: string
   sellerName: string
   title: string
+  /** Price of ONE piece. */
   price_cents: number
+  /** Pieces of this line; 1 when absent (the drawer holds single items, a mixed pack holds several). */
+  quantity?: number
   currency: string
   imageUrl: string | null
   listing_type: string

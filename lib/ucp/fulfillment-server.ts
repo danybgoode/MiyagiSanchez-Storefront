@@ -115,7 +115,7 @@ function readRate(value: unknown): BackendShippingRate | null {
 }
 
 export async function fetchBackendShippingRates(
-  input: { listingId: string; address: CheckoutShippingAddress },
+  input: { listingId: string; quantity?: number; address: CheckoutShippingAddress },
   deps: FulfillmentServerDeps = DEFAULT_DEPS,
 ): Promise<ShippingRateSource> {
   try {
@@ -125,7 +125,7 @@ export async function fetchBackendShippingRates(
         'Content-Type': 'application/json',
         'x-publishable-api-key': deps.publishableKey,
       },
-      body: JSON.stringify({ listingId: input.listingId, address: input.address }),
+      body: JSON.stringify({ listingId: input.listingId, pieces: { [input.listingId]: input.quantity ?? 1 }, address: input.address }),
     })
     if (!response.ok) return { state: 'unavailable' }
     const data = await response.json() as { rates?: unknown }
