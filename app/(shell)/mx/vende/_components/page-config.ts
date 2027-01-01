@@ -600,7 +600,7 @@ export function buildBusinessTypePageConfig(
     proofTitle: page.proofTitle,
     proofLead: page.proofLead,
     proofPoints: page.proofPoints,
-    demoShop: demoShopBlock(slug),
+    demoShop: { ...demoShopBlock(slug), ...(page.open ? { title: page.open.demoTitle, disclaimer: page.open.demoDisclaimer } : {}) },
     realProof: { title: BUSINESS_PROOF_COPY.title, shops: businessProofFor(slug) },
     stepsTitle: page.open?.stepsTitle ?? common.stepsTitle,
     steps: [...(page.open?.steps ?? common.steps)],
@@ -610,11 +610,12 @@ export function buildBusinessTypePageConfig(
     socialBody: '',
     socialStats: [],
     faqTitle: copy.shared.faqTitle,
-    faqs: copy.shared.faqs,
+    faqs: page.open ? page.open.faqs : copy.shared.faqs,
     closingTitle: page.closingTitle,
     closingBody: page.closingBody,
     closingCta: { label: ctaLabel ?? common.closingCta, href: ctaHref, testId: `${slug}-closing-cta` },
-    support: buildSupportBlock(copy, 'promoter'),
+    // It promises a promoter who sets up a shop; nobody does that for an agency.
+    support: page.open ? undefined : buildSupportBlock(copy, 'promoter'),
   }
 }
 

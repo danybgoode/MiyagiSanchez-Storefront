@@ -3,12 +3,14 @@ import { parseAreas, findArea, type Area } from '../lib/estate/areas'
 import { COAST_AREAS } from '../lib/estate/coast'
 import { estateHostRoute, estateHref, estatePath, isEstateInternalPath, placeFor, PAGES, type Page } from '../lib/estate/address'
 import { EMPTY_PROPERTY, advertisable, missingToPublish, parseProperty, publicProperty, visibleProperties, type PropertyRow } from '../lib/estate/property'
-import { EMPTY_SITE, parseSite, phoneDigits } from '../lib/estate/site'
+import { EMPTY_SITE, alertEmails, parseSite, phoneDigits, waitingEmails } from '../lib/estate/site'
 import { parseLead, receiveLead, type LeadDeps, type NewLead } from '../lib/estate/lead'
 import { mercadoLibreAd, metaFeed, postKit, proppitFeed, withoutContact } from '../lib/estate/portals'
 import { pointFromText, project, unproject } from '../lib/estate/map'
 import { AMENITIES, KINDS, type Kind } from '../lib/estate/catalog'
 import { ESTATE_TOOLS } from '../lib/estate/mcp-tools'
+import { adNumber, adProblem, adState, mayExist } from '../lib/estate/ml-state'
+import { hostsFrom } from '../lib/estate/hosts'
 import { readFileSync } from 'node:fs'
 
 /** Epic real-estate-agency: every rule of an agency's site that can be decided without a database. */
@@ -76,6 +78,26 @@ test.describe('portals', () => {
     const ad = mercadoLibreAd(seller, row)
     expect(ad.location.city_id).toBe(areas[0].ml)
     expect(JSON.stringify(ad)).not.toContain('Secreta')
+  })
+  test('the exact spot goes to a portal only when the agency chose to show it', () => {
+    const at = (show_exact: boolean) => { const l = mercadoLibreAd(seller, made({ show_exact })).location; return [l.latitude, l.longitude] }
+    expect(at(false)).toEqual([20.3, -103.19])
+    expect(at(true)).toEqual([20.29612, -103.19057])
+  })
+  test('while nobody knows whether an ad exists, it is neither there nor absent', () => {
+    const now = Date.parse('2027-01-02T12:00:00Z'), ago = (s: number) => new Date(now - s * 1000).toISOString()
+    expect(adState({ status: 'publishing', at: ago(10) }, now)).toBe('working')
+    expect(adState({ status: 'publishing', at: ago(600) }, now)).toBe('unknown') // the call died without an answer
+    expect(adState({ status: 'publishing' }, now)).toBe('unknown')
+    expect(adState({ status: 'unknown', at: ago(99999) }, now)).toBe('unknown')
+    expect([adState(undefined), adState({ status: 'none' }), adState({ id: 'MLM1', status: 'closed' }), adState({ id: 'MLM1', status: 'paused' })]).toEqual(['none', 'none', 'none', 'live'])
+    expect(['ML_OUTCOME_UNKNOWN', 'UNREACHABLE', 'ML_UNAVAILABLE', 'validation_error'].map(mayExist)).toEqual([true, true, false, false])
+  })
+  test('she pastes a link or a number, and reads Spanish when Mercado Libre refuses', () => {
+    expect(adNumber('https://departamento.mercadolibre.com.mx/MLM-1234567890-casa-_JM')).toBe('MLM1234567890')
+    expect([adNumber(' mlm1234567890 '), adNumber('1234567890'), adNumber(undefined)]).toEqual(['MLM1234567890', null, null])
+    expect(adProblem('x', 'User has no quota in promotion_pack')).toContain('paquete de inmuebles')
+    expect(adProblem('weird', 'Some new english refusal')).not.toContain('english')
   })
   test('contact details are taken out of the text a portal refuses them in', () => {
     expect(withoutContact('Llama al 33 1234 5678 o a x@y.com, mide 120 m2 y cuesta 5,200,000')).toBe('Llama al o a , mide 120 m2 y cuesta 5,200,000')
@@ -152,7 +174,22 @@ test.describe('the agency’s own address', () => {
   })
 })
 
+test('her own domain is her address only once it is connected', () => {
+  const shop = (custom_domain_verified: boolean) => hostsFrom([{ marketplace_shops: { slug: 'casas', custom_domain: 'Casas.mx', custom_domain_verified } }])
+  expect(shop(false)).toEqual([{ slug: 'casas', domain: null }])
+  expect(shop(true)).toEqual([{ slug: 'casas', domain: 'casas.mx' }])
+})
+
 test.describe('settings', () => {
+  test('an address gets alerts only after its owner says yes, and loses them when it is taken out', () => {
+    const typed = parseSite({ lead_emails: 'a@x.mx, b@x.mx', confirmed_emails: ['a@x.mx'] }, EMPTY_SITE)
+    if (!typed.ok) throw new Error(typed.error)
+    expect(alertEmails(typed.site)).toEqual([]) // nobody confirms for somebody else through the form
+    const yes = { ...typed.site, confirmed_emails: ['a@x.mx'] }
+    expect([alertEmails(yes), waitingEmails(yes)]).toEqual([['a@x.mx'], ['b@x.mx']])
+    const out = parseSite({ lead_emails: 'b@x.mx' }, yes), back = out.ok && parseSite({ lead_emails: 'a@x.mx' }, out.site)
+    expect(back && back.ok && alertEmails(back.site)).toEqual([])
+  })
   test('areas: any city of Mexico, no repeats, and the coast is only a starting list', () => {
     expect(parseAreas(areas)).toEqual({ ok: true, areas })
     expect(parseAreas([areas[0], areas[0]]).ok).toBe(false)
@@ -175,6 +212,11 @@ test('the map: what the pin says is what is saved, and a pasted link is understo
   expect(pointFromText('https://www.google.com/maps/place/X/@20.1,-87.1,17z/data=!3d20.62!4d-87.07')).toEqual({ lat: 20.62, lng: -87.07 })
   expect(pointFromText('20.6296, -87.0739')).toEqual({ lat: 20.6296, lng: -87.0739 })
   expect(pointFromText('40.4168, -3.7038')).toBeNull()
+})
+
+test('a partner who looks after both kinds sees every tool once', () => {
+  const route = readFileSync('app/api/ucp/mcp/route.ts', 'utf8')
+  for (const t of ESTATE_TOOLS) expect(route, t.name).not.toContain(`name: '${t.name}'`)
 })
 
 test('Claude’s tools: every one runs, and every amenity has both names', () => {

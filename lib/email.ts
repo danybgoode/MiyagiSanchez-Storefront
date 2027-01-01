@@ -484,16 +484,26 @@ export async function sendEstateLead(to: string, ctx: {
   ].join(''))
 }
 
+/** One question to an address the agency typed: does its owner want the alerts? Nothing else is sent there until they say yes. */
+export async function sendEstateAlertInvite(to: string, ctx: { site: string; name: string; url: string }): Promise<EmailSendResult> {
+  return sendWithResult(to, plainLine(`${ctx.name} quiere mandarte sus contactos nuevos`), [
+    h1('¿Recibir los contactos en este correo?'),
+    p(`<strong>${esc(ctx.name)}</strong> puso esta dirección para avisarte cuando alguien pida informes de una propiedad.`),
+    cta('Revisar y confirmar', ctx.url),
+    p('Si no los conoces, ignora este correo y no te llegará nada más.'),
+  ].join(''), undefined, undefined, 'es', `estate-invite-${new Date().toISOString().slice(0, 10)}-${ctx.site}-${to}`.slice(0, 250))
+}
+
 /** The morning list: who the agency said it would call today. */
 export async function sendEstateFollowUps(to: string, ctx: {
-  day: string; url: string; leads: Array<{ name: string; phone: string | null; email: string | null; property: string | null; late: boolean; url: string }>
+  site: string; day: string; url: string; leads: Array<{ name: string; phone: string | null; email: string | null; property: string | null; late: boolean; url: string }>
 }): Promise<EmailSendResult> {
   const n = ctx.leads.length
   return sendWithResult(to, n === 1 ? plainLine(`Hoy toca hablar con ${ctx.leads[0].name}`) : `Hoy toca hablar con ${n} personas`, [
     h1('Tus pendientes de hoy'),
     ...ctx.leads.map((l) => p(`<a href="${esc(l.url)}"><strong>${esc(l.name)}</strong></a>${l.late ? ' (atrasado)' : ''}<br>${[l.phone, l.email, l.property].filter((x): x is string => !!x).map(esc).join(' · ')}`)),
     cta('Ver mis contactos', ctx.url),
-  ].join(''), undefined, undefined, 'es', `estate-follow-${ctx.day}-${to}`.slice(0, 250))
+  ].join(''), undefined, undefined, 'es', `estate-follow-${ctx.day}-${ctx.site}-${to}`.slice(0, 250))
 }
 
 /** Notify the account that now owns the shop, once Medusa confirms a new transfer. */

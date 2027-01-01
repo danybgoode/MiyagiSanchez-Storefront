@@ -84,6 +84,7 @@ export async function releaseCustomDomainForShop(
 
     // Drop the reverse lookup so the platform stops redirecting to the now-dead host.
     revalidateTag(SHOP_DOMAINS_TAG, 'default')
+    revalidateTag('estate', { expire: 0 }) // an agency's pages carry their own address
     const why = reason === 'one_time_expired' ? 'pago único expiró' : 'suscripción cancelada'
     tg.alert(`🔻 Dominio propio desconectado (${why})\nShop: ${shopId}\nDominio: ${domain ?? '—'}`)
   } catch (e) {

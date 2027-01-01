@@ -59,7 +59,8 @@ export default async function ManagePage() {
   if (!user) redirect('/sign-in')
 
   // An agency's first page is who wrote, not a product list.
-  if (await myEstate()) redirect('/shop/manage/inmobiliaria')
+  // If that cannot be known, the shop opens as always.
+  if (await myEstate().catch((e) => { console.error('[estate] manage:', e); return null })) redirect('/shop/manage/inmobiliaria')
 
   const { getToken } = await auth()
   const clerkJwt = await getToken()

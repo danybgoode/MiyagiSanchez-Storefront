@@ -21,6 +21,8 @@ export interface SiteSettings {
   instagram: string
   facebook: string
   lead_emails: string[]
+  /** Those whose owner said yes (`alerts.ts`). Only these are written to. */
+  confirmed_emails: string[]
   ga4_id: string
   google_ads_id: string
   google_ads_label: string
@@ -33,7 +35,7 @@ export interface SiteSettings {
 
 export const EMPTY_SITE: SiteSettings = {
   name: '', agent: '', about: { es: '', en: '' }, phone: '', whatsapp: '', email: '', address: '', license: '', hours: { es: '', en: '' }, region: { es: '', en: '' }, areas: [], map: '', instagram: '', facebook: '',
-  lead_emails: [], ga4_id: '', google_ads_id: '', google_ads_label: '', meta_pixel_id: '', google_verification: '', meta_verification: '', indexable: false,
+  lead_emails: [], confirmed_emails: [], ga4_id: '', google_ads_id: '', google_ads_label: '', meta_pixel_id: '', google_verification: '', meta_verification: '', indexable: false,
 }
 
 export const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"'.]{2,}$/
@@ -52,6 +54,7 @@ export function phoneDigits(raw: string): string | null {
   const d = raw.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '')
   const only = d.replace(/^\+/, '')
   if (only.length === 10 && !d.startsWith('+')) return `52${only}`
+  if (/^521\d{10}$/.test(only)) return `52${only.slice(3)}` // the old mobile prefix, still pasted
   return only.length >= 10 && only.length <= 15 ? only : null
 }
 
@@ -59,8 +62,11 @@ const line = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s
 
 export function readSite(raw: unknown): SiteSettings {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<SiteSettings>
-  return { ...EMPTY_SITE, ...r, about: { ...EMPTY_SITE.about, ...r.about }, hours: { ...EMPTY_SITE.hours, ...r.hours }, region: { ...EMPTY_SITE.region, ...r.region }, areas: Array.isArray(r.areas) ? r.areas : [], lead_emails: Array.isArray(r.lead_emails) ? r.lead_emails : [] }
+  return { ...EMPTY_SITE, ...r, about: { ...EMPTY_SITE.about, ...r.about }, hours: { ...EMPTY_SITE.hours, ...r.hours }, region: { ...EMPTY_SITE.region, ...r.region }, areas: Array.isArray(r.areas) ? r.areas : [], lead_emails: Array.isArray(r.lead_emails) ? r.lead_emails : [], confirmed_emails: Array.isArray(r.confirmed_emails) ? r.confirmed_emails : [] }
 }
+
+export const waitingEmails = (s: Pick<SiteSettings, 'lead_emails' | 'confirmed_emails'>) => s.lead_emails.filter((e) => !s.confirmed_emails.includes(e))
+export const alertEmails = (s: Pick<SiteSettings, 'lead_emails' | 'confirmed_emails'>) => s.lead_emails.filter((e) => s.confirmed_emails.includes(e))
 
 export function parseSite(input: Record<string, unknown>, base: SiteSettings): { ok: true; site: SiteSettings } | { ok: false; error: string } {
   const out = readSite(base)
@@ -88,6 +94,7 @@ export function parseSite(input: Record<string, unknown>, base: SiteSettings): {
     if (list.length > 5) return { ok: false, error: 'Máximo 5 correos para los avisos.' }
     if (list.some((e) => !EMAIL_RE.test(e))) return { ok: false, error: 'Revisa los correos para los avisos.' }
     out.lead_emails = [...new Set(list)]
+    out.confirmed_emails = out.confirmed_emails.filter((e) => out.lead_emails.includes(e))
   }
   for (const [k, [shape, error]] of Object.entries(IDS)) if (given(k)) {
     const v = line(input[k], 100)

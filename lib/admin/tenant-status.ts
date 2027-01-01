@@ -161,6 +161,7 @@ export async function changeSellerStatus(input: {
       // succeeded and whose response died in transit looks identical to one that
       // never ran. Only a status Medusa itself authors (4xx) is a definite failure.
       if (AMBIGUOUS_STATUSES.has(res.status)) {
+        await redrawAgencies()
         return {
           ok: 'unknown',
           message: 'El backend devolvió un error de puerta de enlace, así que NO sabemos si el '
@@ -201,6 +202,7 @@ export async function changeSellerStatus(input: {
       // a forward-version payload from a backend that deployed ahead of us. Calling
       // that `ok: false` would invite a retry against a shop that is already paused
       // or deleted. Same lesson as the timeout, one layer further in.
+      await redrawAgencies()
       return {
         ok: 'unknown',
         message: 'El backend respondió algo que no entendemos, así que NO sabemos si el cambio '
@@ -208,8 +210,7 @@ export async function changeSellerStatus(input: {
       }
     }
 
-    // A real estate agency's site is a saved page: redraw it, or it stays as it was for an hour.
-    await import('next/cache').then((c) => c.revalidateTag('estate', { expire: 0 })).catch(() => {})
+    await redrawAgencies()
     return {
       ok: true,
       from,
@@ -228,6 +229,7 @@ export async function changeSellerStatus(input: {
     // A timeout or a network failure produces English runtime text ("The operation
     // was aborted"). Logged for us, never shown to the operator.
     console.warn('[tenant-status] change failed:', err)
+    await redrawAgencies()
     return {
       ok: 'unknown',
       message: 'Se perdió la conexión con el backend antes de recibir respuesta. '
@@ -253,4 +255,9 @@ function refusalCopy(status: number, backendMessage: unknown): string {
   if (status === 400) return 'La petición no era válida.'
   if (status >= 500) return 'El backend de comercio falló. El cambio pudo no aplicarse; verifica antes de reintentar.'
   return `No se pudo cambiar el estado (error ${status}).`
+}
+
+/** A real estate agency's site is a saved page: redraw it, also when the change MAY have applied, or it stays as it was for an hour. */
+async function redrawAgencies(): Promise<void> {
+  await import('next/cache').then((c) => c.revalidateTag('estate', { expire: 0 })).catch(() => {})
 }

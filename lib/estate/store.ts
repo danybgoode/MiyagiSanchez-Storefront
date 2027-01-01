@@ -9,23 +9,23 @@ import { createHash, randomBytes } from 'node:crypto'
 import { revalidateTag, unstable_cache } from 'next/cache'
 import { db } from '@/lib/supabase'
 import { readShopFresh } from '@/lib/listings'
-import { estateOrigin, type EstateHost } from './hosts'
+import { connectedDomain, estateOrigin, type EstateHost } from './hosts'
 import { inLanguage, parseArticle, articleSlug, type ArticleData, type ArticleRow } from './article'
 import { MAX_PHOTOS, missingToPublish, parseProperty, propertySlug, publicProperty, visibleProperties, type ChannelState, type Photo, type PropertyRow, type PublicProperty } from './property'
 import { parseSite, readSite, type SiteSettings } from './site'
-import { STAGES, STATUSES, has, type Lang, type Stage, type Status } from './catalog'
+import { STAGES, STATUSES, has, omit, type Lang, type Stage, type Status } from './catalog'
 import type { NewLead } from './lead'
 
 const TAG = 'estate'
 export const refreshSite = () => revalidateTag(TAG, { expire: 0 })
 
-export interface EstateSite { id: string; shop_id: string; slug: string; domain: string | null; owner: string | null; settings: SiteSettings; feed_token: string; ml_leads_at: string | null }
-type SiteRow = { id: string; shop_id: string; settings: unknown; feed_token: string; ml_leads_at: string | null; marketplace_shops: unknown }
-const SITE_COLS = 'id, shop_id, settings, feed_token, ml_leads_at, marketplace_shops!inner(slug, custom_domain, clerk_user_id)'
+export interface EstateSite { id: string; shop_id: string; slug: string; domain: string | null; owner: string | null; settings: SiteSettings; feed_token: string; ml_leads_at: string | null; paused: boolean }
+type SiteRow = { id: string; shop_id: string; settings: unknown; feed_token: string; ml_leads_at: string | null; paused: boolean; marketplace_shops: unknown }
+const SITE_COLS = 'id, shop_id, settings, feed_token, ml_leads_at, paused, marketplace_shops!inner(slug, custom_domain, custom_domain_verified, clerk_user_id)'
 
 function toSite(row: SiteRow): EstateSite {
-  const shop = (Array.isArray(row.marketplace_shops) ? row.marketplace_shops[0] : row.marketplace_shops) as { slug: string; custom_domain: string | null; clerk_user_id: string | null }
-  return { id: row.id, shop_id: row.shop_id, slug: shop.slug, domain: shop.custom_domain, owner: shop.clerk_user_id, settings: readSite(row.settings), feed_token: row.feed_token, ml_leads_at: row.ml_leads_at }
+  const shop = (Array.isArray(row.marketplace_shops) ? row.marketplace_shops[0] : row.marketplace_shops) as { slug: string; custom_domain: string | null; custom_domain_verified: boolean | null; clerk_user_id: string | null }
+  return { id: row.id, shop_id: row.shop_id, slug: shop.slug, domain: connectedDomain(shop), owner: shop.clerk_user_id, settings: readSite(row.settings), feed_token: row.feed_token, ml_leads_at: row.ml_leads_at, paused: row.paused }
 }
 export const originOf = (s: Pick<EstateSite, 'slug' | 'domain'>): string => estateOrigin({ slug: s.slug, domain: s.domain } satisfies EstateHost)
 
@@ -52,6 +52,16 @@ export async function saveSite(site: EstateSite, input: Record<string, unknown>)
   refreshSite()
   return { ok: true, settings: parsed.site }
 }
+/** The owner of an address said yes to the alerts. «gone»: the agency no longer lists it. */
+export async function confirmAlertEmail(siteId: string, email: string): Promise<'done' | 'gone' | 'failed'> {
+  try {
+    const site = await siteBy('id', siteId)
+    if (!site?.settings.lead_emails.includes(email)) return 'gone'
+    const settings = { ...site.settings, confirmed_emails: [...new Set([...site.settings.confirmed_emails, email])] }
+    const { error } = await db.from('estate_sites').update({ settings }).eq('id', siteId)
+    return error ? 'failed' : 'done'
+  } catch { return 'failed' }
+}
 export const newFeedToken = () => randomBytes(30).toString('base64url')
 export async function replaceFeedToken(site: EstateSite): Promise<string | null> {
   const feed_token = newFeedToken()
@@ -64,7 +74,7 @@ export async function replaceFeedToken(site: EstateSite): Promise<string | null>
 export interface PublicArticle { slug: string; title: string; summary: string; body: string; published_at: string | null }
 export interface PublicEstate {
   site_id: string; slug: string; origin: string
-  settings: Omit<SiteSettings, 'lead_emails'>
+  settings: Omit<SiteSettings, 'lead_emails' | 'confirmed_emails'>
   properties: Record<Lang, PublicProperty[]>
   articles: Record<Lang, PublicArticle[]>
   /** The shop behind it is paused: no plan, or stopped by us. The same rule that hides a shop (Medusa's seller status). */
@@ -80,12 +90,23 @@ export async function isPaused(slug: string): Promise<boolean> {
   return shop.state === 'absent'
 }
 
+/** While the commerce engine cannot be asked, its last answer stands: a restart changes nothing on anybody's site. */
+async function pausedOrLast(site: EstateSite): Promise<boolean> {
+  let now: boolean
+  try { now = await isPaused(site.slug) } catch (e) { console.error('[estate] paused?', e); return site.paused }
+  if (now !== site.paused) {
+    const { error } = await db.from('estate_sites').update({ paused: now }).eq('id', site.id)
+    if (error) console.error('[estate] paused not remembered:', error.message)
+  }
+  return now
+}
+
 async function readPublicEstate(slug: string): Promise<PublicEstate | null> {
   const site = await siteBySlug(slug)
   if (!site) return null
-  const [props, arts, paused] = await Promise.all([listProperties(site), listArticles(site), isPaused(site.slug).catch((e) => { console.error('[estate] paused?', e); return false })]) // the commerce engine restarting must not take her site down
+  const [props, arts, paused] = await Promise.all([listProperties(site), listArticles(site), pausedOrLast(site)])
   const visible = visibleProperties(props)
-  const { lead_emails: _private, ...settings } = site.settings
+  const settings = omit(site.settings, 'lead_emails', 'confirmed_emails')
   const inLang = (lang: Lang) => visible.map((r) => publicProperty(r, lang, site.settings.areas)).filter((p): p is PublicProperty => !!p)
   const articlesIn = (lang: Lang): PublicArticle[] => arts.filter((a) => a.published).flatMap((a) => {
     const t = inLanguage(a.data, lang)
@@ -151,8 +172,12 @@ export async function updateProperty(site: EstateSite, row: PropertyRow, input: 
   return write(site, row, { data: parsed.data, slug, ...(typeof input.featured === 'boolean' ? { featured: input.featured } : {}) })
 }
 
-async function write(site: Pick<EstateSite, 'id'>, row: PropertyRow, patch: Partial<PropertyRow>): Promise<Saved<PropertyRow>> {
-  const { data, error } = await db.from('estate_properties').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', row.id).eq('site_id', site.id).select('*').maybeSingle()
+/** `onlyIfUnchanged`: refuses when somebody wrote since `row` was read, for the changes that would undo theirs. */
+async function write(site: Pick<EstateSite, 'id'>, row: PropertyRow, patch: Partial<PropertyRow>, onlyIfUnchanged = false): Promise<Saved<PropertyRow>> {
+  let q = db.from('estate_properties').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', row.id).eq('site_id', site.id)
+  if (onlyIfUnchanged) q = q.eq('updated_at', row.updated_at)
+  const { data, error } = await q.select('*').maybeSingle()
+  if (!error && !data && onlyIfUnchanged) return { ok: false, error: 'Alguien más cambió esta propiedad hace un momento. Intenta de nuevo.' }
   if (error || !data) return { ok: false, error: 'No se pudo guardar. Intenta de nuevo.' }
   refreshSite()
   return { ok: true, row: data as PropertyRow }
@@ -176,8 +201,11 @@ export async function addPhoto(site: Pick<EstateSite, 'id'>, row: Pick<PropertyR
   return data
 }
 
-/** Reorder, retitle or remove. Only photos already on the property are accepted, so no address can be planted. */
-export async function setPhotos(site: EstateSite, row: PropertyRow, next: unknown): Promise<Saved<PropertyRow>> {
+/**
+ * Reorder, retitle or remove. Only photos already on the property are accepted, so no address can be planted. What is
+ * removed is named: a photo that arrived from the phone while this page was open is kept, at the end.
+ */
+export async function setPhotos(site: EstateSite, row: PropertyRow, next: unknown, removed: unknown): Promise<Saved<PropertyRow>> {
   if (!Array.isArray(next) || next.length > MAX_PHOTOS) return { ok: false, error: 'No se pudo leer el orden de las fotos.' }
   const have = new Map(row.photos.map((p) => [p.url, p]))
   const photos: Photo[] = []
@@ -187,12 +215,14 @@ export async function setPhotos(site: EstateSite, row: PropertyRow, next: unknow
     have.delete(old.url)
     photos.push({ url: old.url, kind: item.kind === 'plan' ? 'plan' : 'photo', ...(typeof item.alt === 'string' && item.alt.trim() ? { alt: item.alt.trim().slice(0, 140) } : {}) })
   }
+  const gone = new Set(Array.isArray(removed) ? removed : [])
+  photos.push(...[...have.values()].filter((p) => !gone.has(p.url)))
   if (row.status !== 'draft' && row.status !== 'archived' && !photos.some((p) => p.kind === 'photo')) return { ok: false, error: 'Una propiedad pública necesita al menos una foto.' }
-  return write(site, row, { photos })
+  return write(site, row, { photos }, true)
 }
 
-export async function setChannel(site: Pick<EstateSite, 'id'>, row: PropertyRow, name: string, state: ChannelState): Promise<Saved<PropertyRow>> {
-  return write(site, row, { channels: { ...row.channels, [name]: { ...row.channels[name], ...state, at: new Date().toISOString() } } })
+export async function setChannel(site: Pick<EstateSite, 'id'>, row: PropertyRow, name: string, state: ChannelState, onlyIfUnchanged = false): Promise<Saved<PropertyRow>> {
+  return write(site, row, { channels: { ...row.channels, [name]: { ...row.channels[name], ...state, at: new Date().toISOString() } } }, onlyIfUnchanged)
 }
 
 // ── One-time photo links (D15) ────────────────────────────────────────────────
@@ -221,13 +251,14 @@ export interface LeadRow {
 export interface LeadEvent { id: string; kind: 'note' | 'stage' | 'follow_up' | 'message'; body: string; created_at: string }
 const LEAD_COLS = '*, estate_properties(ref, slug, data)'
 function toLead(raw: Record<string, unknown>): LeadRow {
-  const { estate_properties: p, external_id: _external, ...rest } = raw as Record<string, unknown> & { estate_properties?: { ref: number; slug: string; data: PropertyRow['data'] } | null }
-  return { ...(rest as unknown as LeadRow), property: p ? { ref: p.ref, slug: p.slug, title: p.data.title.es } : null }
+  const p = raw.estate_properties as { ref: number; slug: string; data: PropertyRow['data'] } | null | undefined
+  return { ...(omit(raw, 'estate_properties', 'external_id') as unknown as LeadRow), property: p ? { ref: p.ref, slug: p.slug, title: p.data.title.es } : null }
 }
 
-export async function listLeads(site: Pick<EstateSite, 'id'>, opts: { stage?: Stage; property_id?: string; limit?: number } = {}): Promise<LeadRow[]> {
+export async function listLeads(site: Pick<EstateSite, 'id'>, opts: { stage?: Stage; property_id?: string; suspicious?: boolean; limit?: number } = {}): Promise<LeadRow[]> {
   let q = db.from('estate_leads').select(LEAD_COLS).eq('site_id', site.id)
   if (opts.stage) q = q.eq('stage', opts.stage)
+  if (opts.suspicious !== undefined) q = q.eq('suspicious', opts.suspicious)
   if (opts.property_id) q = q.eq('property_id', opts.property_id)
   const { data, error } = await q.order('created_at', { ascending: false }).limit(opts.limit ?? 200)
   if (error) throw new Error(`estate leads: ${error.message}`)
@@ -244,8 +275,13 @@ export async function findLead(site: Pick<EstateSite, 'id'>, id: string): Promis
   return lead.data ? { ...toLead(lead.data as Record<string, unknown>), events: (events.data as unknown as LeadEvent[]).map(({ id: i, kind, body, created_at }) => ({ id: i, kind, body, created_at })) } : null
 }
 
-/** The new enquiry's id; «known» when a portal sent the same one again; null when it could not be stored. */
+/** The new enquiry's id; «known» when a portal sent the same one again, or one she erased; null when it could not be stored. */
 export async function storeLead(lead: NewLead): Promise<string | 'known' | null> {
+  if (lead.external_id) {
+    const { data: erased, error } = await db.from('estate_forgotten_leads').select('site_id').eq('site_id', lead.site_id).eq('source', lead.source).eq('external_id', lead.external_id).maybeSingle()
+    if (error) { console.error('[estate] erased contacts:', error.message); return null }
+    if (erased) return 'known'
+  }
   const { data, error } = await db.from('estate_leads').insert(lead).select('id').single()
   if (error) {
     if (error.code === '23505') return 'known'
@@ -291,6 +327,13 @@ export async function updateLead(site: Pick<EstateSite, 'id'>, id: string, input
 
 /** For good: a buyer may ask for their details to be erased. */
 export async function deleteLead(site: Pick<EstateSite, 'id'>, id: string): Promise<boolean> {
+  // Remembered first: erased and back the next morning would be worse than asking her to press again.
+  const { data: lead, error: readError } = await db.from('estate_leads').select('source, external_id').eq('id', id).eq('site_id', site.id).maybeSingle()
+  if (readError || !lead) return false
+  if (lead.external_id) {
+    const { error: markError } = await db.from('estate_forgotten_leads').upsert({ site_id: site.id, source: lead.source, external_id: lead.external_id })
+    if (markError) return false
+  }
   const { data, error } = await db.from('estate_leads').delete().eq('id', id).eq('site_id', site.id).select('id')
   return !error && (data?.length ?? 0) === 1
 }

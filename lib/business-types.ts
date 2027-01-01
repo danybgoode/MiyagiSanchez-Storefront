@@ -246,7 +246,7 @@ export type BusinessTypePage = {
   closingTitle: string
   closingBody: string
   /** A business that opens something other than a shop says so, and goes there. */
-  open?: { label: string; href: string; stepsTitle: string; steps: Array<{ title: string; body: string }> }
+  open?: { label: string; href: string; stepsTitle: string; steps: Array<{ title: string; body: string }>; demoTitle: string; demoDisclaimer: string; faqs: Array<{ title: string; body: string }> }
 }
 
 /** Copy every business-type page shares: the steps are the same flow whatever the business sells. */
@@ -300,6 +300,15 @@ export const BUSINESS_TYPE_PAGES: Record<NewBusinessTypeSlug, BusinessTypePage> 
         { title: 'Di quién eres y dónde vendes', body: 'Nombre, teléfono y tus ciudades. Tu sitio queda en línea en ese momento.' },
         { title: 'Sube tu primera propiedad', body: 'Desde el panel o platicando con Claude. Te decimos qué le falta antes de publicarla.' },
         { title: 'Mándala a los portales', body: 'Con un botón va a Mercado Libre, y con un enlace a los demás.' },
+      ],
+      demoTitle: 'Así se ve una inmobiliaria como la tuya',
+      demoDisclaimer: 'Es una inmobiliaria de ejemplo, inventada para mostrarte cómo se vería. No es un negocio real.',
+      faqs: [
+        { title: '¿Me cobran comisión por vender?', body: 'No. Lo que acuerdes con quien compra y con el dueño es asunto tuyo: nosotros no cobramos por venta ni por contacto.' },
+        { title: '¿Entonces cuánto cuesta?', body: 'Los primeros 90 días son gratis. Después eliges un plan, por mes o por año. Mercado Libre cobra aparte su paquete de inmuebles, directo contigo.' },
+        { title: '¿Puedo usar mi propio dominio?', body: 'Sí. Empiezas con una dirección nuestra y conectas la tuya cuando quieras.' },
+        { title: '¿Publican en Inmuebles24?', body: 'No directamente: ese portal no lo permite sin un contrato con ellos. Te damos los textos y las fotos listos para pegar.' },
+        { title: '¿Necesito saber de tecnología?', body: 'No. Llenas un formulario desde el teléfono, o se lo platicas a Claude y él lo llena por ti.' },
       ],
     },
   },

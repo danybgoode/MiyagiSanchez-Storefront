@@ -6,7 +6,7 @@ import 'server-only'
  * A shop that already sells things keeps being a shop: turning it into an agency would take its products offline.
  */
 import { auth } from '@clerk/nextjs/server'
-import { activeShopHeader, ownShop } from '@/lib/active-shop'
+import { activeShopHeader } from '@/lib/active-shop'
 import { ensureSupabaseShopMirror, type MedusaSellerForMirror } from '@/lib/provisioning'
 import { notifyShopCreated } from '@/lib/shop-created-welcome'
 import { getMedusaInternalBaseUrl } from '@/lib/medusa-internal'
@@ -53,7 +53,7 @@ export async function openEstate(input: Record<string, unknown>): Promise<Opened
   } else return no(503, 'No pudimos revisar tu cuenta. Intenta de nuevo.')
 
   const mirror = await ensureSupabaseShopMirror(seller, userId)
-  const shopId = mirror?.id ?? (await ownShop(userId)).id
+  const shopId = mirror?.id
   if (!shopId) return no(502, 'No se pudo abrir. Intenta de nuevo.')
   const { error } = await db.from('estate_sites').insert({ shop_id: shopId, settings: { ...parsed.site, indexable: true }, feed_token: newFeedToken() })
   // Pressed twice: the first one stands.

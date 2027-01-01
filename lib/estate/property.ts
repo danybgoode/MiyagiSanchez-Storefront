@@ -3,7 +3,7 @@
  * reader (site, portals, kits) reads through `publicProperty`, which is where private facts stop: the street address, the
  * owner's permission and her notes never leave the back office.
  */
-import { AMENITIES, FURNISHED, KINDS, OWNERSHIP, has, type Amenity, type Furnished, type Kind, type Lang, type Ownership, type Status, type Words } from './catalog'
+import { AMENITIES, FURNISHED, KINDS, OWNERSHIP, has, omit, type Amenity, type Furnished, type Kind, type Lang, type Ownership, type Status, type Words } from './catalog'
 import { findArea, inMexico, type Area } from './areas'
 import { slugify } from './text'
 
@@ -205,7 +205,8 @@ export type PublicProperty = Omit<PropertyData, 'title' | 'description' | 'addre
 export function publicProperty(row: PropertyRow, lang: Lang, areas: readonly Area[]): PublicProperty | null {
   const { kind, zone, price_mxn } = row.data, area = areas.find((a) => a.key === zone)
   if (!kind || !zone || !area || !price_mxn) return null
-  const { title, description, address: _address, owner_permission: _permission, notes: _notes, ...rest } = { ...EMPTY_PROPERTY, ...row.data }
+  const all = { ...EMPTY_PROPERTY, ...row.data }, { title, description } = all
+  const rest = omit(all, 'title', 'description', 'address', 'owner_permission', 'notes')
   const near = (n: number | null) => (n == null ? null : rest.show_exact ? n : Math.round(n * 100) / 100)
   return {
     ...rest, kind, zone, area, price_mxn, lat: near(rest.lat), lng: near(rest.lng),

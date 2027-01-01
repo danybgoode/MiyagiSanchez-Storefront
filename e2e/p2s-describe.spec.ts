@@ -82,7 +82,7 @@ test('every merchant landing gets the box with its own examples; promoter and op
   const sections = read('app/(shell)/mx/vende/_components/SellerAcquisitionSections.tsx')
   expect(sections).toContain('raw.describe || NO_BUILDER_PAGES.has(raw.pageId)')
   expect(sections).toContain('examples={LANDING_EXAMPLES[raw.pageId]}')
-  expect([...NO_BUILDER_PAGES].sort()).toEqual(['promotor', 'us-operators'])
+  expect([...NO_BUILDER_PAGES].sort()).toEqual(['inmuebles', 'promotor', 'us-operators'])
   for (const slug of ['comida', 'bazar', 'inmuebles', 'imprentas', 'plomeria', 'vestidos-de-novia', 'materiales-e-interiorismo', 'ropa-interior-mayoreo', 'creadores', 'negocios', 'servicios', 'autos']) {
     expect(LANDING_EXAMPLES[slug]?.length ?? 0, slug).toBeGreaterThanOrEqual(2)
   }

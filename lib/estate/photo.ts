@@ -9,14 +9,14 @@ import { isR2Configured, uploadToR2 } from '@/lib/r2'
 import { MAX_PHOTOS, type PropertyRow } from './property'
 import { addPhoto, type EstateSite } from './store'
 
-export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024 // more never arrives whole: it is what the server accepts
 export async function receivePhoto(site: Pick<EstateSite, 'id'>, row: PropertyRow, req: Request): Promise<{ status: number; body: Record<string, unknown> }> {
   const fail = (status: number, error: string) => ({ status, body: { ok: false, error } })
   if (row.photos.length >= MAX_PHOTOS) return fail(409, `Ya tiene ${MAX_PHOTOS} fotos. Quita alguna para subir más.`)
   if (!isR2Configured()) return fail(503, 'No se pueden guardar fotos en este momento.')
-  if (Number(req.headers.get('content-length') ?? 0) > MAX_UPLOAD_BYTES) return fail(413, 'La foto pesa demasiado.')
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_UPLOAD_BYTES) return fail(413, 'La foto pesa más de 10 MB. Hazla más chica y vuelve a subirla.')
   const raw = Buffer.from(await req.arrayBuffer())
-  if (!raw.length || raw.length > MAX_UPLOAD_BYTES) return fail(413, 'La foto pesa demasiado o está vacía.')
+  if (!raw.length || raw.length > MAX_UPLOAD_BYTES) return fail(413, 'La foto pesa más de 10 MB o está vacía.')
   let clean: ArrayBuffer
   try {
     const image = sharp(raw, { limitInputPixels: 80_000_000 })

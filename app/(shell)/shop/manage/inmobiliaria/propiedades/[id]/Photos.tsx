@@ -11,7 +11,7 @@ import type { usePanel } from '../../_components/usePanel'
 export default function Photos({ id, photos, run, busy }: { id: string; photos: Photo[] } & Pick<ReturnType<typeof usePanel>, 'run' | 'busy'>) {
   const router = useRouter()
   const { state, upload } = usePhotoUpload(`/api/estate/photos/${id}`, () => router.refresh())
-  const save = (next: Photo[]) => run('set_photos', { property: id, photos: next }, { quiet: true })
+  const save = (next: Photo[], removed: string[] = []) => run('set_photos', { property: id, photos: next, removed }, { quiet: true })
   const swap = (i: number, j: number) => { const next = [...photos]; [next[i], next[j]] = [next[j], next[i]]; void save(next) }
   return (
     <Section title="Fotos" lead="La primera es la portada.">
@@ -33,7 +33,7 @@ export default function Photos({ id, photos, run, busy }: { id: string; photos: 
                 </span>
                 <span className="flex">
                   <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => save(photos.map((x, k) => (k === i ? { ...x, kind: x.kind === 'plan' ? 'photo' : 'plan' } : x)))}>{photo.kind === 'plan' ? 'Es foto' : 'Es plano'}</Button>
-                  <Button variant="ghost" size="sm" aria-label="Quitar foto" disabled={busy !== null} onClick={() => save(photos.filter((_, k) => k !== i))}><i className="iconoir-trash" aria-hidden /></Button>
+                  <Button variant="ghost" size="sm" aria-label="Quitar foto" disabled={busy !== null} onClick={() => save(photos.filter((_, k) => k !== i), [photo.url])}><i className="iconoir-trash" aria-hidden /></Button>
                 </span>
               </div>
             </li>

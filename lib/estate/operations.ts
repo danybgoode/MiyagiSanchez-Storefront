@@ -10,6 +10,9 @@ import { missingToPublish, type PropertyRow } from './property'
 import { STAGES, SOURCES, STATUSES, has, type Status } from './catalog'
 import { withCentres } from './cities'
 import { parseLead } from './lead'
+import { UNKNOWN_AD, adNumber, adProblem, adState, mayExist } from './ml-state'
+import { inviteAlerts } from './alerts'
+import { waitingEmails } from './site'
 import { estateHref } from './address'
 import * as store from './store'
 import type { EstateSite } from './store'
@@ -36,21 +39,35 @@ async function withProperty(site: EstateSite, input: Input, run: (row: PropertyR
   return row ? run(row) : no('No encontré esa propiedad.')
 }
 
-const ML_PROBLEMS: Record<string, string> = {
-  ML_NOT_CONNECTED: 'Conecta primero tu cuenta de Mercado Libre.', ML_REAUTH_REQUIRED: 'Mercado Libre pide que vuelvas a conectar tu cuenta.',
-  UNREACHABLE: 'Mercado Libre no respondió. Intenta de nuevo en un momento.',
+type Refused = Extract<ClassifiedReply<unknown>, { ok: false }>
+const mlError = (r: Refused) => { console.error('[estate] mercado libre', r.code, r.message); return adProblem(r.code, r.message) }
+/** A refused change may mean the ad ended over there. Ask, and remember the truth, so the property can be published again. */
+async function endedThere(site: EstateSite, id: string, r: Refused): Promise<boolean> {
+  if (r.code === 'UNREACHABLE' || r.code === 'ML_UNAVAILABLE' || r.code === 'ML_REAUTH_REQUIRED' || r.code === 'ML_NOT_CONNECTED') return false
+  const now = await classifiedCall<{ status: string }>(site.slug, { action: 'read', item_id: id })
+  return now.ok ? now.data.status === 'closed' : now.code === 'NOT_HERS'
 }
-const mlError = (r: Extract<ClassifiedReply<unknown>, { ok: false }>) => ML_PROBLEMS[r.code] ?? `Mercado Libre no aceptó el cambio: ${r.message}`
 
 /** After a change here, the ad there. Never undoes what she did here; says plainly when the ad is behind. */
 async function syncAd(site: EstateSite, row: PropertyRow, what: 'content' | 'status'): Promise<string | undefined> {
-  const ad = row.channels.mercado_libre
-  if (!ad?.id || ad.status === 'closed') return undefined
+  const ad = row.channels.mercado_libre, state = adState(ad)
+  if (state === 'unknown') return what === 'status' ? UNKNOWN_AD : undefined
+  if (state !== 'live') return undefined
   const call = what === 'content'
-    ? await classifiedCall<{ status: string }>(site.slug, { action: 'update', item_id: ad.id, ad: mercadoLibreAd(sellerOf(site), row) })
-    : await classifiedCall<{ status: string }>(site.slug, { action: 'status', item_id: ad.id, status: row.status === 'published' ? 'active' : row.status === 'reserved' ? 'paused' : 'closed' })
-  await store.setChannel(site, row, 'mercado_libre', call.ok ? { status: call.data.status, error: null } : { error: mlError(call) })
-  return call.ok ? undefined : `El cambio quedó en tu sitio, pero no en Mercado Libre. ${mlError(call)}`
+    ? await classifiedCall<{ status: string; warning?: string | null }>(site.slug, { action: 'update', item_id: ad!.id, ad: mercadoLibreAd(sellerOf(site), row) })
+    : await classifiedCall<{ status: string; warning?: string | null }>(site.slug, { action: 'status', item_id: ad!.id, status: row.status === 'published' ? 'active' : row.status === 'reserved' ? 'paused' : 'closed' })
+  if (call.ok) {
+    const error = call.data.warning ? adProblem('description', call.data.warning) : null
+    await store.setChannel(site, row, 'mercado_libre', { status: call.data.status, error })
+    return error ?? undefined
+  }
+  if (await endedThere(site, ad!.id!, call)) {
+    await store.setChannel(site, row, 'mercado_libre', { status: 'closed', error: null })
+    return row.status === 'published' ? 'El anuncio ya había terminado en Mercado Libre. Si quieres que siga ahí, publícala de nuevo.' : undefined
+  }
+  const error = mlError(call)
+  await store.setChannel(site, row, 'mercado_libre', { error })
+  return `El cambio quedó en tu sitio, pero no en Mercado Libre. ${error}`
 }
 
 const saved = (site: EstateSite, row: PropertyRow, message: string, warning?: string): Result => ({ ok: true, message, data: workingCopy(site, row), ...(warning ? { warning } : {}) })
@@ -71,7 +88,7 @@ export const OPERATIONS = {
     return next.ok ? saved(site, next.row, `Propiedad ${row.ref}: ${STATUSES[next.row.status].toLowerCase()}.`, await syncAd(site, next.row, 'status')) : next
   }),
   set_photos: (site, input) => withProperty(site, input, async (row) => {
-    const next = await store.setPhotos(site, row, input.photos)
+    const next = await store.setPhotos(site, row, input.photos, input.removed)
     return next.ok ? saved(site, next.row, 'Fotos guardadas.', await syncAd(site, next.row, 'content')) : next
   }),
   photo_link: (site, input) => withProperty(site, input, async (row) => {
@@ -83,23 +100,52 @@ export const OPERATIONS = {
     if (row.status !== 'published') return no('Publica primero la propiedad en tu sitio.')
     const missing = [...missingToPublish(row.data, row.photos), ...sellerMissing(site.settings)]
     if (missing.length) return no(`Para publicarla en Mercado Libre falta: ${missing.join(', ')}.`)
-    const ad = row.channels.mercado_libre
-    if (ad?.id && ad.status !== 'closed') {
+    const state = adState(row.channels.mercado_libre)
+    if (state === 'working') return no('Ya se está publicando. Espera un momento y recarga la página.')
+    if (state === 'unknown') return no(UNKNOWN_AD)
+    if (state === 'live') {
       const warning = await syncAd(site, row, 'content')
       return warning ? no(warning) : { ok: true, message: 'El anuncio de Mercado Libre quedó actualizado.' }
     }
+    // Taken before the call, and only by one: two presses, or she and Claude at once, must not pay for two ads.
+    const mine = await store.setChannel(site, row, 'mercado_libre', { id: undefined, permalink: undefined, status: 'publishing', error: null }, true)
+    if (!mine.ok) return mine
     const call = await classifiedCall<{ id: string; permalink: string | null; status: string | null; warning: string | null }>(site.slug, { action: 'publish', ad: mercadoLibreAd(sellerOf(site), row) })
-    if (!call.ok) return no(mlError(call))
-    const kept = await store.setChannel(site, row, 'mercado_libre', { id: call.data.id, permalink: call.data.permalink, status: call.data.status ?? 'active', error: call.data.warning })
-    // A paid ad we cannot remember would be published twice. Say its number so it can be found.
-    if (!kept.ok) return no(`El anuncio se publicó (${call.data.id}), pero no pudimos guardarlo aquí. No lo publiques de nuevo: avísanos.`)
-    return { ok: true, message: 'Publicada en Mercado Libre.', data: { url: call.data.permalink }, ...(call.data.warning ? { warning: `Mercado Libre no aceptó la descripción: ${call.data.warning}` } : {}) }
+    if (!call.ok) {
+      const error = mayExist(call.code) ? UNKNOWN_AD : mlError(call)
+      await store.setChannel(site, mine.row, 'mercado_libre', { status: mayExist(call.code) ? 'unknown' : 'none', error })
+      return no(error)
+    }
+    const problem = call.data.warning ? adProblem('description', call.data.warning) : null
+    const kept = await store.setChannel(site, mine.row, 'mercado_libre', { id: call.data.id, permalink: call.data.permalink, status: call.data.status ?? 'active', error: problem })
+    // It stays «publishing», which becomes «unknown»: nothing can publish it again until somebody gives this number.
+    if (!kept.ok) return no(`El anuncio se publicó con el número ${call.data.id}, pero no pudimos guardarlo aquí. No lo publiques de nuevo: recarga en unos minutos y pega ese número en la propiedad.`)
+    // Sold or edited while Mercado Libre was answering: the ad follows.
+    const late = kept.row.status === 'published' ? undefined : await syncAd(site, kept.row, 'status')
+    const warning = [problem, late].filter(Boolean).join(' ')
+    return { ok: true, message: 'Publicada en Mercado Libre.', data: { url: call.data.permalink }, ...(warning ? { warning } : {}) }
+  }),
+  /** She looked at Mercado Libre: here is the ad, or there is none. */
+  resolve_mercado_libre: (site, input) => withProperty(site, input, async (row) => {
+    if (adState(row.channels.mercado_libre) !== 'unknown') return no('No hay nada pendiente de revisar en Mercado Libre.')
+    if (input.not_there === true) {
+      const freed = await store.setChannel(site, row, 'mercado_libre', { status: 'none', error: null }, true)
+      return freed.ok ? { ok: true, message: 'Listo. Ya puedes publicarla de nuevo.' } : freed
+    }
+    const id = adNumber(input.ad)
+    if (!id) return no('Pega el enlace del anuncio o su número, que empieza con MLM.')
+    if ((await store.listProperties(site)).some((p) => p.id !== row.id && p.channels.mercado_libre?.id === id)) return no('Ese anuncio ya es de otra de tus propiedades.')
+    const call = await classifiedCall<{ id: string; permalink: string | null; status: string }>(site.slug, { action: 'read', item_id: id })
+    if (!call.ok) return no(call.code === 'NOT_HERS' || mayExist(call.code) ? mlError(call) : 'No encontramos ese anuncio en Mercado Libre. Revisa el número.')
+    const kept = await store.setChannel(site, row, 'mercado_libre', { id, permalink: call.data.permalink, status: call.data.status, error: null }, true)
+    return kept.ok ? { ok: true, message: 'Listo. Este es el anuncio de la propiedad.' } : kept
   }),
   close_mercado_libre: (site, input) => withProperty(site, input, async (row) => {
-    const ad = row.channels.mercado_libre
-    if (!ad?.id) return no('Esta propiedad no está en Mercado Libre.')
-    const call = await classifiedCall(site.slug, { action: 'status', item_id: ad.id, status: 'closed' })
-    if (!call.ok) return no(mlError(call))
+    const ad = row.channels.mercado_libre, state = adState(ad)
+    if (state === 'working' || state === 'unknown') return no(UNKNOWN_AD)
+    if (state !== 'live') return no('Esta propiedad no está en Mercado Libre.')
+    const call = await classifiedCall(site.slug, { action: 'status', item_id: ad!.id, status: 'closed' })
+    if (!call.ok && !(await endedThere(site, ad!.id!, call))) return no(mlError(call))
     await store.setChannel(site, row, 'mercado_libre', { status: 'closed', error: null })
     return { ok: true, message: 'Quitada de Mercado Libre.' }
   }),
@@ -134,7 +180,13 @@ export const OPERATIONS = {
     }
     const areas = Array.isArray(input.areas) ? { areas: await withCentres(input.areas.slice(0, 40)) } : {}
     const next = await store.saveSite(site, { ...input, ...areas })
-    return next.ok ? { ok: true, message: 'Los datos de tu sitio quedaron guardados.', data: next.settings } : next
+    if (!next.ok) return next
+    const waiting = input.lead_emails === undefined ? [] : waitingEmails(next.settings)
+    const failed = waiting.length ? await inviteAlerts(site, next.settings.name, waiting) : []
+    return {
+      ok: true, data: next.settings, message: waiting.length ? 'Guardado. Mandamos un correo a cada dirección nueva para que confirme.' : 'Los datos de tu sitio quedaron guardados.',
+      ...(failed.length ? { warning: `Se guardó, pero no pudimos escribirle a ${failed.join(', ')}. Guarda de nuevo más tarde.` } : {}),
+    }
   },
   new_feed_link: async (site) => (await store.replaceFeedToken(site)) ? { ok: true, message: 'Listo. Los enlaces anteriores dejaron de funcionar: entrega los nuevos.' } : no('No se pudo cambiar. Intenta de nuevo.'),
 } satisfies Record<string, Operation>

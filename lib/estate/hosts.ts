@@ -13,17 +13,21 @@ let known: EstateHost[] | null = null
 let readAt = 0
 let reading: Promise<void> | null = null
 
+/** Her own domain only once it points here: before that, sending visitors to it sends them nowhere. */
+export const connectedDomain = (shop: { custom_domain?: string | null; custom_domain_verified?: boolean | null }): string | null =>
+  (shop.custom_domain_verified === true && shop.custom_domain?.toLowerCase()) || null
+
 export function hostsFrom(data: unknown): EstateHost[] {
   return (Array.isArray(data) ? data : []).flatMap((row) => {
     const joined = (row as { marketplace_shops?: unknown }).marketplace_shops
-    const shop = (Array.isArray(joined) ? joined[0] : joined) as { slug?: string; custom_domain?: string | null } | null | undefined
-    return shop?.slug ? [{ slug: shop.slug, domain: shop.custom_domain?.toLowerCase() || null }] : []
+    const shop = (Array.isArray(joined) ? joined[0] : joined) as { slug?: string; custom_domain?: string | null; custom_domain_verified?: boolean | null } | null | undefined
+    return shop?.slug ? [{ slug: shop.slug, domain: connectedDomain(shop) }] : []
   })
 }
 
 async function refresh(db: () => Db): Promise<void> {
   try {
-    const { data, error } = await db().from('estate_sites').select('shop_id, marketplace_shops!inner(slug, custom_domain)')
+    const { data, error } = await db().from('estate_sites').select('shop_id, marketplace_shops!inner(slug, custom_domain, custom_domain_verified)')
     if (error) throw error
     known = hostsFrom(data)
   } catch (error) {

@@ -40,7 +40,7 @@ export function mercadoLibreAd(s: Seller, row: PropertyRow) {
     category_id: kind.ml, title: d.title.es.slice(0, 200), price: d.price_mxn!, currency_id: 'MXN' as const,
     description: withoutContact(`${d.description.es}\n\n${d.ownership ? `${OWNERSHIP[d.ownership].es}.` : ''}\nEl precio no incluye impuestos, avalúo ni gastos de notario.`),
     pictures: photosOf(row), attributes: at.filter((a): a is [string, string] => !!a[0] && a[1] != null).map(([id, value_name]) => ({ id, value_name })),
-    location: { address_line: [d.neighborhood, zone.name].filter(Boolean).join(', '), city_id: zone.ml, neighborhood: d.neighborhood, latitude: d.lat!, longitude: d.lng! },
+    location: { address_line: [d.neighborhood, zone.name].filter(Boolean).join(', '), city_id: zone.ml, neighborhood: d.neighborhood, latitude: round(d.lat!, d.show_exact), longitude: round(d.lng!, d.show_exact) },
     contact: { name: s.settings.agent || s.settings.name, email: s.settings.email, phone, whatsapp: phoneDigits(s.settings.whatsapp) ?? phone },
     ...(video ? { video_id: video } : {}),
   }

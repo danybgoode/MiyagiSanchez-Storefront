@@ -170,6 +170,7 @@
     "app/api/conversations/route.ts",
     "app/api/conversations/start/route.ts",
     "app/api/conversations/unread/route.ts",
+    "app/api/estate/alerts/route.ts",
     "app/api/estate/cities/route.ts",
     "app/api/estate/feeds/[name]/route.ts",
     "app/api/estate/lead/route.ts",
@@ -292,6 +293,7 @@
     "lib/estate/article.ts",
     "lib/estate/catalog.ts",
     "lib/estate/inbox.ts",
+    "lib/estate/ml-state.ts",
     "lib/estate/ml.ts",
     "lib/estate/open.ts",
     "lib/estate/operations.ts",
@@ -2093,7 +2095,7 @@
         "s_542d689fc06b25e7",
         "s_3d13b00d255a8a07",
         "s_dfe351396787ef88",
-        "s_2148fe03153fe5f3",
+        "s_f0042fedf06e5835",
         "s_67e494d69c2d20d0",
         "s_083e16b5ee8d1387",
         "s_7d1e7176509b9b07",
@@ -2158,16 +2160,21 @@
         "s_dd581af0aa46a501",
         "s_52ef851a82478d52",
         "s_8bbc6fa04e4e9dcc",
+        "s_a9b1fac137d05099",
         "s_d41f5b4977ee05c6",
         "s_d2f84f03ae486f20",
         "s_607b77805ff9aa30",
         "s_bad57ef7837c8e6b",
+        "s_6a0e3a56155be884",
         "s_fe6ec869beb771df",
+        "s_1110dd5421717d21",
         "s_7e807673dafac125",
         "s_254432bc2b0e395e",
         "s_0d61e028a88e813f",
+        "s_dee8e9f6685f9423",
         "s_38d6fa9bff0688da",
-        "s_6a40edf1fc87a29f"
+        "s_6a40edf1fc87a29f",
+        "s_54a506ff453272ce"
       ]
     },
     {
@@ -2222,6 +2229,7 @@
         "s_8bbc6fa04e4e9dcc",
         "s_0f896d5b15f18486",
         "s_5f93bc97c4e779da",
+        "s_5e6585e2fe1b1929",
         "s_e175fa71e6d01f7c",
         "s_43facaff436164ce",
         "s_d171e8902761cf08",
@@ -2237,7 +2245,7 @@
         "s_92aec77fb16ba363",
         "s_4cb0aeb304b8ce10",
         "s_97838ff10147740b",
-        "s_a8483cb7548fb8c5",
+        "s_2a65735d7bb4c164",
         "s_f1186abd0b8bec58",
         "s_343cf8b738d33b1b",
         "s_200922014753a8a6",
@@ -3896,6 +3904,20 @@
       ]
     },
     {
+      "file": "app/api/estate/alerts/route.ts",
+      "keys": [
+        "s_35607a8744ccbeca",
+        "s_642ca42372235c1c",
+        "s_3debeb0e3e6c7a5c",
+        "s_6a262ea252e62b62",
+        "s_1634cfd2df7fc57c",
+        "s_702f3093a241b42e",
+        "s_d07491565c510b82",
+        "s_0b40300da069164f",
+        "s_40f65dd2ac627b17"
+      ]
+    },
+    {
       "file": "app/api/estate/open/route.ts",
       "keys": [
         "s_b6480b9848592d0d"
@@ -5114,7 +5136,26 @@
         "s_c4dc040a07c5c304",
         "s_da6f864d0ff13520",
         "s_6a67acd7629158ed",
+        "s_fe16c681eb460436",
         "s_aef450dc78eac12f"
+      ]
+    },
+    {
+      "file": "lib/estate/ml-state.ts",
+      "keys": [
+        "s_bf98e168436c218e",
+        "s_39e74c31a9ce17e1",
+        "s_10234aab9b519c18",
+        "s_6a1999e14ae313c4",
+        "s_4cb56376acdf427f",
+        "s_927fef049e90d39a",
+        "s_ae3013224066a54c",
+        "s_ef73f6897d6fb5d2",
+        "s_93a5f3fb36c148af",
+        "s_677853c28f5c18eb",
+        "s_d020eb074eb02739",
+        "s_aea8536eaf56253b",
+        "s_bd4fdcd447b52fc3"
       ]
     },
     {
@@ -5136,35 +5177,41 @@
         "s_c24fe9c5fe3a7af5",
         "s_9eb25a5af6b5fda9",
         "s_e5af2c04e21aa859",
-        "s_bf98e168436c218e",
         "s_d37a02972c7ad2d8",
         "s_c18bfc483c7219e2",
-        "s_9aad1c0c69f0d83c",
+        "s_1aeb5ccab4994f89",
+        "s_5d183ac45e8d60ef",
         "s_80ef921e3998e063",
         "s_bf001556de7460df",
         "s_8cb585a4a11e6a4f",
+        "s_750aee9a191ddf66",
         "s_8912fce0a31e3662",
         "s_7a37f9b594ac3e5d",
+        "s_b52461e82dd2caa7",
         "s_68a6a73aa641cf8c",
+        "s_b0188c0df3373460",
         "s_4d0862539d5a001e",
+        "s_c5e5f3103bc8bdcd",
         "s_d00cb586e697b61f",
-        "s_9ff0ea4663f76f19",
-        "s_1c69ccd947718433",
-        "s_d020eb074eb02739",
-        "s_aea8536eaf56253b",
+        "s_0fe7e29afd6e0e76",
         "s_7b1b843d9b00dc06",
+        "s_62e37c0edf5906ff",
         "s_ee2ee55b0ce3538c",
         "s_3f88850d85737f6e",
         "s_b46601db3d9c48f9",
         "s_5ea8d53a495ac754",
         "s_f904a7c05e5efc0e",
+        "s_339f100daacfa2cf",
         "s_cee4673d8c9193ee",
         "s_09213199e1ceb792",
         "s_aad10ece23b16dac",
         "s_eddbf089c53edeb4",
+        "s_f53fa3224891e998",
         "s_d9c68c720c66d5a6",
         "s_ab6e18c98260437d",
+        "s_e35f5fb6e1d903a6",
         "s_a5d47a4311d759db",
+        "s_3316348dbadfb7b1",
         "s_073c1634c496cdb6",
         "s_2937013f21818106",
         "s_6f0d97337a4e0b00"
@@ -6373,6 +6420,10 @@
       "source": "El mensaje no puede superar 250 caracteres."
     },
     {
+      "key": "s_0b40300da069164f",
+      "source": "Ya no hace falta"
+    },
+    {
       "key": "s_0b49ed3685b768b5",
       "source": "3 · Logo y fotos"
     },
@@ -6585,6 +6636,10 @@
       "source": "Agenda"
     },
     {
+      "key": "s_0fe7e29afd6e0e76",
+      "source": "No encontramos ese anuncio en Mercado Libre. Revisa el número."
+    },
+    {
       "key": "s_0ff537b086cda351",
       "source": "Clave de seguridad"
     },
@@ -6595,6 +6650,10 @@
     {
       "key": "s_102108f1ec429d0e",
       "source": "Se crea al guardar."
+    },
+    {
+      "key": "s_10234aab9b519c18",
+      "source": "Mercado Libre no aceptó el cambio. Revisa los datos de la propiedad y vuelve a intentar."
     },
     {
       "key": "s_10280491824d6f93",
@@ -6635,6 +6694,10 @@
     {
       "key": "s_10b4a11904058ba0",
       "source": "Enviar pedido"
+    },
+    {
+      "key": "s_1110dd5421717d21",
+      "source": "Publicando en Mercado Libre…"
     },
     {
       "key": "s_11140a09c2f315cc",
@@ -6909,6 +6972,10 @@
       "source": "Toca cualquier cosa para editarla."
     },
     {
+      "key": "s_1634cfd2df7fc57c",
+      "source": "No se pudo guardar"
+    },
+    {
       "key": "s_1646f3147dc106fd",
       "source": "Línea {0}: los meses de garantía deben ser un número de 0 o más, se omitió."
     },
@@ -7173,6 +7240,10 @@
       "source": "Calle"
     },
     {
+      "key": "s_1aeb5ccab4994f89",
+      "source": "El anuncio se publicó con el número {0}, pero no pudimos guardarlo aquí. No lo publiques de nuevo: recarga en unos minutos y pega ese número en la propiedad."
+    },
+    {
       "key": "s_1afa2bd9ae647f5b",
       "source": "Error al confirmar."
     },
@@ -7275,10 +7346,6 @@
     {
       "key": "s_1c5ba0e094a921b6",
       "source": "Crear con IA"
-    },
-    {
-      "key": "s_1c69ccd947718433",
-      "source": "Mercado Libre no aceptó la descripción: {0}"
     },
     {
       "key": "s_1ce0cee583e62ea2",
@@ -7483,10 +7550,6 @@
     {
       "key": "s_21467ce944e08e64",
       "source": "Todo lo que vendo aquí lo hizo, lo diseñó o lo encontró una persona. Nada de arte hecho con IA ni dropshipping."
-    },
-    {
-      "key": "s_2148fe03153fe5f3",
-      "source": "Mostrar el punto exacto. Si no, tu sitio enseña una zona aproximada."
     },
     {
       "key": "s_214cb22a18b368e2",
@@ -8001,6 +8064,10 @@
       "source": "El comprador activa la protección si lo desea. Recomendado para electrónica usada."
     },
     {
+      "key": "s_2a65735d7bb4c164",
+      "source": "Separados por comas, hasta 5. Cada uno recibe un correo para confirmar; mientras tanto, los contactos llegan al correo de tu cuenta."
+    },
+    {
       "key": "s_2a657d94e879e2ce",
       "source": "Redes sociales"
     },
@@ -8445,6 +8512,10 @@
       "source": "Agregar teléfono"
     },
     {
+      "key": "s_3316348dbadfb7b1",
+      "source": "read"
+    },
+    {
       "key": "s_331cc735c66587f2",
       "source": "Reembolso emitido al comprador"
     },
@@ -8463,6 +8534,10 @@
     {
       "key": "s_33909bbf58d33f84",
       "source": "Confirmación de tu compra y de tu pago."
+    },
+    {
+      "key": "s_339f100daacfa2cf",
+      "source": "Pega el enlace del anuncio o su número, que empieza con MLM."
     },
     {
       "key": "s_33bb3c2859ec9fdd",
@@ -8543,6 +8618,10 @@
     {
       "key": "s_352fc86ce8628b28",
       "source": "Revisando…"
+    },
+    {
+      "key": "s_35607a8744ccbeca",
+      "source": "Desde ahora te llega un correo con cada contacto nuevo."
     },
     {
       "key": "s_356479227b434e95",
@@ -8739,6 +8818,10 @@
     {
       "key": "s_39dcf1cbeb5adbd0",
       "source": "Copiar"
+    },
+    {
+      "key": "s_39e74c31a9ce17e1",
+      "source": "Ese anuncio no es de la cuenta de Mercado Libre que tienes conectada."
     },
     {
       "key": "s_3a04898a6b8b6e0f",
@@ -8977,6 +9060,10 @@
       "source": "Asistentes y entrada"
     },
     {
+      "key": "s_3debeb0e3e6c7a5c",
+      "source": "Intenta de nuevo en un momento."
+    },
+    {
       "key": "s_3df9d7f553f14a7e",
       "source": "Pago por SPEI/efectivo: registra el reembolso, haz la transferencia al comprador y márcala como enviada. El comprador confirmará cuando la reciba."
     },
@@ -9127,6 +9214,10 @@
     {
       "key": "s_40d47dc8d8efc3b7",
       "source": "Copilot de catálogo"
+    },
+    {
+      "key": "s_40f65dd2ac627b17",
+      "source": "¿Recibir los contactos en este correo?"
     },
     {
       "key": "s_40fbdfddf193cf99",
@@ -9657,6 +9748,10 @@
       "source": "year"
     },
     {
+      "key": "s_4cb56376acdf427f",
+      "source": "Mercado Libre no aceptó el teléfono o el correo. Revísalos en «Mi sitio»."
+    },
+    {
       "key": "s_4cb8fb1dff2c9cec",
       "source": "No se pudo enviar la oferta."
     },
@@ -10089,6 +10184,10 @@
       "source": "Abrir Cloudflare → Crear token"
     },
     {
+      "key": "s_54a506ff453272ce",
+      "source": "Ya revisé y no está"
+    },
+    {
       "key": "s_54d911b681529f70",
       "source": "Cerrar resultado"
     },
@@ -10505,6 +10604,10 @@
       "source": "el bloque \"hero\" debe ser un objeto (o null para borrarlo)"
     },
     {
+      "key": "s_5d183ac45e8d60ef",
+      "source": "El anuncio ya había terminado en Mercado Libre. Si quieres que siga ahí, publícala de nuevo."
+    },
+    {
       "key": "s_5d25a5cb1ac4c259",
       "source": "tutienda.mx"
     },
@@ -10563,6 +10666,10 @@
     {
       "key": "s_5e53fc953165319a",
       "source": "Este anuncio está pausado — no es visible para compradores. Actívalo desde &quot;Mi tienda&quot;."
+    },
+    {
+      "key": "s_5e6585e2fe1b1929",
+      "source": "Falta que confirmen:"
     },
     {
       "key": "s_5e692c19cbfa1b46",
@@ -10793,6 +10900,10 @@
       "source": "/s/"
     },
     {
+      "key": "s_62e37c0edf5906ff",
+      "source": "No hay nada pendiente de revisar en Mercado Libre."
+    },
+    {
       "key": "s_62f3ac2ea1f657e1",
       "source": "Conecta"
     },
@@ -10895,6 +11006,10 @@
     {
       "key": "s_6413724d03090078",
       "source": "weight_grams"
+    },
+    {
+      "key": "s_642ca42372235c1c",
+      "source": "Este enlace no sirve"
     },
     {
       "key": "s_6470a14cac91e68a",
@@ -11015,6 +11130,10 @@
     {
       "key": "s_66f4d3531a602be6",
       "source": "Puedes agregar la verificación después desde tu panel de gestión."
+    },
+    {
+      "key": "s_677853c28f5c18eb",
+      "source": "Mercado Libre no confirmó si el anuncio se publicó. Revisa tus publicaciones ahí antes de intentar de nuevo, para no pagar dos veces."
     },
     {
       "key": "s_67a4892b1f5a0fd2",
@@ -11185,8 +11304,20 @@
       "source": "Nombre del remitente"
     },
     {
+      "key": "s_6a0e3a56155be884",
+      "source": "Mercado Libre no confirmó si el anuncio se publicó. Búscalo en tus publicaciones de Mercado Libre, para no pagarlo dos veces."
+    },
+    {
       "key": "s_6a118eb4dc40f6af",
       "source": "¿Catálogo enorme? Si tus datos superan el límite de tu IA, súbelos primero a"
+    },
+    {
+      "key": "s_6a1999e14ae313c4",
+      "source": "Mercado Libre no aceptó el precio."
+    },
+    {
+      "key": "s_6a262ea252e62b62",
+      "source": "La inmobiliaria quitó este correo de sus avisos."
     },
     {
       "key": "s_6a3215877ca87e77",
@@ -11509,6 +11640,10 @@
       "source": "Configura con tu agente"
     },
     {
+      "key": "s_702f3093a241b42e",
+      "source": "Pide a la inmobiliaria que te lo mande de nuevo."
+    },
+    {
       "key": "s_70334508446144ea",
       "source": "Publica tu primer post exclusivo para suscriptores."
     },
@@ -11779,6 +11914,10 @@
     {
       "key": "s_74faf2c43e48c9f5",
       "source": "producto(s) ·"
+    },
+    {
+      "key": "s_750aee9a191ddf66",
+      "source": "Ese anuncio ya es de otra de tus propiedades."
     },
     {
       "key": "s_751441a31749f37f",
@@ -13317,6 +13456,10 @@
       "source": "Si lo dejas vacío, el sitio en inglés muestra tu texto en español. Claude lo puede traducir por ti."
     },
     {
+      "key": "s_927fef049e90d39a",
+      "source": "Mercado Libre no aceptó el título."
+    },
+    {
       "key": "s_929ed0ecaebbda4d",
       "source": "Ej: &quot;Es mi mejor precio, incluye envío.&quot;"
     },
@@ -13371,6 +13514,10 @@
     {
       "key": "s_939dbdae156d017a",
       "source": "Confirmar envío"
+    },
+    {
+      "key": "s_93a5f3fb36c148af",
+      "source": "Mercado Libre no aceptó las fotos. Revisa que se vean bien y vuelve a intentar."
     },
     {
       "key": "s_93ab61830f6c1f08",
@@ -13709,10 +13856,6 @@
       "source": "2 · Texto del anuncio"
     },
     {
-      "key": "s_9aad1c0c69f0d83c",
-      "source": "El anuncio se publicó ({0}), pero no pudimos guardarlo aquí. No lo publiques de nuevo: avísanos."
-    },
-    {
       "key": "s_9ac993e04aa50d40",
       "source": "No se pudo validar el código. Intenta de nuevo."
     },
@@ -13995,10 +14138,6 @@
     {
       "key": "s_9fda1f3d9815fc4f",
       "source": "Publicar primer anuncio"
-    },
-    {
-      "key": "s_9ff0ea4663f76f19",
-      "source": "Mercado Libre no aceptó el cambio: {0}"
     },
     {
       "key": "s_a00c54098deed5f9",
@@ -14433,10 +14572,6 @@
       "source": "Marcar como apartada"
     },
     {
-      "key": "s_a8483cb7548fb8c5",
-      "source": "Separados por comas, hasta 5. Si lo dejas vacío, llegan al correo de tu cuenta."
-    },
-    {
       "key": "s_a84859d63b70900a",
       "source": "Ejemplo de archivo"
     },
@@ -14495,6 +14630,10 @@
     {
       "key": "s_a9b13bcc2ec06016",
       "source": "Tienes cambios sin guardar"
+    },
+    {
+      "key": "s_a9b1fac137d05099",
+      "source": "Es este"
     },
     {
       "key": "s_a9b7feed85f80838",
@@ -14829,6 +14968,10 @@
       "source": "Sin uso, sin daños, con empaque original"
     },
     {
+      "key": "s_ae3013224066a54c",
+      "source": "Mercado Libre no aceptó la descripción. Quita teléfonos, correos y enlaces."
+    },
+    {
       "key": "s_ae5f6ce867c5a457",
       "source": "No se pudo cargar tu tienda."
     },
@@ -14935,6 +15078,10 @@
     {
       "key": "s_b00ecfdeb3c6445c",
       "source": "Generar cotización"
+    },
+    {
+      "key": "s_b0188c0df3373460",
+      "source": "Listo. Este es el anuncio de la propiedad."
     },
     {
       "key": "s_b02bfbd0b972ca5a",
@@ -15211,6 +15358,10 @@
     {
       "key": "s_b5081ff3bf35e464",
       "source": "El video debe ser un enlace de YouTube."
+    },
+    {
+      "key": "s_b52461e82dd2caa7",
+      "source": "Guardado. Mandamos un correo a cada dirección nueva para que confirme."
     },
     {
       "key": "s_b531ef8abfb3d6d0",
@@ -15599,6 +15750,10 @@
     {
       "key": "s_bd498531406f6a3d",
       "source": "El nombre no puede superar los 80 caracteres."
+    },
+    {
+      "key": "s_bd4fdcd447b52fc3",
+      "source": "Tu cuenta de Mercado Libre no tiene lugares en un paquete de inmuebles. Contrátalo en Mercado Libre y vuelve a publicar."
     },
     {
       "key": "s_bd55d163dd6fdd3f",
@@ -16075,6 +16230,10 @@
     {
       "key": "s_c5e5391ae82cadf9",
       "source": "Enviar contraoferta"
+    },
+    {
+      "key": "s_c5e5f3103bc8bdcd",
+      "source": "Listo. Ya puedes publicarla de nuevo."
     },
     {
       "key": "s_c646a84d3601595f",
@@ -16695,6 +16854,10 @@
     {
       "key": "s_d0718d89f99e6555",
       "source": "Mi tienda en Miyagi Sánchez"
+    },
+    {
+      "key": "s_d07491565c510b82",
+      "source": "Sí, quiero recibirlos"
     },
     {
       "key": "s_d07e84752b05a1af",
@@ -17469,6 +17632,10 @@
       "source": "Sal en la revista impresa de tu ciudad"
     },
     {
+      "key": "s_dee8e9f6685f9423",
+      "source": "Si está, pega su enlace"
+    },
+    {
       "key": "s_def20d787de04f86",
       "source": "El comprador ya está pagando. Espera unos segundos."
     },
@@ -17663,6 +17830,10 @@
     {
       "key": "s_e3586e7aa9c152f3",
       "source": "Ingresa tu guía propia o de mensajería local"
+    },
+    {
+      "key": "s_e35f5fb6e1d903a6",
+      "source": "Ya se está publicando. Espera un momento y recarga la página."
     },
     {
       "key": "s_e3715445b1b210c8",
@@ -18333,6 +18504,10 @@
       "source": "El comprador avisó que pagó"
     },
     {
+      "key": "s_ef73f6897d6fb5d2",
+      "source": "Mercado Libre no aceptó la ubicación. Revisa la zona y el punto en el mapa."
+    },
+    {
       "key": "s_ef8226bb56e8b878",
       "source": "Es plano"
     },
@@ -18359,6 +18534,10 @@
     {
       "key": "s_effc10f4420946ed",
       "source": "Prompt para tu agente"
+    },
+    {
+      "key": "s_f0042fedf06e5835",
+      "source": "Mostrar el punto exacto. Si no, tu sitio y los portales enseñan una zona aproximada."
     },
     {
       "key": "s_f006810f40ee81a4",
@@ -18603,6 +18782,10 @@
     {
       "key": "s_f5350316b35a5ac7",
       "source": "o conecta Stripe →"
+    },
+    {
+      "key": "s_f53fa3224891e998",
+      "source": "Se guardó, pero no pudimos escribirle a {0}. Guarda de nuevo más tarde."
     },
     {
       "key": "s_f57e271cc4b8630e",
@@ -19103,6 +19286,10 @@
     {
       "key": "s_fe06351db8da7041",
       "source": "No expiry"
+    },
+    {
+      "key": "s_fe16c681eb460436",
+      "source": "Te hizo una pregunta, pero no pudimos leerla. Está en Mercado Libre."
     },
     {
       "key": "s_fe1c39d6bfc2e2dd",

@@ -24,6 +24,8 @@
 
 import { timingSafeEqual } from 'crypto'
 import { db } from './supabase'
+import { estateFor } from './estate/hosts'
+import { ESTATE_TOOL_NAMES } from './estate/mcp-tools'
 import { isEnabled } from './flags'
 import { recruitingV3Enabled } from './recruiting-v3'
 import {
@@ -205,6 +207,16 @@ async function auditPartnerCall(entry: {
   }
 }
 
+const NOT_A_SHOP = 'Esta cuenta es de una inmobiliaria: no vende productos. Usa get_agency y las demás herramientas de la inmobiliaria.'
+/**
+ * A product created in a real estate agency would never be seen: its address shows the agency's site (real-estate-agency
+ * S3). Answered from the in-memory list, so a shop's call costs nothing more; if the list cannot be read, the tool runs.
+ */
+async function isShopToolOnAgency(slug: string | null, tool: string): Promise<boolean> {
+  if (!slug || ESTATE_TOOL_NAMES.has(tool) || tool === 'send_feedback') return false
+  return (await estateFor({ slug }, () => db)) !== null
+}
+
 /**
  * The one seam every seller tool resolves its shop through.
  * `args` is the tool's raw argument object (only `shop_slug` is read here).
@@ -221,6 +233,7 @@ export async function resolveToolShop(
     // Seller credential — byte-identical to the pre-partner behavior:
     // shop_slug is ignored, failures are the generic unauthorized.
     const shop = await resolveAgentShop(authHeader)
+    if (shop && (await isShopToolOnAgency(shop.slug, tool))) return { ok: false, message: NOT_A_SHOP }
     return shop ? { ok: true, shop } : { ok: false, message: null }
   }
 
@@ -306,6 +319,21 @@ export async function resolveToolShop(
     return { ok: false, message: `Tu rol en esta tienda es \`viewer\` (solo lectura) — \`${tool}\` requiere el rol \`manager\`.` }
   }
 
+  if (await isShopToolOnAgency(shop.slug, tool)) return { ok: false, message: NOT_A_SHOP }
+
   await auditPartnerCall({ promoterId: partner.id, shopId: shop.id, shopSlug: requestedSlug, tool, role: grant.role, outcome: 'ok' })
   return { ok: true, shop, partner: { id: partner.id, code: partner.code, name: partner.name, role: grant.role } }
+}
+
+/** Which tools a partner sees: an agency's when every shop they look after is one, both lists when only some are. */
+export async function partnerAudience(authHeader?: string | null): Promise<'shop' | 'estate' | 'both'> {
+  const token = parseBearer(authHeader)
+  if (!token || classifyAgentCredential(token) !== 'partner' || !(await isEnabled('partners.mcp_enabled'))) return 'shop'
+  const partner = await resolvePartnerRow(token)
+  if (!partner || (partner.program_track === 'founding_operator' && !(await recruitingV3Enabled()))) return 'shop'
+  const { data, error } = await db.from('partner_grants').select('marketplace_shops!inner(slug)').eq('promoter_id', partner.id).is('revoked_at', null)
+  if (error) return 'shop'
+  const slugs = (data as unknown as Array<{ marketplace_shops: { slug: string } | Array<{ slug: string }> }>).map((g) => (Array.isArray(g.marketplace_shops) ? g.marketplace_shops[0] : g.marketplace_shops)?.slug ?? '')
+  const agencies = (await Promise.all(slugs.map((slug) => estateFor({ slug }, () => db)))).filter(Boolean).length
+  return agencies === 0 ? 'shop' : agencies === slugs.length ? 'estate' : 'both'
 }

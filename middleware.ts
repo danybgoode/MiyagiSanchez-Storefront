@@ -510,7 +510,7 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
   // An agency has one address, its own: the marketplace's shop page would show an empty shop.
   const agencySlug = /^\/s\/([^/]+)(?:\/|$)/.exec(platformPath)?.[1]
   const agency = agencySlug ? await estateFor({ slug: agencySlug.toLowerCase() }, estateDb) : null
-  if (agency) return NextResponse.redirect(estateOrigin(agency), 308)
+  if (agency) return NextResponse.redirect(estateOrigin(agency), 307) // her main address changes the day she connects a domain
 
   const publicCandidate = marketplacePublicReadCandidate(req.nextUrl.pathname, req.nextUrl.search)
   if (publicCandidate?.kind === 'preview') {

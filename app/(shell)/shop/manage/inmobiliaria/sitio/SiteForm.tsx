@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import type { SiteSettings } from '@/lib/estate/site'
+import { waitingEmails, type SiteSettings } from '@/lib/estate/site'
 import { Area, Check, Grid, Input, Section } from '../_components/fields'
 import { usePanel } from '../_components/usePanel'
 import Areas from './Areas'
@@ -38,7 +38,7 @@ export default function SiteForm({ settings: s }: { settings: SiteSettings }) {
       <Section title="Quién eres" lead="Lo que se lee en «Nosotros». Cuenta quién atiende y cómo trabajas.">
         <Area label="En español" name="about_es" defaultValue={s.about.es} rows={6} /><Area label="En inglés" name="about_en" defaultValue={s.about.en} rows={4} />
       </Section>
-      <Section title="Avisos"><Input label="Correos que reciben cada contacto nuevo" name="lead_emails" defaultValue={s.lead_emails.join(', ')} hint="Separados por comas, hasta 5. Si lo dejas vacío, llegan al correo de tu cuenta." /></Section>
+      <Section title="Avisos"><Input label="Correos que reciben cada contacto nuevo" name="lead_emails" defaultValue={s.lead_emails.join(', ')} hint="Separados por comas, hasta 5. Cada uno recibe un correo para confirmar; mientras tanto, los contactos llegan al correo de tu cuenta." />{waitingEmails(s).length > 0 && <p className="text-sm"><span>Falta que confirmen:</span> {waitingEmails(s).join(', ')}</p>}</Section>
       <Section title="Google y Meta" lead="Estos códigos te los da quien lleva tu publicidad.">
         <Grid>
           <Input label="Google Analytics" name="ga4_id" defaultValue={s.ga4_id} placeholder="G-XXXXXXXXXX" /><Input label="Pixel de Meta" name="meta_pixel_id" defaultValue={s.meta_pixel_id} />

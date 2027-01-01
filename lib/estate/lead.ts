@@ -9,7 +9,7 @@ export interface LeadInput {
   name: string; phone: string | null; email: string | null; message: string | null; language: Lang
   property: string | null; suspicious: boolean; origin: Record<string, string>
 }
-export interface NewLead extends Omit<LeadInput, 'property'> { site_id: string; property_id: string | null; source: Source; external_id: string | null }
+export interface NewLead extends Omit<LeadInput, 'property'> { site_id: string; property_id: string | null; source: Source; external_id: string | null; created_at?: string }
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 const TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'] as const

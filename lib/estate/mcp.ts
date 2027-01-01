@@ -1,12 +1,12 @@
 import 'server-only'
 import { OPERATIONS, workingCopy, type OperationName, type Result } from './operations'
 import { ESTATE_TOOL_NAMES } from './mcp-tools'
-import { STAGES, STATUSES, has } from './catalog'
+import { STAGES, STATUSES, has, omit } from './catalog'
 import { originOf, findLead, findProperty, listArticles, listLeads, listProperties, siteByShop, type EstateSite } from './store'
 
 type Args = Record<string, unknown>
 const WRITES: Record<string, OperationName> = {
-  save_property: 'save_property', set_property_status: 'set_property_status', create_photo_link: 'photo_link', publish_to_mercado_libre: 'publish_mercado_libre', remove_from_mercado_libre: 'close_mercado_libre',
+  save_property: 'save_property', set_property_status: 'set_property_status', create_photo_link: 'photo_link', publish_to_mercado_libre: 'publish_mercado_libre', resolve_mercado_libre: 'resolve_mercado_libre', remove_from_mercado_libre: 'close_mercado_libre',
   get_post_kit: 'post_kit', add_lead: 'add_lead', update_lead: 'update_lead', save_article: 'save_article', save_agency: 'save_site',
 }
 const SITE_FIELDS = ['name', 'agent', 'phone', 'whatsapp', 'email', 'address', 'license', 'hours_es', 'hours_en', 'about_es', 'about_en', 'region_es', 'region_en', 'instagram', 'facebook']
@@ -29,8 +29,8 @@ const READS: Record<string, (site: EstateSite, args: Args) => Promise<Result>> =
     return row ? { ok: true, message: row.data.title.es, data: workingCopy(site, row) } : { ok: false, error: 'No encontré esa propiedad.' }
   },
   list_leads: async (site, args) => {
-    const rows = await listLeads(site, { ...(has(STAGES, args.stage) ? { stage: args.stage } : {}), limit: Math.min(100, Math.max(1, Math.round(Number(args.limit)) || 30)) })
-    return { ok: true, message: `${rows.length} contactos.`, data: rows.filter((l) => !l.suspicious).map(({ site_id: _site, origin: _origin, ...l }) => l) }
+    const rows = await listLeads(site, { suspicious: false, ...(has(STAGES, args.stage) ? { stage: args.stage } : {}), limit: Math.min(100, Math.max(1, Math.round(Number(args.limit)) || 30)) })
+    return { ok: true, message: `${rows.length} contactos.`, data: rows.map((l) => omit(l, 'site_id', 'origin')) }
   },
   get_lead: async (site, args) => {
     const lead = await findLead(site, String(args.lead ?? ''))

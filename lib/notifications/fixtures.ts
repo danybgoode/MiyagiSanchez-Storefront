@@ -471,8 +471,9 @@ export const COMMUNICATION_FIXTURES: Record<string, CommunicationFixture> = {
     name: 'Ana Muestra', phone: '55 1234 5678', email: null, message: 'Me interesa la casa. ¿Se puede ver el sábado?',
     english: false, property: 'Casa con jardín', source: 'tu sitio', url: `${URL}/shop/manage/inmobiliaria`,
   }).then(() => undefined),
+  'estate.alert_invite': (to) => email.sendEstateAlertInvite(to, { site: 'muestra', name: 'Inmobiliaria Muestra', url: `${URL}/shop/manage/inmobiliaria` }).then(() => undefined),
   'estate.follow_ups': (to) => email.sendEstateFollowUps(to, {
-    day: new Date().toISOString().slice(0, 10), url: `${URL}/shop/manage/inmobiliaria`,
+    site: 'muestra', day: new Date().toISOString().slice(0, 10), url: `${URL}/shop/manage/inmobiliaria`,
     leads: [{ name: 'Ana Muestra', phone: '55 1234 5678', email: null, property: 'Casa con jardín', late: true, url: `${URL}/shop/manage/inmobiliaria` }],
   }).then(() => undefined),
 

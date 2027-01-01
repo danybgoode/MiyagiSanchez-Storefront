@@ -7,13 +7,14 @@ import { mexicoToday, type LeadDeps, type NewLead } from './lead'
 import { classifiedCall, type MlLead } from './ml'
 import * as store from './store'
 import type { EstateSite } from './store'
+import { alertEmails } from './site'
 
 const PANEL = 'https://miyagisanchez.com/shop/manage/inmobiliaria'
 
 async function tell(site: EstateSite, id: string, lead: NewLead): Promise<void> {
   const property = lead.property_id ? await store.findProperty(site, lead.property_id) : null
   const ctx = { name: lead.name, phone: lead.phone, email: lead.email, message: lead.message, english: lead.language === 'en', property: property ? `${property.data.title.es} (${property.ref})` : null, source: lead.source === 'mercado_libre' ? 'Mercado Libre' : 'tu sitio', url: `${PANEL}/contactos/${id}` }
-  const chosen = site.settings.lead_emails
+  const chosen = alertEmails(site.settings)
   const results = await Promise.allSettled([
     ...chosen.map((to) => sendEstateLead(to, ctx)),
     site.owner ? dispatchToSeller(site.owner, {
@@ -41,7 +42,15 @@ export function leadDeps(ip: string, slug: string): LeadDeps {
 export async function fetchMercadoLibreLeads(site: EstateSite, now = Date.now()): Promise<{ added: number } | { error: string }> {
   const since = site.ml_leads_at ? Date.parse(site.ml_leads_at) : now - 30 * 86_400_000
   const day = (t: number) => new Date(t).toISOString().slice(0, 10)
-  const reply = await classifiedCall<{ leads: MlLead[] }>(site.slug, { action: 'leads', from: day(since - 2 * 86_400_000), to: day(now + 86_400_000) })
+  // Too many for one answer: take the older half of the days, and the next run goes on from there.
+  const from = since - 2 * 86_400_000
+  let until = now, reply: Awaited<ReturnType<typeof classifiedCall<{ leads: MlLead[]; truncated: boolean }>>>
+  for (;;) {
+    reply = await classifiedCall(site.slug, { action: 'leads', from: day(from), to: day(until + 86_400_000) })
+    if (!reply.ok || !reply.data.truncated || until - from < 2 * 86_400_000) break
+    until = from + (until - from) / 2
+  }
+  if (reply.ok && reply.data.truncated) console.error('[estate] ml-leads-over-limit', site.slug)
   if (!reply.ok) return reply.code === 'ML_NOT_CONNECTED' ? { added: 0 } : { error: reply.code }
   const rows = await store.listProperties(site)
   let added = 0
@@ -49,13 +58,16 @@ export async function fetchMercadoLibreLeads(site: EstateSite, now = Date.now())
     if (!l.phone && !l.email) continue
     const lead: NewLead = {
       site_id: site.id, property_id: rows.find((r) => r.channels.mercado_libre?.id === l.item_id)?.id ?? null, source: 'mercado_libre', external_id: l.id, name: (l.name || 'Sin nombre').slice(0, 120), phone: l.phone?.slice(0, 40) ?? null, email: l.email?.slice(0, 254) ?? null,
-      message: l.text?.slice(0, 4000) ?? (l.type === 'whatsapp' ? 'Te buscó por WhatsApp.' : l.type === 'call' ? 'Pidió tu teléfono.' : l.type === 'schedule' ? 'Quiere agendar una visita.' : null), language: 'es', suspicious: false, origin: { item: l.item_id, type: l.type },
+      message: l.text?.slice(0, 4000) ?? (l.unread ? 'Te hizo una pregunta, pero no pudimos leerla. Está en Mercado Libre.' : null) ?? (l.type === 'whatsapp' ? 'Te buscó por WhatsApp.' : l.type === 'call' ? 'Pidió tu teléfono.' : l.type === 'schedule' ? 'Quiere agendar una visita.' : null), language: 'es', suspicious: false, origin: { item: l.item_id, type: l.type },
+      ...(l.created_at && !Number.isNaN(Date.parse(l.created_at)) ? { created_at: new Date(l.created_at).toISOString() } : {}),
     }
     const id = await store.storeLead(lead)
     if (id === null) return { error: 'STORE' } // the marker stays where it was, so the next run picks these up again
-    if (id !== 'known') { added++; await tell(site, id, lead).catch((e) => console.error('[estate] alert', id, e)) }
+    // The first reading brings a month of people: they go to the list, and only the recent ones ring her phone.
+    const recent = !lead.created_at || now - Date.parse(lead.created_at) < 3 * 86_400_000
+    if (id !== 'known') { added++; if (recent) await tell(site, id, lead).catch((e) => console.error('[estate] alert', id, e)) }
   }
-  await store.setMlLeadsAt(site, new Date(now).toISOString())
+  await store.setMlLeadsAt(site, new Date(until).toISOString())
   return { added }
 }
 
@@ -69,9 +81,10 @@ export async function estateDaily(now = Date.now()): Promise<Array<Record<string
       const due = await store.dueLeads(site, today)
       line.due = due.length
       if (due.length) {
-        const ctx = { day: today, url: PANEL, leads: due.map((l) => ({ name: l.name, phone: l.phone, email: l.email, property: l.property?.title ?? null, late: l.follow_up_on! < today, url: `${PANEL}/contactos/${l.id}` })) }
-        if (site.settings.lead_emails.length) await Promise.all(site.settings.lead_emails.map((to) => sendEstateFollowUps(to, ctx)))
-        else if (site.owner) await dispatchToSeller(site.owner, { group: 'mensajes', email: async (to) => { await sendEstateFollowUps(to, ctx) } })
+        const ctx = { site: site.id, day: today, url: PANEL, leads: due.map((l) => ({ name: l.name, phone: l.phone, email: l.email, property: l.property?.title ?? null, late: l.follow_up_on! < today, url: `${PANEL}/contactos/${l.id}` })) }
+        const chosen = alertEmails(site.settings)
+        if (chosen.length) line.reminders = (await Promise.all(chosen.map((to) => sendEstateFollowUps(to, ctx)))).map((r) => r.ok)
+        else if (site.owner) await dispatchToSeller(site.owner, { group: 'mensajes', email: async (to) => { line.reminders = [(await sendEstateFollowUps(to, ctx)).ok] } })
       }
     } catch (error) { line.error = error instanceof Error ? error.message : String(error) }
     out.push(line)

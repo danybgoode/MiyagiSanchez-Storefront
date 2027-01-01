@@ -94,7 +94,7 @@ export default function Editor({ property, data: d, missing, url, areas, kinds, 
         <Section title="Dónde está">
           <Grid><Input label="Colonia o desarrollo" name="neighborhood" defaultValue={d.neighborhood} maxLength={80} /><Input label="Dirección completa" name="address" defaultValue={d.address} hint="Privada: solo tú la ves." /></Grid>
           <MapPicker key={area} lat={d.lat} lng={d.lng} center={at?.lat && at.lng ? { lat: at.lat, lng: at.lng } : null} onMove={() => setDirty(true)} />
-          <Check label="Mostrar el punto exacto. Si no, tu sitio enseña una zona aproximada." name="show_exact" defaultChecked={d.show_exact} />
+          <Check label="Mostrar el punto exacto. Si no, tu sitio y los portales enseñan una zona aproximada." name="show_exact" defaultChecked={d.show_exact} />
         </Section>
         <Section title="Venta y entrega">
           <Grid>

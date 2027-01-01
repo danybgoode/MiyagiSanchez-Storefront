@@ -5,7 +5,7 @@ import { getMedusaInternalBaseUrl } from '@/lib/medusa-internal'
 export type ClassifiedReply<T> = { ok: true; data: T } | { ok: false; code: string; message: string }
 export async function classifiedCall<T>(sellerSlug: string, body: Record<string, unknown>): Promise<ClassifiedReply<T>> {
   const secret = process.env.MEDUSA_INTERNAL_SECRET
-  if (!secret) return { ok: false, code: 'UNREACHABLE', message: '' }
+  if (!secret) return { ok: false, code: 'ML_UNAVAILABLE', message: '' }
   try {
     const res = await fetch(`${getMedusaInternalBaseUrl()}/internal/ml/classifieds`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-internal-secret': secret }, body: JSON.stringify({ seller_slug: sellerSlug, ...body }), cache: 'no-store', signal: AbortSignal.timeout(45_000),
@@ -16,4 +16,4 @@ export async function classifiedCall<T>(sellerSlug: string, body: Record<string,
     return { ok: false, code: 'UNREACHABLE', message: '' }
   }
 }
-export interface MlLead { id: string; item_id: string; name: string; email: string | null; phone: string | null; type: string; created_at: string | null; text: string | null }
+export interface MlLead { id: string; item_id: string; name: string; email: string | null; phone: string | null; type: string; created_at: string | null; text: string | null; unread: boolean }

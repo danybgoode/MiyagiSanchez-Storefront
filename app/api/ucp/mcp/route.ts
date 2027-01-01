@@ -55,6 +55,7 @@ import type { AgentShop } from '@/lib/agent-auth'
 import {
   partnerRecruitingPreflight,
   rememberPartnerRecruitingPreflight,
+  partnerAudience,
   resolveToolShop,
   type RoutePartnerPreflight,
 } from '@/lib/partner-auth'
@@ -1186,10 +1187,14 @@ for (const tool of TOOLS) {
 
 // ── Tool handlers ──────────────────────────────────────────────────────────────
 
-/** The agency this seller credential belongs to. No credential, or a shop's, is null, with no database call for the first. */
-async function agencyOf(authHeader?: string | null) {
-  const shop = authHeader ? await resolveAgentShop(authHeader) : null
-  return shop ? estateOfShop(shop.id) : null
+/** Whose tools this credential sees. If that cannot be known, a shop's: no connection ever fails over this. */
+async function toolAudience(authHeader?: string | null): Promise<'shop' | 'estate' | 'both'> {
+  if (!authHeader) return 'shop'
+  try {
+    const shop = await resolveAgentShop(authHeader)
+    if (shop) return (await estateOfShop(shop.id)) ? 'estate' : 'shop'
+    return await partnerAudience(authHeader)
+  } catch (error) { console.error('[estate] tool list:', error); return 'shop' }
 }
 
 async function handleEstateTool(name: string, args: Record<string, unknown>, authHeader?: string | null) {
@@ -4550,7 +4555,7 @@ async function handleMcpMethod(
 ) {
   // Standard MCP lifecycle
   if (method === 'initialize') {
-    if (await agencyOf(authHeader)) {
+    if ((await toolAudience(authHeader)) === 'estate') {
       return { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'miyagisanchez', version: '1.0.0' }, instructions: ESTATE_INSTRUCTIONS }
     }
     return {
@@ -4567,7 +4572,8 @@ async function handleMcpMethod(
 
   if (method === 'tools/list') {
     // A real estate agency's own credential gets its own short list (real-estate-agency S3); everybody else, the public one.
-    return { tools: (await agencyOf(authHeader)) ? ESTATE_TOOLS : TOOLS }
+    const audience = await toolAudience(authHeader)
+    return { tools: audience === 'estate' ? ESTATE_TOOLS : audience === 'both' ? [...TOOLS, ...ESTATE_TOOLS] : TOOLS }
   }
 
   // MCP resources — the about/why-sell story as a native resource.

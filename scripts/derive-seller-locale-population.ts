@@ -36,7 +36,7 @@ export const SELLER_SHARED_COPY = [
   // A real estate agency's panel: its refusals and what is missing to publish are written in these.
   'app/components/estate/CityPicker.tsx', 'app/components/estate/usePhotoUpload.ts', 'lib/estate/areas.ts', 'lib/estate/article.ts', 'lib/estate/catalog.ts',
   'app/(shell)/shop/manage/inmobiliaria/_components/labels.ts',
-  'lib/estate/inbox.ts', 'lib/estate/ml.ts', 'lib/estate/open.ts', 'lib/estate/operations.ts', 'lib/estate/property.ts', 'lib/estate/site.ts',
+  'lib/estate/inbox.ts', 'lib/estate/ml.ts', 'lib/estate/ml-state.ts', 'lib/estate/open.ts', 'lib/estate/operations.ts', 'lib/estate/property.ts', 'lib/estate/site.ts',
   'lib/business-shape.ts', 'lib/catalog-import.ts', 'lib/ensure-shop.ts', 'lib/event-seats.ts', 'lib/evento-preset.ts',
   'lib/listing-attributes.ts', 'lib/listing-readiness.ts', 'lib/manual-payment-state.ts', 'lib/notifications/preferences.ts',
   'lib/offers.ts', 'lib/opciones.ts', 'lib/order-urgency.ts', 'lib/personalization.ts', 'lib/pickup-appointment.ts',

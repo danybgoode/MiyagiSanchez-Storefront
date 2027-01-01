@@ -647,6 +647,7 @@ function PremiumFeaturesSection({ features, pageId }: { features: PremiumFeature
 }
 
 function SocialProofSection({ config }: { config: SellerAcquisitionPageConfig }) {
+  if (!config.socialTitle) return null // a page with nothing to say here showed an empty box
   return (
     <section aria-labelledby={`${config.pageId}-social-title`} style={{ marginBottom: 'var(--s-10)' }}>
       <div

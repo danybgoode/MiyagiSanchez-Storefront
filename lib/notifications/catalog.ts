@@ -138,6 +138,11 @@ export const COMMUNICATION_CATALOG: readonly CommunicationEntry[] = [
     sender: 'sendEstateLead', origin: 'lib/estate/inbox.ts', group: 'mensajes',
   },
   {
+    key: 'estate.alert_invite', trigger: 'Una inmobiliaria escribe un correo nuevo para sus avisos: se le pregunta a su dueño si los quiere.',
+    from: 'seller', to: 'seller', channels: ['email'], domain: 'mensajes',
+    sender: 'sendEstateAlertInvite', origin: 'lib/estate/alerts.ts', group: 'mensajes',
+  },
+  {
     key: 'estate.follow_ups', trigger: 'Cada mañana, si la inmobiliaria tiene contactos a los que dijo que llamaría ese día.',
     from: 'platform', to: 'seller', channels: ['email'], domain: 'mensajes',
     sender: 'sendEstateFollowUps', origin: 'lib/estate/inbox.ts', group: 'mensajes',

@@ -89,3 +89,10 @@ export const STATUSES = { draft: 'Borrador', published: 'Publicada', reserved: '
 export type Status = keyof typeof STATUSES
 
 export const has = <T extends object>(table: T, key: unknown): key is keyof T => typeof key === 'string' && Object.hasOwn(table, key)
+
+/** A copy without some fields. */
+export function omit<T extends object, K extends keyof T>(from: T, ...keys: K[]): Omit<T, K> {
+  const out = { ...from }
+  for (const k of keys) delete out[k]
+  return out
+}

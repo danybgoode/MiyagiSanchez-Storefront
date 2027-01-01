@@ -128,6 +128,8 @@ const LIMITS = {
   estate_lead: [8, HOUR],
   estate_lead_site: [200, HOUR],
   // Photos through a one-time link: 30 fit in a property, plus retries.
+  // Asking an address whether it wants an agency's alerts.
+  estate_invite: [10, HOUR],
   estate_photo: [90, HOUR],
 } as const satisfies Record<string, readonly [number, number]>
 
