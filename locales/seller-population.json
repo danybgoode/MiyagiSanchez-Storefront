@@ -4,6 +4,8 @@
     "app/(shell)/sell/(onboarding)/agente/AgenteIntakeClient.tsx",
     "app/(shell)/sell/(onboarding)/agente/page.tsx",
     "app/(shell)/sell/(onboarding)/bienvenida/page.tsx",
+    "app/(shell)/sell/(onboarding)/inmobiliaria/OpenEstate.tsx",
+    "app/(shell)/sell/(onboarding)/inmobiliaria/page.tsx",
     "app/(shell)/sell/(onboarding)/layout.tsx",
     "app/(shell)/sell/(onboarding)/puertas/page.tsx",
     "app/(shell)/sell/AttrsSection.tsx",
@@ -66,6 +68,31 @@
     "app/(shell)/shop/manage/eventos/[id]/page.tsx",
     "app/(shell)/shop/manage/import/ImportClient.tsx",
     "app/(shell)/shop/manage/import/page.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/_components/AddLead.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/_components/CopyButton.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/_components/EstateNav.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/_components/Thumb.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/_components/When.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/_components/fields.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/_components/labels.ts",
+    "app/(shell)/shop/manage/inmobiliaria/_components/usePanel.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/articulos/[id]/ArticleEditor.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/articulos/[id]/page.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/articulos/page.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/contactos/[id]/LeadDesk.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/contactos/[id]/page.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/page.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/portales/Links.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/portales/page.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/Editor.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/MapPicker.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/Photos.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/Share.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/page.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/propiedades/page.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/sitio/Areas.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/sitio/SiteForm.tsx",
+    "app/(shell)/shop/manage/inmobiliaria/sitio/page.tsx",
     "app/(shell)/shop/manage/layout.tsx",
     "app/(shell)/shop/manage/loading.tsx",
     "app/(shell)/shop/manage/mercadolibre/MercadoLibreStatus.tsx",
@@ -143,6 +170,15 @@
     "app/api/conversations/route.ts",
     "app/api/conversations/start/route.ts",
     "app/api/conversations/unread/route.ts",
+    "app/api/estate/cities/route.ts",
+    "app/api/estate/feeds/[name]/route.ts",
+    "app/api/estate/lead/route.ts",
+    "app/api/estate/open/route.ts",
+    "app/api/estate/panel/route.ts",
+    "app/api/estate/photos/[property]/route.ts",
+    "app/api/estate/robots/[slug]/route.ts",
+    "app/api/estate/sitemap/[slug]/route.ts",
+    "app/api/estate/upload/[token]/route.ts",
     "app/api/offers/[id]/buyer-respond/route.ts",
     "app/api/offers/[id]/respond/route.ts",
     "app/api/offers/route.ts",
@@ -240,6 +276,8 @@
     "app/api/stripe/connect/route.ts",
     "app/api/stripe/subscription-checkout/route.ts",
     "app/components/AgentHandoff.tsx",
+    "app/components/estate/CityPicker.tsx",
+    "app/components/estate/usePhotoUpload.ts",
     "components/ConnectAgentPanel.tsx",
     "components/SlugField.tsx",
     "components/SuccessCard.tsx",
@@ -250,6 +288,15 @@
     "lib/business-shape.ts",
     "lib/catalog-import.ts",
     "lib/ensure-shop.ts",
+    "lib/estate/areas.ts",
+    "lib/estate/article.ts",
+    "lib/estate/catalog.ts",
+    "lib/estate/inbox.ts",
+    "lib/estate/ml.ts",
+    "lib/estate/open.ts",
+    "lib/estate/operations.ts",
+    "lib/estate/property.ts",
+    "lib/estate/site.ts",
     "lib/event-seats.ts",
     "lib/evento-preset.ts",
     "lib/in-person/order-source.ts",
@@ -313,6 +360,29 @@
       "file": "app/(shell)/sell/(onboarding)/agente/page.tsx",
       "keys": [
         "s_6b459f40faa507f6"
+      ]
+    },
+    {
+      "file": "app/(shell)/sell/(onboarding)/inmobiliaria/OpenEstate.tsx",
+      "keys": [
+        "s_fbac1d2936f8059d",
+        "s_f3028588038f8e1c",
+        "s_c249b6ae4b863757",
+        "s_2c4dd1ca4f6cd526",
+        "s_4fcc5b1f4be6bcd1",
+        "s_7c15f8265b04a5f7",
+        "s_b6480b9848592d0d",
+        "s_e48aef98325302e8",
+        "s_00cc0bc7906c9c28",
+        "s_916ecffd702d5690",
+        "s_cb0ee1b05b23255d",
+        "s_24182331376976ee"
+      ]
+    },
+    {
+      "file": "app/(shell)/sell/(onboarding)/inmobiliaria/page.tsx",
+      "keys": [
+        "s_f678ecf8431e3c48"
       ]
     },
     {
@@ -1806,6 +1876,380 @@
       "file": "app/(shell)/shop/manage/import/page.tsx",
       "keys": [
         "s_9a75b6208fa7b0a9"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/_components/AddLead.tsx",
+      "keys": [
+        "s_0c3150455c49e5f3",
+        "s_bb9dbb406dcbd524",
+        "s_9959bd1df76cc286",
+        "s_c932287b1d1698de",
+        "s_c0c5775a04094e39",
+        "s_6fd8a051725140c5",
+        "s_9251c91b52d7f188",
+        "s_f1186abd0b8bec58"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/_components/CopyButton.tsx",
+      "keys": [
+        "s_d8dd878fb14359e9",
+        "s_ec5ec852a3556cc4"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/_components/EstateNav.tsx",
+      "keys": [
+        "s_04f58dc422f5393b",
+        "s_baf2c13e6ce7734c",
+        "s_f029b20f95d0f882",
+        "s_de05bf6ddd272d50",
+        "s_2b39361df203deb5",
+        "s_63934032f4f210ea",
+        "s_afc72d2ddaab8908",
+        "s_7271da3a6feb7a2c",
+        "s_3a40d56ba2e58b7c",
+        "s_c65a40334be3a9ad"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/_components/labels.ts",
+      "keys": [
+        "s_3cb02c35259ce620",
+        "s_da34705158a79888",
+        "s_9b73881b69ec5f3b",
+        "s_36b21267702e3e60",
+        "s_384619b1d3d90511",
+        "s_efe9bb0a54210571",
+        "s_083e659188d95968",
+        "s_95fa0c8c0f880d75",
+        "s_479bac2c97ec0648",
+        "s_069d9fe0de77566d",
+        "s_6547c5d5c1335df5",
+        "s_795e972fb1b04e87",
+        "s_1a12bdb8ddc13dc5",
+        "s_12cf092e488d686e",
+        "s_a6eea5064e30e666",
+        "s_6a40edf1fc87a29f"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/_components/usePanel.tsx",
+      "keys": [
+        "s_7a37f9b594ac3e5d",
+        "s_7c15f8265b04a5f7",
+        "s_5ea8d53a495ac754"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/articulos/[id]/ArticleEditor.tsx",
+      "keys": [
+        "s_a23e60a8d8d955bb",
+        "s_a947ceeb6f60e91a",
+        "s_8bbc6fa04e4e9dcc",
+        "s_474b28f85eb284cb",
+        "s_14bdfaf2face3a07",
+        "s_326fdfdb1a893767",
+        "s_731ddb0530addad2",
+        "s_603013017a5a6f60",
+        "s_a95e1151d1a57b8c",
+        "s_62ffb341ebc75275",
+        "s_4c08a5d5feb22ce2",
+        "s_7223117e2a660821",
+        "s_8024be668dd60fcb",
+        "s_0acbef13dc2dfdd0"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/articulos/[id]/page.tsx",
+      "keys": [
+        "s_5d562192f0c4bd42",
+        "s_a3aae39ca0703572",
+        "s_411eb0384e4ce5e0"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/articulos/page.tsx",
+      "keys": [
+        "s_04f58dc422f5393b",
+        "s_c8ca8b1a719ba5a0",
+        "s_9b73881b69ec5f3b",
+        "s_a918783b684ab7ca",
+        "s_22d7d8f16b9b4b26",
+        "s_4ce1fc3292ea60c8",
+        "s_f237af4b83d037fe"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/contactos/[id]/LeadDesk.tsx",
+      "keys": [
+        "s_12f12adca5681ca3",
+        "s_bb9dbb406dcbd524",
+        "s_5a21b1f17e279e9b",
+        "s_cf2daaf3663909d4",
+        "s_a9d09b2d2c049f2a",
+        "s_489141307fcaf507",
+        "s_c730911f554b51a6",
+        "s_50f5c16a27e56ad4",
+        "s_b1973f21c250aa0a",
+        "s_1fb1018fbcf381a3",
+        "s_5dd5142d05f9c1f5"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/contactos/[id]/page.tsx",
+      "keys": [
+        "s_5cb1cf9d81ee4b51",
+        "s_11c5fc889e4c793d",
+        "s_0b61df381e1b1d07",
+        "s_916fbec2e6ccafbe",
+        "s_2b5a252e60c7f0ca",
+        "s_93b2a9ef782cacd6",
+        "s_7ae9d418353b399f",
+        "s_48b09788c7237220",
+        "s_02abc0685201de97",
+        "s_57c18b3c2c317da4",
+        "s_d2af31712ead0414",
+        "s_551c0c9b123544d0",
+        "s_f1186abd0b8bec58",
+        "s_b1fb9a5ff194c493"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/page.tsx",
+      "keys": [
+        "s_3314bab6f92203dd",
+        "s_baf2c13e6ce7734c",
+        "s_99a6427a34ae9ee2",
+        "s_f7adcdedfa5e2d9e",
+        "s_54042c4792d61b22",
+        "s_1485d5ae233987aa",
+        "s_02f47caddf67c7a5",
+        "s_c4363c2fbc28ef16",
+        "s_f8f89fa5913122d5",
+        "s_bd02b9a7d71dac67",
+        "s_c89c2cfd8f994737"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/portales/Links.tsx",
+      "keys": [
+        "s_3565612520e9df9e",
+        "s_f3f09c93c5caaa0c",
+        "s_bb9dbb406dcbd524",
+        "s_08dab6446d0e6fae",
+        "s_abf63abeef1f4253"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/portales/page.tsx",
+      "keys": [
+        "s_d069478ea3ece14f",
+        "s_9b2402ccf73eaa56",
+        "s_849a22c8c8eff323",
+        "s_3d201ce98b0a858a",
+        "s_f1c676060a5fe0a9",
+        "s_ec51f203f5ea3b5a",
+        "s_76f36a9e9a94dbb2",
+        "s_7e6536705ab12d27",
+        "s_95fa0c8c0f880d75",
+        "s_d69ad334be078456",
+        "s_d80e400342465174",
+        "s_9cb5f91fea6caf80",
+        "s_de05bf6ddd272d50",
+        "s_782dcad0a4f66b28",
+        "s_f829df4319efe9a7",
+        "s_338075ea1de5b7f8",
+        "s_f48dc659257e32ac",
+        "s_2abfd27d5ed00617",
+        "s_b38d9d168c3aedf1"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/Editor.tsx",
+      "keys": [
+        "s_f35f9141f4427c34",
+        "s_982d3fc2b7f8b27c",
+        "s_d1c979d8d608a3cf",
+        "s_d88f38008ef4873d",
+        "s_c2507161a6713b55",
+        "s_ee00b96fff266fe2",
+        "s_16c4d63c659d413f",
+        "s_3a2f7a1e3f96c749",
+        "s_2cd1f7ed8702d9c2",
+        "s_0d8f10cf389e007f",
+        "s_8bbc6fa04e4e9dcc",
+        "s_53aded80d2f4a921",
+        "s_6c06c9c9cf91de06",
+        "s_0327aec1ee63fee6",
+        "s_14bdfaf2face3a07",
+        "s_7aeb28a0fdcdf1a9",
+        "s_81f9847c8899e93e",
+        "s_408c19c7679a1055",
+        "s_bf734ff69ad0c801",
+        "s_a83b9b7a3a2c705a",
+        "s_6a3215877ca87e77",
+        "s_542d689fc06b25e7",
+        "s_3d13b00d255a8a07",
+        "s_dfe351396787ef88",
+        "s_2148fe03153fe5f3",
+        "s_67e494d69c2d20d0",
+        "s_083e16b5ee8d1387",
+        "s_7d1e7176509b9b07",
+        "s_9c117cbc70c2caa1",
+        "s_d4b1d143e075317c",
+        "s_3ea4ef4c703fbff6",
+        "s_eb9114e8916fb3e0",
+        "s_731ddb0530addad2",
+        "s_ed64f5dd9695e8f3",
+        "s_fe9012cce6fd279c",
+        "s_c8dd4b2dba8b6ee9",
+        "s_b04331deba6e484e",
+        "s_667c72f74e1c2779",
+        "s_7356ccb1a81d12a2",
+        "s_92732c3ac8ddff8e",
+        "s_3a36ddad1cf9e1f3",
+        "s_a17ec30f90df8f28",
+        "s_fa963ed9a442a00d",
+        "s_4c08a5d5feb22ce2",
+        "s_7223117e2a660821",
+        "s_ec59b2950b797aea",
+        "s_1b8ae58f91fd1a17",
+        "s_0acbef13dc2dfdd0",
+        "s_45cce660437bc914",
+        "s_011538eed4acbcd1"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/MapPicker.tsx",
+      "keys": [
+        "s_3aa1970d859b1925",
+        "s_d9865e34c2d64dd1",
+        "s_89c6444a41b677f2",
+        "s_2e16dab3f14fb46b",
+        "s_507879fc07eec154",
+        "s_25c0c91fb024289f",
+        "s_cf2888c3b227869b",
+        "s_130a00dae48562a4"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/Photos.tsx",
+      "keys": [
+        "s_6997498fa86bff0c",
+        "s_ef8226bb56e8b878",
+        "s_cbbba360eb60dd04",
+        "s_89e4961d9b449c32",
+        "s_91b44dbfbcad21e7",
+        "s_08bcc2995a9d9d6d",
+        "s_6c55806376abf353",
+        "s_1ce80078b21e6f23",
+        "s_3595ee17dbdec6a5",
+        "s_2cc08ccada233084",
+        "s_aa91adc9a7988271"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/Share.tsx",
+      "keys": [
+        "s_859b00ae186cf865",
+        "s_5206533ea0d28ac2",
+        "s_dd581af0aa46a501",
+        "s_52ef851a82478d52",
+        "s_8bbc6fa04e4e9dcc",
+        "s_d41f5b4977ee05c6",
+        "s_d2f84f03ae486f20",
+        "s_607b77805ff9aa30",
+        "s_bad57ef7837c8e6b",
+        "s_fe6ec869beb771df",
+        "s_7e807673dafac125",
+        "s_254432bc2b0e395e",
+        "s_0d61e028a88e813f",
+        "s_38d6fa9bff0688da",
+        "s_6a40edf1fc87a29f"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/propiedades/[id]/page.tsx",
+      "keys": [
+        "s_127e9d676eaba791",
+        "s_dba5f1e7202f4429",
+        "s_30d1a8cd45b235e9",
+        "s_b18317727ed65fb7"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/propiedades/page.tsx",
+      "keys": [
+        "s_2a7af26bbd7e50a5",
+        "s_893f9c4137b74da6",
+        "s_8bcceaada94718e8",
+        "s_ba14450ab7cf54ec",
+        "s_0d8f10cf389e007f",
+        "s_bc491f36533529e7",
+        "s_95fa0c8c0f880d75",
+        "s_2b39361df203deb5",
+        "s_e9e2171c3dbfcf35",
+        "s_30d1a8cd45b235e9"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/sitio/Areas.tsx",
+      "keys": [
+        "s_a2f2fa91828da843",
+        "s_532b45fced256dcf",
+        "s_bb9dbb406dcbd524",
+        "s_fed34f0449c27518",
+        "s_243c9ffe9215c9ce",
+        "s_f6abad3d75e716bf",
+        "s_916ecffd702d5690",
+        "s_4a634221c80a55e5",
+        "s_ec6f4b13d55eac3e"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/sitio/SiteForm.tsx",
+      "keys": [
+        "s_23fceba2a0feca4a",
+        "s_ebfa2d046fba5461",
+        "s_5a92b051730121aa",
+        "s_4a52a2d7246914c0",
+        "s_d1a52da285f9f478",
+        "s_9964dbc288358493",
+        "s_910d03e56f8d0d7b",
+        "s_a947ceeb6f60e91a",
+        "s_8bbc6fa04e4e9dcc",
+        "s_0f896d5b15f18486",
+        "s_5f93bc97c4e779da",
+        "s_e175fa71e6d01f7c",
+        "s_43facaff436164ce",
+        "s_d171e8902761cf08",
+        "s_14bdfaf2face3a07",
+        "s_ef14b903c5a92775",
+        "s_c0cbe4293326b932",
+        "s_24dbf8965b1a3d46",
+        "s_e48aef98325302e8",
+        "s_1e02489f1c0ec146",
+        "s_73c8f683a8568035",
+        "s_cb0ee1b05b23255d",
+        "s_8d15d0fd55b0a4c7",
+        "s_92aec77fb16ba363",
+        "s_4cb0aeb304b8ce10",
+        "s_97838ff10147740b",
+        "s_a8483cb7548fb8c5",
+        "s_f1186abd0b8bec58",
+        "s_343cf8b738d33b1b",
+        "s_200922014753a8a6",
+        "s_cba80a6e0434cfbd",
+        "s_89cd16c6e2ba45c0"
+      ]
+    },
+    {
+      "file": "app/(shell)/shop/manage/inmobiliaria/sitio/page.tsx",
+      "keys": [
+        "s_f029b20f95d0f882",
+        "s_c1d6a4d849232bb0"
       ]
     },
     {
@@ -3452,6 +3896,34 @@
       ]
     },
     {
+      "file": "app/api/estate/open/route.ts",
+      "keys": [
+        "s_b6480b9848592d0d"
+      ]
+    },
+    {
+      "file": "app/api/estate/panel/route.ts",
+      "keys": [
+        "s_78f2477b3bf44041",
+        "s_740614f6c31b3e99",
+        "s_7145ccb4955725ea",
+        "s_5ea8d53a495ac754"
+      ]
+    },
+    {
+      "file": "app/api/estate/photos/[property]/route.ts",
+      "keys": [
+        "s_7b1b843d9b00dc06"
+      ]
+    },
+    {
+      "file": "app/api/estate/upload/[token]/route.ts",
+      "keys": [
+        "s_6c1a836035256dd9",
+        "s_048c170d64e7089e"
+      ]
+    },
+    {
       "file": "app/api/offers/[id]/buyer-respond/route.ts",
       "keys": [
         "s_9b5fc77ee4648337",
@@ -4349,6 +4821,13 @@
       ]
     },
     {
+      "file": "app/components/estate/usePhotoUpload.ts",
+      "keys": [
+        "s_22d5aaabbe07d3bb",
+        "s_edf086ca014c23c7"
+      ]
+    },
+    {
       "file": "components/ConnectAgentPanel.tsx",
       "keys": [
         "s_e3715445b1b210c8",
@@ -4540,6 +5019,207 @@
         "s_13f8cc158ee38309",
         "s_75ffa5937c6796f9",
         "s_438323ea4cd18dc4"
+      ]
+    },
+    {
+      "file": "lib/estate/areas.ts",
+      "keys": [
+        "s_ea95aee253d189a7",
+        "s_432ca175c73aa8ca",
+        "s_2ea1e58f80e71cb4",
+        "s_2059c542b7604245"
+      ]
+    },
+    {
+      "file": "lib/estate/article.ts",
+      "keys": [
+        "s_2436865335060f61",
+        "s_3f8614930ef5a217"
+      ]
+    },
+    {
+      "file": "lib/estate/catalog.ts",
+      "keys": [
+        "s_cceacb225cedd672",
+        "s_484f25a8ba2307bd",
+        "s_90b27061762c99a0",
+        "s_a4b5d7fa9fbfa572",
+        "s_884365952a69c91e",
+        "s_82db8bf9b6a4644d",
+        "s_9783d934e8b03cd8",
+        "s_6ba68dfc197757c4",
+        "s_e9ba72e663bcf675",
+        "s_5e21378b77314923",
+        "s_2a4bd24d2f3f5fd8",
+        "s_9a33432b005f80ba",
+        "s_ff24469a0d80f9c5",
+        "s_3d6b0589b7bc99d2",
+        "s_f746ac7cd5c5a1d4",
+        "s_dbf22bad870e01db",
+        "s_8dedf038468855aa",
+        "s_afb6d82ce37ae7cc",
+        "s_36b21267702e3e60",
+        "s_428b66aba8568a2f",
+        "s_384619b1d3d90511",
+        "s_ce46a5e41ee7b6e9",
+        "s_5ba605fa4a8a26e1",
+        "s_e5c71b53f1bb47e9",
+        "s_4695dca246f054d5",
+        "s_fdf9901dc35dcea7",
+        "s_ab402c55cea0234d",
+        "s_058e800bcbea1260",
+        "s_efe9bb0a54210571",
+        "s_1315117c54e70619",
+        "s_badcb1c0c822d288",
+        "s_50233277b496003b",
+        "s_42c37c0fb1f94b79",
+        "s_58ae414fd419b719",
+        "s_72f6bff4b0091a68",
+        "s_b8e2754bd742d23f",
+        "s_fd8b1814147a5b4f",
+        "s_083e659188d95968",
+        "s_1773804f6e89b8a9",
+        "s_3b769dde8dfefd47",
+        "s_aee18f97e909f6b8",
+        "s_9137cf9faf5d2e16",
+        "s_479bac2c97ec0648",
+        "s_069d9fe0de77566d",
+        "s_3f4aef73e9b921c7",
+        "s_c13d99d78b3c6a91",
+        "s_f8ad1f8cedb79185",
+        "s_e25d47b2f989f99a",
+        "s_0f8152f6faad839d",
+        "s_8b327f9411dc599b",
+        "s_ef5656e708362213",
+        "s_d05d3024f46c4007",
+        "s_b30cacabcfdffb1d",
+        "s_391bd99d97db5629",
+        "s_7fa4df0c684a6cec",
+        "s_081b590f6016e672",
+        "s_16586eaca3a9a779",
+        "s_1a12bdb8ddc13dc5",
+        "s_afad4c579e50189c",
+        "s_aead050ab9d414e7",
+        "s_a6eea5064e30e666",
+        "s_ee704ac5abfb7a71"
+      ]
+    },
+    {
+      "file": "lib/estate/inbox.ts",
+      "keys": [
+        "s_6ded15a271503d94",
+        "s_24f0a42a9869f16a",
+        "s_f18ea736748b7f99",
+        "s_59f795c13b943b3f",
+        "s_c4dc040a07c5c304",
+        "s_da6f864d0ff13520",
+        "s_6a67acd7629158ed",
+        "s_aef450dc78eac12f"
+      ]
+    },
+    {
+      "file": "lib/estate/open.ts",
+      "keys": [
+        "s_faf8a3d3060839b3",
+        "s_4d6daed3c41c1d5b",
+        "s_c0a4e6c279107d99",
+        "s_7362431f63d470f0",
+        "s_b6480b9848592d0d",
+        "s_8490050250bf75ab",
+        "s_30897feac072a45d"
+      ]
+    },
+    {
+      "file": "lib/estate/operations.ts",
+      "keys": [
+        "s_d0c25d89017e329d",
+        "s_c24fe9c5fe3a7af5",
+        "s_9eb25a5af6b5fda9",
+        "s_e5af2c04e21aa859",
+        "s_bf98e168436c218e",
+        "s_d37a02972c7ad2d8",
+        "s_c18bfc483c7219e2",
+        "s_9aad1c0c69f0d83c",
+        "s_80ef921e3998e063",
+        "s_bf001556de7460df",
+        "s_8cb585a4a11e6a4f",
+        "s_8912fce0a31e3662",
+        "s_7a37f9b594ac3e5d",
+        "s_68a6a73aa641cf8c",
+        "s_4d0862539d5a001e",
+        "s_d00cb586e697b61f",
+        "s_9ff0ea4663f76f19",
+        "s_1c69ccd947718433",
+        "s_d020eb074eb02739",
+        "s_aea8536eaf56253b",
+        "s_7b1b843d9b00dc06",
+        "s_ee2ee55b0ce3538c",
+        "s_3f88850d85737f6e",
+        "s_b46601db3d9c48f9",
+        "s_5ea8d53a495ac754",
+        "s_f904a7c05e5efc0e",
+        "s_cee4673d8c9193ee",
+        "s_09213199e1ceb792",
+        "s_aad10ece23b16dac",
+        "s_eddbf089c53edeb4",
+        "s_d9c68c720c66d5a6",
+        "s_ab6e18c98260437d",
+        "s_a5d47a4311d759db",
+        "s_073c1634c496cdb6",
+        "s_2937013f21818106",
+        "s_6f0d97337a4e0b00"
+      ]
+    },
+    {
+      "file": "lib/estate/property.ts",
+      "keys": [
+        "s_799928fbeb9b7dbe",
+        "s_87e4e71154b804e3",
+        "s_b5081ff3bf35e464",
+        "s_8f10a9fb83f7f7ec",
+        "s_62acf02d4224c1cf",
+        "s_728c7f681d23d623",
+        "s_23e93220e671d5e7",
+        "s_e68cc253f890e7f4",
+        "s_2f576dfee22fd960",
+        "s_188b3aae87125fa7",
+        "s_c488d57a0003549c",
+        "s_bcba5b7025d66359",
+        "s_67c56481ca6b09f7",
+        "s_ab1c17d74f3245a8",
+        "s_18c99a86c3cb215e",
+        "s_2104196c637aada4",
+        "s_91a2f45fa853297d",
+        "s_a115fd6b7881d9f1",
+        "s_dde1671262dff732",
+        "s_b3077000a25e0026",
+        "s_47ad8beebf0cbe4b",
+        "s_19cb693fb738b78e",
+        "s_8dabf6c14f245dff",
+        "s_2d7d70dbd1cdcb72",
+        "s_ac88372f5b47ea64",
+        "s_b04e5ea201bb040c",
+        "s_c0d03c1239e01842",
+        "s_29b951b73e408840",
+        "s_a6fffccf2d95e20b",
+        "s_254bf45419f23ecd"
+      ]
+    },
+    {
+      "file": "lib/estate/site.ts",
+      "keys": [
+        "s_74168ef1715cf90a",
+        "s_edccfe5017416276",
+        "s_8e55fd594c8226db",
+        "s_faf8a3d3060839b3",
+        "s_95823fb6a6f636e0",
+        "s_a36576ec840fbf49",
+        "s_81eb3a248b286315",
+        "s_eddbf089c53edeb4",
+        "s_42c2dacd34e2f88c",
+        "s_6049579ae31a175e",
+        "s_c559a8ff4aa52568",
+        "s_1d7cca400bc64230"
       ]
     },
     {
@@ -5209,6 +5889,14 @@
       "source": "Esperando el pago…"
     },
     {
+      "key": "s_00cc0bc7906c9c28",
+      "source": "Puedes elegir varias ciudades. Después agregas colonias o zonas."
+    },
+    {
+      "key": "s_011538eed4acbcd1",
+      "source": "Volver a ponerla en venta"
+    },
+    {
       "key": "s_01163dad846525c0",
       "source": "para conectar tu tienda."
     },
@@ -5277,6 +5965,10 @@
       "source": "Envío manual"
     },
     {
+      "key": "s_02abc0685201de97",
+      "source": "Llamar"
+    },
+    {
       "key": "s_02bf333e47d50c20",
       "source": "Traer productos"
     },
@@ -5285,12 +5977,20 @@
       "source": "Añade un botón “Escribir por WhatsApp” en cada anuncio."
     },
     {
+      "key": "s_02f47caddf67c7a5",
+      "source": "No hay contactos en esta etapa."
+    },
+    {
       "key": "s_0304bdb3a0d93208",
       "source": "Obligatorio"
     },
     {
       "key": "s_030fba80755e490c",
       "source": "Aún no hay suscriptores."
+    },
+    {
+      "key": "s_0327aec1ee63fee6",
+      "source": "Guarda primero los datos. Después subes las fotos."
     },
     {
       "key": "s_0344b48c3f7d7d33",
@@ -5365,6 +6065,10 @@
       "source": "Recibes el pago"
     },
     {
+      "key": "s_048c170d64e7089e",
+      "source": "Son muchas fotos seguidas. Espera un poco."
+    },
+    {
       "key": "s_04bee8b45f60bdb9",
       "source": "Código postal no encontrado."
     },
@@ -5375,6 +6079,10 @@
     {
       "key": "s_04dab5c58a0d04ce",
       "source": "No pudimos leer tus preguntas ahora. Inténtalo de nuevo en un momento."
+    },
+    {
+      "key": "s_04f58dc422f5393b",
+      "source": "Artículos"
     },
     {
       "key": "s_04f8f3d40a385cad",
@@ -5399,6 +6107,10 @@
     {
       "key": "s_058b3fac6ce83d9d",
       "source": "(máx. {0})"
+    },
+    {
+      "key": "s_058e800bcbea1260",
+      "source": "En fideicomiso"
     },
     {
       "key": "s_059c3fa760b652c7",
@@ -5465,6 +6177,10 @@
       "source": "Agrupa los anuncios de"
     },
     {
+      "key": "s_073c1634c496cdb6",
+      "source": "status"
+    },
+    {
       "key": "s_073dd2fe9f3b6a20",
       "source": "Ingreso"
     },
@@ -5513,6 +6229,14 @@
       "source": "Cuando un comprador solicita una devolución."
     },
     {
+      "key": "s_083e16b5ee8d1387",
+      "source": "Para publicarla falta:"
+    },
+    {
+      "key": "s_083e659188d95968",
+      "source": "Lo agregaste tú"
+    },
+    {
       "key": "s_08415e0264838d4d",
       "source": "Resolver con tu agente IA"
     },
@@ -5545,8 +6269,16 @@
       "source": "Margen objetivo:"
     },
     {
+      "key": "s_08bcc2995a9d9d6d",
+      "source": "Mover después"
+    },
+    {
       "key": "s_08cd756e5f767071",
       "source": "Publicar en ML"
+    },
+    {
+      "key": "s_08dab6446d0e6fae",
+      "source": "Enlace"
     },
     {
       "key": "s_08f271887ce94707",
@@ -5555,6 +6287,10 @@
     {
       "key": "s_09073b824c74f905",
       "source": "Online / Remoto"
+    },
+    {
+      "key": "s_09213199e1ceb792",
+      "source": "Publicada en Mercado Libre."
     },
     {
       "key": "s_09275cca4ada6175",
@@ -5625,6 +6361,10 @@
       "source": "Los compradores pueden escribirte directamente al correo de tu cuenta."
     },
     {
+      "key": "s_0acbef13dc2dfdd0",
+      "source": "Ver en mi sitio"
+    },
+    {
       "key": "s_0ae9516298c2af8c",
       "source": "El JSON debe ser un arreglo de productos ([ … ])."
     },
@@ -5635,6 +6375,10 @@
     {
       "key": "s_0b49ed3685b768b5",
       "source": "3 · Logo y fotos"
+    },
+    {
+      "key": "s_0b61df381e1b1d07",
+      "source": "Correo"
     },
     {
       "key": "s_0b79d047dd7ffd17",
@@ -5659,6 +6403,10 @@
     {
       "key": "s_0c1016569e156c99",
       "source": "el bloque \"presentation\" debe ser un objeto"
+    },
+    {
+      "key": "s_0c3150455c49e5f3",
+      "source": "Agregar contacto"
     },
     {
       "key": "s_0c7d790ef39c7f91",
@@ -5715,6 +6463,10 @@
     {
       "key": "s_0d8c9a70c753b02e",
       "source": "Quitar valor"
+    },
+    {
+      "key": "s_0d8f10cf389e007f",
+      "source": "Ejemplo"
     },
     {
       "key": "s_0dc50abdac17f8fb",
@@ -5795,6 +6547,14 @@
     {
       "key": "s_0f56628a950984b2",
       "source": "Redpack"
+    },
+    {
+      "key": "s_0f8152f6faad839d",
+      "source": "Penthouses"
+    },
+    {
+      "key": "s_0f896d5b15f18486",
+      "source": "Estos códigos te los da quien lleva tu publicidad."
     },
     {
       "key": "s_0f9a7451f0a52304",
@@ -5913,6 +6673,10 @@
       "source": "Ver mi tienda"
     },
     {
+      "key": "s_11c5fc889e4c793d",
+      "source": "Contacto — Tu inmobiliaria"
+    },
+    {
       "key": "s_11d1fe9ee2f3ed84",
       "source": "No encontramos productos con ese nombre."
     },
@@ -5953,6 +6717,10 @@
       "source": "Para piezas"
     },
     {
+      "key": "s_127e9d676eaba791",
+      "source": "Nueva propiedad"
+    },
+    {
       "key": "s_128e2241d958aa5a",
       "source": "Enviar propuesta"
     },
@@ -5973,8 +6741,24 @@
       "source": "Sin devoluciones"
     },
     {
+      "key": "s_12cf092e488d686e",
+      "source": "Vendida"
+    },
+    {
       "key": "s_12d9b0ce50b7bc6f",
       "source": "Paquetería"
+    },
+    {
+      "key": "s_12f12adca5681ca3",
+      "source": "Borrar contacto"
+    },
+    {
+      "key": "s_130a00dae48562a4",
+      "source": "© OpenStreetMap"
+    },
+    {
+      "key": "s_1315117c54e70619",
+      "source": "Estudio"
     },
     {
       "key": "s_135a834d6aa2190a",
@@ -6061,6 +6845,10 @@
       "source": "Seleccionar todos los visibles"
     },
     {
+      "key": "s_1485d5ae233987aa",
+      "source": "Las personas que te buscan desde tu sitio y desde Mercado Libre, y las que agregues tú."
+    },
+    {
       "key": "s_149ef5d0c064112e",
       "source": "¿Es seguro compartir mi CLABE interbancaria con compradores en línea en México? ¿Qué puede hacer alguien con mi CLABE? Verifica con información oficial del sistema SPEI del Banco de México: https://www.banxico.org.mx/sistemas-de-pago/spei.html — ¿Es reversible una transferencia SPEI? ¿Qué riesgos tiene este método de pago para el vendedor?"
     },
@@ -6129,6 +6917,10 @@
       "source": "¡Listo!"
     },
     {
+      "key": "s_16586eaca3a9a779",
+      "source": "Terrenos"
+    },
+    {
       "key": "s_167f8a1cb44fabd8",
       "source": "Para activar este anuncio configura {0}. Ve a Mi tienda → Configuración → Pagos y Envíos."
     },
@@ -6143,6 +6935,10 @@
     {
       "key": "s_16b4010e2ad91e1a",
       "source": "El comprador verá solo pago directo (SPEI / efectivo) — necesitas un método de pago manual configurado para publicar."
+    },
+    {
+      "key": "s_16c4d63c659d413f",
+      "source": "Descripción en inglés"
     },
     {
       "key": "s_16f7b5d0cbe45c37",
@@ -6233,6 +7029,10 @@
       "source": "Copia y pega la key aquí arriba"
     },
     {
+      "key": "s_188b3aae87125fa7",
+      "source": "al menos una foto"
+    },
+    {
       "key": "s_18940555fb47b80e",
       "source": "Propusiste una nueva hora."
     },
@@ -6251,6 +7051,10 @@
     {
       "key": "s_18c8b281c38cf909",
       "source": "Tu dominio aún no apunta a nosotros — última comprobación:"
+    },
+    {
+      "key": "s_18c99a86c3cb215e",
+      "source": "el precio en pesos (la ley pide pesos; los dólares son opcionales)"
     },
     {
       "key": "s_18d9579cd6576555",
@@ -6303,6 +7107,14 @@
     {
       "key": "s_19bbc77593f43a82",
       "source": "No se pudo cambiar el slug."
+    },
+    {
+      "key": "s_19cb693fb738b78e",
+      "source": "las recámaras"
+    },
+    {
+      "key": "s_1a12bdb8ddc13dc5",
+      "source": "Tu sitio"
     },
     {
       "key": "s_1a26122fb72a353b",
@@ -6409,6 +7221,10 @@
       "source": "Conecta tu cuenta de Mercado Pago para aceptar tarjeta, OXXO, wallet y meses sin intereses. El dinero llega directo a tu cuenta — sin comisiones de plataforma."
     },
     {
+      "key": "s_1b8ae58f91fd1a17",
+      "source": "Venta y entrega"
+    },
+    {
       "key": "s_1b9a9bfbb32dd16e",
       "source": "Precio por combinación ("
     },
@@ -6461,6 +7277,10 @@
       "source": "Crear con IA"
     },
     {
+      "key": "s_1c69ccd947718433",
+      "source": "Mercado Libre no aceptó la descripción: {0}"
+    },
+    {
       "key": "s_1ce0cee583e62ea2",
       "source": "NOMBRE"
     },
@@ -6485,6 +7305,10 @@
       "source": "Instrucciones (opcional)"
     },
     {
+      "key": "s_1d7cca400bc64230",
+      "source": "Revisa tu {0}."
+    },
+    {
       "key": "s_1d9a5bd66efc0cce",
       "source": "· comisión ML no disponible, estimando sin ella"
     },
@@ -6499,6 +7323,10 @@
     {
       "key": "s_1de84b69756a248e",
       "source": "Esperando tu respuesta"
+    },
+    {
+      "key": "s_1e02489f1c0ec146",
+      "source": "Permitir que Google muestre mi sitio en sus resultados."
     },
     {
       "key": "s_1e2a692fb995032e",
@@ -6569,6 +7397,10 @@
       "source": "Ej. Puedes enviar el artículo a la dirección que te indiqué por correo."
     },
     {
+      "key": "s_1fb1018fbcf381a3",
+      "source": "Recordarme el día"
+    },
+    {
       "key": "s_1fb70c4b278acf33",
       "source": "Ej. No pude conseguir el artículo, te reembolso el total. ¡Disculpa la molestia!"
     },
@@ -6593,6 +7425,10 @@
       "source": "Costo"
     },
     {
+      "key": "s_200922014753a8a6",
+      "source": "Tus datos"
+    },
+    {
       "key": "s_203cfbec13e34af9",
       "source": "Copilot de configuración"
     },
@@ -6609,6 +7445,10 @@
       "source": "Cargando…"
     },
     {
+      "key": "s_2059c542b7604245",
+      "source": "Máximo {0} zonas."
+    },
+    {
       "key": "s_20ab386d12d982bd",
       "source": "Ver"
     },
@@ -6619,6 +7459,10 @@
     {
       "key": "s_20d822a6ebb7a03e",
       "source": "Tu URL anterior seguirá redirigiendo aquí por 90 días."
+    },
+    {
+      "key": "s_2104196c637aada4",
+      "source": "el punto en el mapa"
     },
     {
       "key": "s_21123a770684a817",
@@ -6639,6 +7483,10 @@
     {
       "key": "s_21467ce944e08e64",
       "source": "Todo lo que vendo aquí lo hizo, lo diseñó o lo encontró una persona. Nada de arte hecho con IA ni dropshipping."
+    },
+    {
+      "key": "s_2148fe03153fe5f3",
+      "source": "Mostrar el punto exacto. Si no, tu sitio enseña una zona aproximada."
     },
     {
       "key": "s_214cb22a18b368e2",
@@ -6713,6 +7561,14 @@
       "source": "Para artículos hechos a mano o stock bajo"
     },
     {
+      "key": "s_22d5aaabbe07d3bb",
+      "source": "No se pudo guardar la foto."
+    },
+    {
+      "key": "s_22d7d8f16b9b4b26",
+      "source": "Lo que escribes sobre tus zonas ayuda a que te encuentren en Google."
+    },
+    {
       "key": "s_22f067cf9e0581a7",
       "source": "Eliminando…"
     },
@@ -6769,6 +7625,14 @@
       "source": "Algunos productos aún no se pueden pagar"
     },
     {
+      "key": "s_23e93220e671d5e7",
+      "source": "No reconozco la zona. Tus zonas: {0}. Puedes agregar otra en «Mi sitio»."
+    },
+    {
+      "key": "s_23fceba2a0feca4a",
+      "source": "AW-000000000"
+    },
+    {
       "key": "s_23ffb4c630065d90",
       "source": "Pedidos que esperan su pago, sin contar aquí:"
     },
@@ -6777,8 +7641,16 @@
       "source": "Estado inválido."
     },
     {
+      "key": "s_24182331376976ee",
+      "source": "Teléfono con WhatsApp"
+    },
+    {
       "key": "s_243130067876b436",
       "source": "Monto inválido."
+    },
+    {
+      "key": "s_2436865335060f61",
+      "source": "Escribe el texto en español."
     },
     {
       "key": "s_2437d9a2394f9152",
@@ -6787,6 +7659,10 @@
     {
       "key": "s_243bed4e005553be",
       "source": "Tipo: CNAME · Nombre: (vacío o @) · Datos: {0}"
+    },
+    {
+      "key": "s_243c9ffe9215c9ce",
+      "source": "Déjalo vacío para usar el nombre de la ciudad."
     },
     {
       "key": "s_24571fb61bda9aa9",
@@ -6833,8 +7709,16 @@
       "source": "Entrega"
     },
     {
+      "key": "s_24dbf8965b1a3d46",
+      "source": "Lunes a sábado, 9 a 18 h"
+    },
+    {
       "key": "s_24ece3a4b360aec8",
       "source": "Publica un anuncio de tipo Suscripción para comenzar."
+    },
+    {
+      "key": "s_24f0a42a9869f16a",
+      "source": "Pidió tu teléfono."
     },
     {
       "key": "s_24f805e7e7211ebc",
@@ -6853,12 +7737,24 @@
       "source": "Vencido"
     },
     {
+      "key": "s_254432bc2b0e395e",
+      "source": "Publícala primero en tu sitio."
+    },
+    {
+      "key": "s_254bf45419f23ecd",
+      "source": "{0} de terreno"
+    },
+    {
       "key": "s_2596761b5b9eb03d",
       "source": "Anuncio no encontrado o no disponible."
     },
     {
       "key": "s_25b4994fae28c7c5",
       "source": "Generar nueva URL"
+    },
+    {
+      "key": "s_25c0c91fb024289f",
+      "source": "O pega aquí las coordenadas de Google Maps"
     },
     {
       "key": "s_25f603e65e0c569e",
@@ -7017,6 +7913,10 @@
       "source": "Cuenta algo, con o sin fotos."
     },
     {
+      "key": "s_2937013f21818106",
+      "source": "update"
+    },
+    {
       "key": "s_293f823089456797",
       "source": "+ Agregar valor"
     },
@@ -7047,6 +7947,10 @@
     {
       "key": "s_2994a1e5675b26ab",
       "source": "Te da el enlace de tu catálogo, su PDF y el feed para Instagram y WhatsApp."
+    },
+    {
+      "key": "s_29b951b73e408840",
+      "source": "si está amueblada"
     },
     {
       "key": "s_29ba5727c91940f6",
@@ -7085,6 +7989,10 @@
       "source": "Historial sólido de compras y cuenta establecida."
     },
     {
+      "key": "s_2a4bd24d2f3f5fd8",
+      "source": "Cancha de tenis"
+    },
+    {
       "key": "s_2a5af9b577b6d49f",
       "source": "Haz la transferencia y marca \"Ya transferí\""
     },
@@ -7095,6 +8003,10 @@
     {
       "key": "s_2a657d94e879e2ce",
       "source": "Redes sociales"
+    },
+    {
+      "key": "s_2a7af26bbd7e50a5",
+      "source": "Agrega tu primera propiedad. Se guarda como borrador hasta que tú la publiques."
     },
     {
       "key": "s_2a88d492dd01e575",
@@ -7113,6 +8025,10 @@
       "source": "Tipo de descuento"
     },
     {
+      "key": "s_2abfd27d5ed00617",
+      "source": "Un solo enlace, gratis. Mándalo una vez a hola@proppit.mx, di que es de tu inmobiliaria, y ellos leen tus propiedades todos los días."
+    },
+    {
       "key": "s_2af01f2aa3c86179",
       "source": "Mensajes"
     },
@@ -7123,6 +8039,10 @@
     {
       "key": "s_2b0957f0e43867e7",
       "source": "Ej. Somos una tienda familiar en Monterrey especializada en calcomanías y stickers desde 2019…"
+    },
+    {
+      "key": "s_2b39361df203deb5",
+      "source": "Propiedades"
     },
     {
       "key": "s_2b401139a13b3741",
@@ -7139,6 +8059,10 @@
     {
       "key": "s_2b58b818be75efd0",
       "source": "Tocar el timbre del 3er piso"
+    },
+    {
+      "key": "s_2b5a252e60c7f0ca",
+      "source": "Escribir un correo"
     },
     {
       "key": "s_2b5b539ac46cff32",
@@ -7161,6 +8085,10 @@
       "source": "Selecciona una categoría…"
     },
     {
+      "key": "s_2c4dd1ca4f6cd526",
+      "source": "Dónde vendes"
+    },
+    {
       "key": "s_2c875c2d07f9c202",
       "source": "el bloque \"scheduling\" debe tener un arreglo \"links\""
     },
@@ -7173,8 +8101,16 @@
       "source": "Este es un dominio raíz (sin &quot;www&quot;): tu proveedor de DNS necesita soportar un registro CNAME (o ALIAS/ANAME) en la raíz — la mayoría de los proveedores modernos lo permiten (Cloudflare, y muchos otros vía &quot;flattening&quot;)."
     },
     {
+      "key": "s_2cc08ccada233084",
+      "source": "Subiendo fotos:"
+    },
+    {
       "key": "s_2cc75fb13c94d362",
       "source": "Trae tu catálogo de Shopify a tu tienda Miyagi. Revisa la lista y el reporte de paridad antes de importar."
+    },
+    {
+      "key": "s_2cd1f7ed8702d9c2",
+      "source": "Dónde está"
     },
     {
       "key": "s_2cd7c7a29f9a7a74",
@@ -7213,6 +8149,10 @@
       "source": "El comprador espera que te contactes para acordar cómo y cuándo recibe el artículo. Tienes 24 h para escribirle."
     },
     {
+      "key": "s_2d7d70dbd1cdcb72",
+      "source": "los medios baños"
+    },
+    {
       "key": "s_2d8220ea5620abf5",
       "source": "handling_fee_cents inválido"
     },
@@ -7245,6 +8185,10 @@
       "source": "Ya transferí"
     },
     {
+      "key": "s_2e16dab3f14fb46b",
+      "source": "Mapa: usa las flechas para moverlo"
+    },
+    {
       "key": "s_2e268754eab2b528",
       "source": "No tienes colecciones — créalas en Catálogo → Colecciones."
     },
@@ -7267,6 +8211,10 @@
     {
       "key": "s_2e822938392501e5",
       "source": "Conectar Mercado Libre"
+    },
+    {
+      "key": "s_2ea1e58f80e71cb4",
+      "source": "La zona «{0}» está repetida."
     },
     {
       "key": "s_2ead31ca85fe91ab",
@@ -7319,6 +8267,10 @@
     {
       "key": "s_2f5684665ca25376",
       "source": "Cada nivel necesita un precio mayor a 0."
+    },
+    {
+      "key": "s_2f576dfee22fd960",
+      "source": "Revisa {0}: debe ser un número entre {1} y {2}."
     },
     {
       "key": "s_2f6e02783a525285",
@@ -7391,6 +8343,10 @@
     {
       "key": "s_30711f63ffa036ea",
       "source": "Cargando tu llave…"
+    },
+    {
+      "key": "s_30897feac072a45d",
+      "source": "Tu tienda ya vende productos y seguiría siendo una tienda. Escríbenos y te abrimos otra para la inmobiliaria, con la misma cuenta."
     },
     {
       "key": "s_309cf118e33746f1",
@@ -7485,6 +8441,10 @@
       "source": "hábil"
     },
     {
+      "key": "s_3314bab6f92203dd",
+      "source": "Agregar teléfono"
+    },
+    {
       "key": "s_331cc735c66587f2",
       "source": "Reembolso emitido al comprador"
     },
@@ -7495,6 +8455,10 @@
     {
       "key": "s_337d49b00c7b7d12",
       "source": "100% gratis"
+    },
+    {
+      "key": "s_338075ea1de5b7f8",
+      "source": "Publicas desde la ficha de cada propiedad. Si cambias el precio o la vendes, el anuncio cambia solo, y quien pregunte ahí llega a tus contactos."
     },
     {
       "key": "s_33909bbf58d33f84",
@@ -7531,6 +8495,10 @@
     {
       "key": "s_34346b3374a5c175",
       "source": "Contraoferta enviada — el comprador tiene 24 horas para responder."
+    },
+    {
+      "key": "s_343cf8b738d33b1b",
+      "source": "Tu región en inglés"
     },
     {
       "key": "s_3453008ee275b950",
@@ -7581,12 +8549,20 @@
       "source": "UPS"
     },
     {
+      "key": "s_3565612520e9df9e",
+      "source": "Cambiar enlaces"
+    },
+    {
       "key": "s_3574e133dd50db20",
       "source": "Copia el prompt y ábrelo en Claude. Tu agente leerá la ficha del marketplace, usará el MCP y te ayudará paso a paso."
     },
     {
       "key": "s_35904b1d3c88b8d5",
       "source": "Ingresa tu número primero"
+    },
+    {
+      "key": "s_3595ee17dbdec6a5",
+      "source": "Quitar foto"
     },
     {
       "key": "s_35f2f7a188d466ab",
@@ -7627,6 +8603,10 @@
     {
       "key": "s_36a94e9db5d6c376",
       "source": "Conecta Telegram para activar este canal."
+    },
+    {
+      "key": "s_36b21267702e3e60",
+      "source": "Compró"
     },
     {
       "key": "s_36b76ce7b7113bf9",
@@ -7701,6 +8681,10 @@
       "source": "No pudimos cargar tus links."
     },
     {
+      "key": "s_384619b1d3d90511",
+      "source": "Contactado"
+    },
+    {
       "key": "s_38655310d972ad0b",
       "source": "{0} sin datos suficientes"
     },
@@ -7721,12 +8705,20 @@
       "source": "Churn (30d)"
     },
     {
+      "key": "s_38d6fa9bff0688da",
+      "source": "Ver el anuncio"
+    },
+    {
       "key": "s_38de700bfdc672b1",
       "source": "Negociación automática"
     },
     {
       "key": "s_38e755041ee3e78f",
       "source": "Volver a mi Resumen"
+    },
+    {
+      "key": "s_391bd99d97db5629",
+      "source": "Sin muebles"
     },
     {
       "key": "s_3926eab3add7c585",
@@ -7761,6 +8753,14 @@
       "source": "Continuar — Tu anuncio →"
     },
     {
+      "key": "s_3a2f7a1e3f96c749",
+      "source": "Dirección completa"
+    },
+    {
+      "key": "s_3a36ddad1cf9e1f3",
+      "source": "Sin decir"
+    },
+    {
       "key": "s_3a3c925f07ee6860",
       "source": "Boleto"
     },
@@ -7791,6 +8791,10 @@
     {
       "key": "s_3a9639eae195a80a",
       "source": "Los montos se congelan al momento de cada venta: cambiar tu costo unitario después no reescribe el historial. Las piezas pendientes (envío, comisión) se completan solas cuando llegan — por ejemplo, al comprar la guía de envío."
+    },
+    {
+      "key": "s_3aa1970d859b1925",
+      "source": "Acercar"
     },
     {
       "key": "s_3aab89336130eb4a",
@@ -7839,6 +8843,10 @@
     {
       "key": "s_3b4b929b1938ae16",
       "source": "Error al obtener contenido."
+    },
+    {
+      "key": "s_3b769dde8dfefd47",
+      "source": "Locales comerciales"
     },
     {
       "key": "s_3b9a35053f32d362",
@@ -7901,12 +8909,20 @@
       "source": "Error al emitir el reembolso."
     },
     {
+      "key": "s_3cb02c35259ce620",
+      "source": "Apartada"
+    },
+    {
       "key": "s_3cebfff1403d95e1",
       "source": "0% comisión de plataforma"
     },
     {
       "key": "s_3d0204dccd604c69",
       "source": "🔧 Servicio"
+    },
+    {
+      "key": "s_3d13b00d255a8a07",
+      "source": "Medios baños"
     },
     {
       "key": "s_3d15e61f2ccd5186",
@@ -7917,12 +8933,20 @@
       "source": "¿Eliminar este contenido?"
     },
     {
+      "key": "s_3d201ce98b0a858a",
+      "source": "Conectar mi cuenta"
+    },
+    {
       "key": "s_3d4fdff25fb15885",
       "source": "¿Ya tienes tu IA lista?"
     },
     {
       "key": "s_3d50faf417f99fb9",
       "source": "No se pudo cargar la tabla de precios."
+    },
+    {
+      "key": "s_3d6b0589b7bc99d2",
+      "source": "Casas"
     },
     {
       "key": "s_3d7a21577a66ea8d",
@@ -7989,6 +9013,10 @@
       "source": "Diseño y colores"
     },
     {
+      "key": "s_3ea4ef4c703fbff6",
+      "source": "Privada: solo tú la ves."
+    },
+    {
       "key": "s_3ea5d63fc0b23b09",
       "source": "Cambios guardados correctamente."
     },
@@ -8045,6 +9073,10 @@
       "source": "Validando…"
     },
     {
+      "key": "s_3f8614930ef5a217",
+      "source": "Escribe el título en español."
+    },
+    {
       "key": "s_3f88850d85737f6e",
       "source": "No se pudo cambiar. Intenta de nuevo."
     },
@@ -8085,6 +9117,10 @@
       "source": "Citas y Reservas"
     },
     {
+      "key": "s_408c19c7679a1055",
+      "source": "Lo principal"
+    },
+    {
       "key": "s_40a5889ddb508c5b",
       "source": "Aún no te dejan preguntas. Cuando el chat de tu tienda no sepa algo, aquí aparece."
     },
@@ -8103,6 +9139,10 @@
     {
       "key": "s_4115ceeb78fde99f",
       "source": "El botón de pago con tarjeta estará"
+    },
+    {
+      "key": "s_411eb0384e4ce5e0",
+      "source": "← Artículos"
     },
     {
       "key": "s_41444d7493205e02",
@@ -8153,6 +9193,10 @@
       "source": "Título A-Z"
     },
     {
+      "key": "s_428b66aba8568a2f",
+      "source": "Con escritura pública"
+    },
+    {
       "key": "s_42a4354b1bb2507f",
       "source": "Las suscripciones todavía no están disponibles para tiendas de Estados Unidos."
     },
@@ -8169,6 +9213,14 @@
       "source": "el bloque \"content\" debe ser un objeto"
     },
     {
+      "key": "s_42c2dacd34e2f88c",
+      "source": "Revisa el {0}: 10 dígitos, o con la clave del país."
+    },
+    {
+      "key": "s_42c37c0fb1f94b79",
+      "source": "Gimnasio"
+    },
+    {
       "key": "s_42ce974b19615b6c",
       "source": "Tienda general"
     },
@@ -8183,6 +9235,10 @@
     {
       "key": "s_4300b19fee75d866",
       "source": "¡Gracias! Nos ayuda a mejorar la guía."
+    },
+    {
+      "key": "s_432ca175c73aa8ca",
+      "source": "Elige al menos una zona."
     },
     {
       "key": "s_43320b310402e7de",
@@ -8223,6 +9279,10 @@
     {
       "key": "s_43f6698cdd8189a3",
       "source": "Evento"
+    },
+    {
+      "key": "s_43facaff436164ce",
+      "source": "Google y Meta"
     },
     {
       "key": "s_43fb864bee8c58c5",
@@ -8305,6 +9365,10 @@
       "source": "usando HMAC-SHA256 con tu clave secreta y el cuerpo del request."
     },
     {
+      "key": "s_45cce660437bc914",
+      "source": "Video de YouTube"
+    },
+    {
       "key": "s_45e59314bcd2d0b0",
       "source": "Apoyos y propinas"
     },
@@ -8373,6 +9437,10 @@
       "source": "La refacción que buscas, al precio justo."
     },
     {
+      "key": "s_479bac2c97ec0648",
+      "source": "No siguió"
+    },
+    {
       "key": "s_479cf6e532e31ea1",
       "source": "Nivel mínimo de comprador"
     },
@@ -8383,6 +9451,10 @@
     {
       "key": "s_47a83e8a022f73aa",
       "source": "Socio"
+    },
+    {
+      "key": "s_47ad8beebf0cbe4b",
+      "source": "la forma de propiedad (escritura, fideicomiso o preventa)"
     },
     {
       "key": "s_47c7603f523d5dd1",
@@ -8405,12 +9477,20 @@
       "source": "← Atrás"
     },
     {
+      "key": "s_484f25a8ba2307bd",
+      "source": "Acepta mascotas"
+    },
+    {
       "key": "s_486156783af8d032",
       "source": "Cuando pagues, entra a &ldquo;Mis anuncios&rdquo; y toca &ldquo;Ya hice el pago&rdquo;."
     },
     {
       "key": "s_487369ccbcccbcaa",
       "source": "Contenido mensual / acceso recurrente"
+    },
+    {
+      "key": "s_489141307fcaf507",
+      "source": "Guardar nota"
     },
     {
       "key": "s_4893566aded6276d",
@@ -8423,6 +9503,10 @@
     {
       "key": "s_48afa1df3a6e6e4c",
       "source": "Tu tienda estará lista en cuanto propague el DNS"
+    },
+    {
+      "key": "s_48b09788c7237220",
+      "source": "Inglés"
     },
     {
       "key": "s_48ebd871b0e09cd6",
@@ -8467,6 +9551,14 @@
     {
       "key": "s_4a2a7784c395a321",
       "source": "No pudimos enviar tu respuesta. Revisa tu conexión."
+    },
+    {
+      "key": "s_4a52a2d7246914c0",
+      "source": "Correos que reciben cada contacto nuevo"
+    },
+    {
+      "key": "s_4a634221c80a55e5",
+      "source": "Tus zonas"
     },
     {
       "key": "s_4a9aed4c276963dc",
@@ -8557,6 +9649,10 @@
       "source": "Mi tienda"
     },
     {
+      "key": "s_4cb0aeb304b8ce10",
+      "source": "Sale en el título de tu sitio: «Propiedades en venta en…»"
+    },
+    {
       "key": "s_4cb4ea25583c2564",
       "source": "year"
     },
@@ -8585,6 +9681,10 @@
       "source": "Publicado"
     },
     {
+      "key": "s_4d0862539d5a001e",
+      "source": "Listo. Los enlaces anteriores dejaron de funcionar: entrega los nuevos."
+    },
+    {
       "key": "s_4d1c370bb2ee3aec",
       "source": "El precio, la disponibilidad y los datos del evento se leen en vivo. Nunca se copian aquí."
     },
@@ -8611,6 +9711,10 @@
     {
       "key": "s_4d6c579a156a2479",
       "source": "El precio es por"
+    },
+    {
+      "key": "s_4d6daed3c41c1d5b",
+      "source": "Inicia sesión para abrir tu inmobiliaria."
     },
     {
       "key": "s_4d829f59ee8a987c",
@@ -8721,6 +9825,10 @@
       "source": "Aún no hay ventas registradas en el libro de ganancias. Registra el costo unitario de tus anuncios — cada venta nueva quedará aquí con su margen real."
     },
     {
+      "key": "s_4fcc5b1f4be6bcd1",
+      "source": "Elige al menos una ciudad."
+    },
+    {
       "key": "s_4fd4a8345beb042e",
       "source": "caracteres"
     },
@@ -8731,6 +9839,10 @@
     {
       "key": "s_5022fa4194128d87",
       "source": "Rotar"
+    },
+    {
+      "key": "s_50233277b496003b",
+      "source": "Frente al mar"
     },
     {
       "key": "s_5023eb17df342c98",
@@ -8761,6 +9873,10 @@
       "source": "No pudimos revisar tus compras. Intenta de nuevo."
     },
     {
+      "key": "s_507879fc07eec154",
+      "source": "Mueve el mapa hasta que la marca quede sobre la propiedad"
+    },
+    {
       "key": "s_50824e5f99d14e4a",
       "source": "Ver la conversación"
     },
@@ -8775,6 +9891,10 @@
     {
       "key": "s_50dcdfd7e3cada7c",
       "source": "https://cal.com/tu-usuario/recogida"
+    },
+    {
+      "key": "s_50f5c16a27e56ad4",
+      "source": "No es publicidad"
     },
     {
       "key": "s_50fd07cd3c9a98a8",
@@ -8849,6 +9969,10 @@
       "source": "Tu nota:"
     },
     {
+      "key": "s_5206533ea0d28ac2",
+      "source": "Anunciarla en otros lugares"
+    },
+    {
       "key": "s_523697a79342b95d",
       "source": "El archivo es muy grande (máx. 2 MB)."
     },
@@ -8877,12 +10001,20 @@
       "source": "~ Parcial"
     },
     {
+      "key": "s_52ef851a82478d52",
+      "source": "Copiar título"
+    },
+    {
       "key": "s_52fadddb772ffbdf",
       "source": "Revisar"
     },
     {
       "key": "s_531237398e8f7e9b",
       "source": "Error al confirmar el reembolso."
+    },
+    {
+      "key": "s_532b45fced256dcf",
+      "source": "Agregar zona"
     },
     {
       "key": "s_537d8df7b7df73a0",
@@ -8901,6 +10033,10 @@
       "source": "Flete de devolución"
     },
     {
+      "key": "s_53aded80d2f4a921",
+      "source": "Fecha de entrega"
+    },
+    {
       "key": "s_53c4f1980241e991",
       "source": "Ciudad de México"
     },
@@ -8913,12 +10049,20 @@
       "source": "Listo."
     },
     {
+      "key": "s_54042c4792d61b22",
+      "source": "Etapas"
+    },
+    {
       "key": "s_54086e19429e85f0",
       "source": "Descripción de tu tienda"
     },
     {
       "key": "s_5423cbf94307a057",
       "source": "✓ Sin reporte"
+    },
+    {
+      "key": "s_542d689fc06b25e7",
+      "source": "Medidas y espacios"
     },
     {
       "key": "s_545791fc1aa35495",
@@ -8955,6 +10099,10 @@
     {
       "key": "s_551962d2a494faf0",
       "source": "Nueva categoría"
+    },
+    {
+      "key": "s_551c0c9b123544d0",
+      "source": "Preguntó por"
     },
     {
       "key": "s_551e7e05f1364f3f",
@@ -9065,6 +10213,10 @@
       "source": "Verifica el pago reportado"
     },
     {
+      "key": "s_57c18b3c2c317da4",
+      "source": "Llegó por"
+    },
+    {
       "key": "s_57f6f09bbdd77eb5",
       "source": "Cal.com conectado correctamente."
     },
@@ -9079,6 +10231,10 @@
     {
       "key": "s_5881321db2310a39",
       "source": "Cuenta quién eres y responde las preguntas frecuentes de tu tienda."
+    },
+    {
+      "key": "s_58ae414fd419b719",
+      "source": "Held in a bank trust"
     },
     {
       "key": "s_58af1b274bc78f17",
@@ -9149,8 +10305,16 @@
       "source": "Cobro libre"
     },
     {
+      "key": "s_59f795c13b943b3f",
+      "source": "STORE"
+    },
+    {
       "key": "s_5a08cb2623acc57f",
       "source": "Conecta tu cuenta de Mercado Libre para sincronizar tu catálogo e inventario con Miyagi."
+    },
+    {
+      "key": "s_5a21b1f17e279e9b",
+      "source": "Cómo va"
     },
     {
       "key": "s_5a423421d1ad60ee",
@@ -9191,6 +10355,10 @@
     {
       "key": "s_5a89e3938db41926",
       "source": "Faltan datos para aplicar el precio."
+    },
+    {
+      "key": "s_5a92b051730121aa",
+      "source": "Correo que se ve en tu sitio"
     },
     {
       "key": "s_5aa9378010cf9811",
@@ -9255,6 +10423,10 @@
     {
       "key": "s_5b92ffe09364649d",
       "source": "Aplicar configuración"
+    },
+    {
+      "key": "s_5ba605fa4a8a26e1",
+      "source": "Cuarto de lavado"
     },
     {
       "key": "s_5baff9701fcbd3e9",
@@ -9349,6 +10521,10 @@
       "source": "Comprable en tu tienda; no aparece en el marketplace de México."
     },
     {
+      "key": "s_5d562192f0c4bd42",
+      "source": "Artículo — Tu inmobiliaria"
+    },
+    {
       "key": "s_5d69868804693c2c",
       "source": "Tu link está listo"
     },
@@ -9375,6 +10551,14 @@
     {
       "key": "s_5dc090d65e90b81b",
       "source": "Configurando DNS — comprobando automáticamente cada 8 segundos…"
+    },
+    {
+      "key": "s_5dd5142d05f9c1f5",
+      "source": "Se borran también sus notas."
+    },
+    {
+      "key": "s_5e21378b77314923",
+      "source": "Cancha de pádel"
     },
     {
       "key": "s_5e53fc953165319a",
@@ -9425,6 +10609,10 @@
       "source": "No se pudo contactar al servicio de IA. Inténtalo de nuevo."
     },
     {
+      "key": "s_5f93bc97c4e779da",
+      "source": "Etiqueta de conversión de Google Ads"
+    },
+    {
       "key": "s_5fa13eea555ec5bc",
       "source": "Ej: Mensajero propio"
     },
@@ -9453,8 +10641,16 @@
       "source": "Calle, colonia, ciudad…"
     },
     {
+      "key": "s_603013017a5a6f60",
+      "source": "Resumen en inglés"
+    },
+    {
       "key": "s_6046ae94971cb296",
       "source": "Acordar directo"
+    },
+    {
+      "key": "s_6049579ae31a175e",
+      "source": "Revisa la etiqueta de conversión de Google Ads."
     },
     {
       "key": "s_604e5bda12e2f7bd",
@@ -9463,6 +10659,10 @@
     {
       "key": "s_605dd029552c92ad",
       "source": "Importar configuración — Miyagi Sánchez"
+    },
+    {
+      "key": "s_607b77805ff9aa30",
+      "source": "Inmuebles24 y otros portales"
     },
     {
       "key": "s_60856680cfbd41e2",
@@ -9577,6 +10777,10 @@
       "source": "A convenir"
     },
     {
+      "key": "s_62acf02d4224c1cf",
+      "source": "Las amenidades van como lista."
+    },
+    {
       "key": "s_62afcc74654de6ab",
       "source": "Tu"
     },
@@ -9591,6 +10795,10 @@
     {
       "key": "s_62f3ac2ea1f657e1",
       "source": "Conecta"
+    },
+    {
+      "key": "s_62ffb341ebc75275",
+      "source": "Texto en inglés"
     },
     {
       "key": "s_630ef1cb88489cb9",
@@ -9627,6 +10835,10 @@
     {
       "key": "s_6380881242d9ae19",
       "source": "Error al cambiar la publicación en el marketplace."
+    },
+    {
+      "key": "s_63934032f4f210ea",
+      "source": "Trabajar con Claude"
     },
     {
       "key": "s_6396e9370ad12243",
@@ -9715,6 +10927,10 @@
     {
       "key": "s_6545759f25926a21",
       "source": "← Cambiar medidas"
+    },
+    {
+      "key": "s_6547c5d5c1335df5",
+      "source": "Otro portal"
     },
     {
       "key": "s_65568d4e96dc0058",
@@ -9809,12 +11025,20 @@
       "source": "ingresos / mes"
     },
     {
+      "key": "s_67c56481ca6b09f7",
+      "source": "el precio en dólares"
+    },
+    {
       "key": "s_67c9f53bb0e4b285",
       "source": "Máximo 500 caracteres."
     },
     {
       "key": "s_67cc6ff20179c72a",
       "source": "🔔 Suscripción"
+    },
+    {
+      "key": "s_67e494d69c2d20d0",
+      "source": "Número"
     },
     {
       "key": "s_67e62b9a3fadfe2e",
@@ -9873,6 +11097,10 @@
       "source": "Importar seleccionadas ({0})"
     },
     {
+      "key": "s_68a6a73aa641cf8c",
+      "source": "Las propiedades de ejemplo no se publican en portales."
+    },
+    {
       "key": "s_68d4503df957e1e6",
       "source": "Trae tus publicaciones activas de Mercado Libre a tu tienda Miyagi. Revisa la lista, omite las duplicadas y elige cuáles importar."
     },
@@ -9921,6 +11149,10 @@
       "source": "Ya aplicado — reintentar"
     },
     {
+      "key": "s_6997498fa86bff0c",
+      "source": "Es foto"
+    },
+    {
       "key": "s_69bda4f56c1d52ee",
       "source": "Pedido pendiente de pago"
     },
@@ -9957,6 +11189,10 @@
       "source": "¿Catálogo enorme? Si tus datos superan el límite de tu IA, súbelos primero a"
     },
     {
+      "key": "s_6a3215877ca87e77",
+      "source": "Marcar como vendida"
+    },
+    {
       "key": "s_6a40edf1fc87a29f",
       "source": "WhatsApp"
     },
@@ -9967,6 +11203,10 @@
     {
       "key": "s_6a4b2a04e73bc137",
       "source": "Importar mi catálogo"
+    },
+    {
+      "key": "s_6a67acd7629158ed",
+      "source": "Te escribió desde tu sitio."
     },
     {
       "key": "s_6a6b47e572b02e2d",
@@ -10013,6 +11253,10 @@
       "source": "Color"
     },
     {
+      "key": "s_6ba68dfc197757c4",
+      "source": "Balcón"
+    },
+    {
       "key": "s_6bc7a8835e0419b4",
       "source": "¿Ya tienes un archivo de tu propia IA? Súbelo y lo revisamos al instante."
     },
@@ -10033,8 +11277,20 @@
       "source": "productos × $3)"
     },
     {
+      "key": "s_6c06c9c9cf91de06",
+      "source": "Forma de propiedad"
+    },
+    {
+      "key": "s_6c1a836035256dd9",
+      "source": "Este enlace ya venció. Pide uno nuevo."
+    },
+    {
       "key": "s_6c21f14ce1495613",
       "source": "Un pedido no puede juntar piezas de dos ubicaciones en un mismo producto."
+    },
+    {
+      "key": "s_6c55806376abf353",
+      "source": "Plano"
     },
     {
       "key": "s_6c64e278488d96d7",
@@ -10095,6 +11351,10 @@
     {
       "key": "s_6db867bfb565e1a8",
       "source": "Oferta baja"
+    },
+    {
+      "key": "s_6ded15a271503d94",
+      "source": "Nuevo contacto: {0}"
     },
     {
       "key": "s_6df3d6661c095ce7",
@@ -10181,6 +11441,10 @@
       "source": "Aún requiere un paso manual — termínalo aquí."
     },
     {
+      "key": "s_6f0d97337a4e0b00",
+      "source": "{0} quedó en tus contactos."
+    },
+    {
       "key": "s_6f1331f7196030c4",
       "source": "Seleccionar pedido {0}"
     },
@@ -10215,6 +11479,10 @@
     {
       "key": "s_6fce8ab1326acdec",
       "source": "Solo en tu tienda"
+    },
+    {
+      "key": "s_6fd8a051725140c5",
+      "source": "Propiedad que busca"
     },
     {
       "key": "s_6fdc37477d9d5e54",
@@ -10285,6 +11553,10 @@
       "source": "Notificaciones por correo"
     },
     {
+      "key": "s_7145ccb4955725ea",
+      "source": "No reconocimos esa acción."
+    },
+    {
       "key": "s_7146c29ec978112d",
       "source": "Selecciona ciudad"
     },
@@ -10337,6 +11609,10 @@
       "source": "Elige un tamaño de anuncio."
     },
     {
+      "key": "s_7223117e2a660821",
+      "source": "Título en inglés"
+    },
+    {
       "key": "s_723165393c1146ee",
       "source": "&ldquo;Continue to summary&rdquo;"
     },
@@ -10365,8 +11641,20 @@
       "source": "imagen(es) no se pudieron traer y se dejaron con su enlace original."
     },
     {
+      "key": "s_7271da3a6feb7a2c",
+      "source": "Tu inmobiliaria"
+    },
+    {
+      "key": "s_728c7f681d23d623",
+      "source": "No reconozco estas amenidades: {0}. Opciones: {1}."
+    },
+    {
       "key": "s_72d6a51befc442ed",
       "source": "Garantía (detalle)"
+    },
+    {
+      "key": "s_72f6bff4b0091a68",
+      "source": "Jacuzzi"
     },
     {
       "key": "s_731419dec501da94",
@@ -10377,12 +11665,24 @@
       "source": "No se pudieron traer tus publicaciones."
     },
     {
+      "key": "s_731ddb0530addad2",
+      "source": "Quitar del sitio"
+    },
+    {
       "key": "s_7321c0104496e476",
       "source": "el bloque \"orders\" debe ser un objeto"
     },
     {
+      "key": "s_7356ccb1a81d12a2",
+      "source": "Se muestra como referencia. La ley pide el precio en pesos."
+    },
+    {
       "key": "s_7360e83b8849b47e",
       "source": "Parámetros inválidos."
+    },
+    {
+      "key": "s_7362431f63d470f0",
+      "source": "No pudimos revisar tu tienda. Intenta de nuevo."
     },
     {
       "key": "s_736c23b8d6db8a19",
@@ -10413,12 +11713,24 @@
       "source": "Verifica la firma en el header"
     },
     {
+      "key": "s_73c8f683a8568035",
+      "source": "Pixel de Meta"
+    },
+    {
       "key": "s_73d1da5d4aee763e",
       "source": "Políticas de envío"
     },
     {
       "key": "s_73f61e556e13193c",
       "source": "No se pudo generar el enlace. Inténtalo de nuevo."
+    },
+    {
+      "key": "s_740614f6c31b3e99",
+      "source": "No pudimos leer tu inmobiliaria. Intenta de nuevo."
+    },
+    {
+      "key": "s_74168ef1715cf90a",
+      "source": "El código de Google Ads empieza con AW-."
     },
     {
       "key": "s_74249d91ce232a3a",
@@ -10569,6 +11881,10 @@
       "source": "No se pudo subir la foto."
     },
     {
+      "key": "s_76f36a9e9a94dbb2",
+      "source": "Inmuebles24, Lamudi, Facebook e Instagram"
+    },
+    {
       "key": "s_770722c00d98367d",
       "source": "No pudimos crear el link."
     },
@@ -10625,6 +11941,10 @@
       "source": "Tarjeta"
     },
     {
+      "key": "s_782dcad0a4f66b28",
+      "source": "Portales — Tu inmobiliaria"
+    },
+    {
       "key": "s_784402f0c8235c2b",
       "source": "Guardar grupo"
     },
@@ -10661,6 +11981,10 @@
       "source": "Puedes pedirle a tu agente que configure tu tienda por ti. Comparte el enlace de tu tienda y deja que negocie mientras tú descansas."
     },
     {
+      "key": "s_78f2477b3bf44041",
+      "source": "Inicia sesión con la cuenta de la inmobiliaria."
+    },
+    {
       "key": "s_7938903d0aa4bd66",
       "source": "Completar configuración →"
     },
@@ -10687,6 +12011,10 @@
     {
       "key": "s_798e78804dc2dec4",
       "source": "Indica un precio válido mayor a $0."
+    },
+    {
+      "key": "s_799928fbeb9b7dbe",
+      "source": "El punto en el mapa debe estar en México."
     },
     {
       "key": "s_79a6a454c888bff3",
@@ -10769,12 +12097,24 @@
       "source": "Si la venta ya se registró, aparecerá en Pedidos. ¿Empezar otra venta?"
     },
     {
+      "key": "s_7ae9d418353b399f",
+      "source": "Idioma"
+    },
+    {
+      "key": "s_7aeb28a0fdcdf1a9",
+      "source": "Guardar y subir fotos"
+    },
+    {
       "key": "s_7b0d1c60251740d4",
       "source": "Máx. ${0}"
     },
     {
       "key": "s_7b168a069902ccd0",
       "source": "No se pudo enviar la prueba."
+    },
+    {
+      "key": "s_7b1b843d9b00dc06",
+      "source": "No encontré esa propiedad."
     },
     {
       "key": "s_7b2696be239b9062",
@@ -10817,6 +12157,10 @@
       "source": "Categoría sugerida — puedes cambiarla antes de publicar."
     },
     {
+      "key": "s_7c15f8265b04a5f7",
+      "source": "No hay conexión. Intenta de nuevo."
+    },
+    {
       "key": "s_7c43f26d2336f6fa",
       "source": "Artículo físico"
     },
@@ -10855,6 +12199,10 @@
     {
       "key": "s_7d09ec963c05cb98",
       "source": "Arma una historia alrededor de un grupo."
+    },
+    {
+      "key": "s_7d1e7176509b9b07",
+      "source": "Ponerla primero en mi sitio."
     },
     {
       "key": "s_7d2aab177e612238",
@@ -10907,6 +12255,10 @@
     {
       "key": "s_7e508ff28a9f47ab",
       "source": "Publica al menos un producto, servicio o renta para empezar a vender."
+    },
+    {
+      "key": "s_7e6536705ab12d27",
+      "source": "Los portales piden un teléfono y un correo para que te busquen."
     },
     {
       "key": "s_7e6fd350d01578ee",
@@ -10965,6 +12317,10 @@
       "source": "Visible y comprable en el marketplace de México, y en tu propia tienda."
     },
     {
+      "key": "s_7fa4df0c684a6cec",
+      "source": "Terraza"
+    },
+    {
       "key": "s_7fe328b5637d5a31",
       "source": "Guardar secciones"
     },
@@ -10979,6 +12335,10 @@
     {
       "key": "s_80223513ed72da03",
       "source": "ventas · ganancia"
+    },
+    {
+      "key": "s_8024be668dd60fcb",
+      "source": "Una o dos frases. Es lo que se lee en Google."
     },
     {
       "key": "s_804fba9d7ff63ecd",
@@ -11003,6 +12363,10 @@
     {
       "key": "s_80eb055b22757fe3",
       "source": "3–5 días hábiles"
+    },
+    {
+      "key": "s_80ef921e3998e063",
+      "source": "El cambio quedó en tu sitio, pero no en Mercado Libre. {0}"
     },
     {
       "key": "s_8127f121b5e1ad43",
@@ -11059,6 +12423,14 @@
     {
       "key": "s_81db3b5709d0ba95",
       "source": "Opciones"
+    },
+    {
+      "key": "s_81eb3a248b286315",
+      "source": "Pega solo el código de verificación de Meta."
+    },
+    {
+      "key": "s_81f9847c8899e93e",
+      "source": "Lista para entregar"
     },
     {
       "key": "s_820d9a9baacdcbdc",
@@ -11189,6 +12561,14 @@
       "source": "Cómo te contactan y cómo entregas."
     },
     {
+      "key": "s_8490050250bf75ab",
+      "source": "Por ahora las inmobiliarias son solo para México."
+    },
+    {
+      "key": "s_849a22c8c8eff323",
+      "source": "Completar mis datos"
+    },
+    {
       "key": "s_849bc10ed38bf4fe",
       "source": "Todavía no has creado links."
     },
@@ -11215,6 +12595,10 @@
     {
       "key": "s_857ad703e3ae7c8b",
       "source": "Tu dominio está detrás del proxy de Cloudflare (la nube naranja). Desactívalo para que quede en"
+    },
+    {
+      "key": "s_859b00ae186cf865",
+      "source": "Actualizar en Mercado Libre"
     },
     {
       "key": "s_85bb6a8ec2d1b78d",
@@ -11349,12 +12733,20 @@
       "source": "Un botón “Comprar” para un anuncio."
     },
     {
+      "key": "s_87e4e71154b804e3",
+      "source": "El recorrido 360 debe ser un enlace de Matterport."
+    },
+    {
       "key": "s_882335742d8753a7",
       "source": "Algo falló al aplicar tu configuración. Revisa el reporte e inténtalo de nuevo."
     },
     {
       "key": "s_883f40bc2adc41b5",
       "source": "{0} en Miyagi Sánchez"
+    },
+    {
+      "key": "s_884365952a69c91e",
+      "source": "Alberca"
     },
     {
       "key": "s_885ad60add4eb58c",
@@ -11389,6 +12781,10 @@
       "source": "No pudimos cargar tus publicaciones de Mercado Libre. Intenta de nuevo."
     },
     {
+      "key": "s_8912fce0a31e3662",
+      "source": "Esta propiedad no está en Mercado Libre."
+    },
+    {
       "key": "s_89130f77b7fa436b",
       "source": "Desconectar"
     },
@@ -11401,6 +12797,10 @@
       "source": "Indica la hora del evento."
     },
     {
+      "key": "s_893f9c4137b74da6",
+      "source": "Agregar propiedad"
+    },
+    {
       "key": "s_89530c52a3386cac",
       "source": "Copia los precios de las que ya tienes. Si cuentas tus existencias, empieza en cero: captúralas después de agregarla."
     },
@@ -11411,6 +12811,18 @@
     {
       "key": "s_89731fce18ec7770",
       "source": "Error al guardar los cambios."
+    },
+    {
+      "key": "s_89c6444a41b677f2",
+      "source": "Enlace o coordenadas de Google Maps"
+    },
+    {
+      "key": "s_89cd16c6e2ba45c0",
+      "source": "Verificación de dominio de Meta"
+    },
+    {
+      "key": "s_89e4961d9b449c32",
+      "source": "La primera es la portada."
     },
     {
       "key": "s_89f969ee4051990e",
@@ -11477,6 +12889,10 @@
       "source": "En \"Custom records\" → \"Manage custom records\" → \"Create new record\""
     },
     {
+      "key": "s_8b327f9411dc599b",
+      "source": "Preventa con contrato de promesa"
+    },
+    {
       "key": "s_8b3497d1031f8676",
       "source": "Excedente ("
     },
@@ -11509,8 +12925,16 @@
       "source": "PEGA_TU_TOKEN_AQUÍ"
     },
     {
+      "key": "s_8bbc6fa04e4e9dcc",
+      "source": "En inglés"
+    },
+    {
       "key": "s_8bbf029da5e6bf44",
       "source": "VERANO20"
+    },
+    {
+      "key": "s_8bcceaada94718e8",
+      "source": "Contactos:"
     },
     {
       "key": "s_8bd93100e763a751",
@@ -11553,6 +12977,10 @@
       "source": "Método"
     },
     {
+      "key": "s_8cb585a4a11e6a4f",
+      "source": "Escribe un teléfono o un correo."
+    },
+    {
       "key": "s_8ccb514d4d28ece3",
       "source": "Mixto"
     },
@@ -11577,6 +13005,10 @@
       "source": "No se pudieron leer los socios."
     },
     {
+      "key": "s_8d15d0fd55b0a4c7",
+      "source": "Quién eres"
+    },
+    {
       "key": "s_8d17453123f93d8c",
       "source": "El dominio propio es una función premium."
     },
@@ -11593,6 +13025,10 @@
       "source": "Copiar valor"
     },
     {
+      "key": "s_8dabf6c14f245dff",
+      "source": "los baños"
+    },
+    {
       "key": "s_8db4993038cb86e6",
       "source": "Stock de esta combinación"
     },
@@ -11603,6 +13039,10 @@
     {
       "key": "s_8dd7ea029447bae5",
       "source": "Ej: Básico, Pro, Premium"
+    },
+    {
+      "key": "s_8dedf038468855aa",
+      "source": "Club de playa"
     },
     {
       "key": "s_8dfc7e54a5a9e167",
@@ -11623,6 +13063,10 @@
     {
       "key": "s_8e38c2571d87f6ee",
       "source": "Activar"
+    },
+    {
+      "key": "s_8e55fd594c8226db",
+      "source": "El pixel de Meta son solo números."
     },
     {
       "key": "s_8e6fab18b176e191",
@@ -11651,6 +13095,10 @@
     {
       "key": "s_8ef91e061946e60a",
       "source": "mitienda.com o mitienda.myshopify.com"
+    },
+    {
+      "key": "s_8f10a9fb83f7f7ec",
+      "source": "La fecha de entrega va como año y mes, por ejemplo 2027-11."
     },
     {
       "key": "s_8f2a05d3e9db42e2",
@@ -11761,6 +13209,10 @@
       "source": "Texto libre que aparecerá junto a tu política. Máx. 200 caracteres."
     },
     {
+      "key": "s_90b27061762c99a0",
+      "source": "Agua en el terreno"
+    },
+    {
       "key": "s_90c17dd872dd1ae6",
       "source": "Enlace del botón (https://…)"
     },
@@ -11781,8 +13233,16 @@
       "source": "Política de devoluciones"
     },
     {
+      "key": "s_910d03e56f8d0d7b",
+      "source": "Dónde trabajas"
+    },
+    {
       "key": "s_91144ffb5c755fb7",
       "source": "Pide datos al comprador antes de pagar — un nombre para grabar, un mensaje de regalo, una talla. Lo que escriba viajará con el pedido hasta tu pantalla de pedidos."
+    },
+    {
+      "key": "s_9137cf9faf5d2e16",
+      "source": "Muelle o marina"
     },
     {
       "key": "s_914cd715e73076dd",
@@ -11795,6 +13255,18 @@
     {
       "key": "s_916ecffd702d5690",
       "source": "Quitar {0}"
+    },
+    {
+      "key": "s_916fbec2e6ccafbe",
+      "source": "Escribir por WhatsApp"
+    },
+    {
+      "key": "s_91a2f45fa853297d",
+      "source": "el tipo de propiedad"
+    },
+    {
+      "key": "s_91b44dbfbcad21e7",
+      "source": "Mover antes"
     },
     {
       "key": "s_91dc387a0690f2a8",
@@ -11833,12 +13305,24 @@
       "source": "Confirmando…"
     },
     {
+      "key": "s_9251c91b52d7f188",
+      "source": "Qué busca"
+    },
+    {
       "key": "s_92551e11e5485c47",
       "source": "Describe tu experiencia, metodología, qué incluye el servicio, horarios..."
     },
     {
+      "key": "s_92732c3ac8ddff8e",
+      "source": "Si lo dejas vacío, el sitio en inglés muestra tu texto en español. Claude lo puede traducir por ti."
+    },
+    {
       "key": "s_929ed0ecaebbda4d",
       "source": "Ej: &quot;Es mi mejor precio, incluye envío.&quot;"
+    },
+    {
+      "key": "s_92aec77fb16ba363",
+      "source": "Registro estatal o matrícula"
     },
     {
       "key": "s_92b127f0f7abb5cb",
@@ -11977,6 +13461,10 @@
       "source": "No se pudo registrar la aprobación. Inténtalo de nuevo."
     },
     {
+      "key": "s_95823fb6a6f636e0",
+      "source": "Máximo 5 correos para los avisos."
+    },
+    {
       "key": "s_959a45d44e6fcf58",
       "source": "de"
     },
@@ -12049,6 +13537,14 @@
       "source": "Responde ofertas automáticamente sin revisar cada una. Ideal para catálogos grandes."
     },
     {
+      "key": "s_97838ff10147740b",
+      "source": "Se muestra al pie de tu sitio."
+    },
+    {
+      "key": "s_9783d934e8b03cd8",
+      "source": "Asador"
+    },
+    {
       "key": "s_97883a814be8a397",
       "source": "Actualiza un producto: título, descripción, precio, fotos, inventario."
     },
@@ -12075,6 +13571,10 @@
     {
       "key": "s_97d770a7ad1889e6",
       "source": "¿Qué te avisamos y por dónde?"
+    },
+    {
+      "key": "s_982d3fc2b7f8b27c",
+      "source": "Año de construcción"
     },
     {
       "key": "s_983796b993e69ab7",
@@ -12149,8 +13649,16 @@
       "source": "Máximo"
     },
     {
+      "key": "s_9959bd1df76cc286",
+      "source": "Cómo te encontró"
+    },
+    {
       "key": "s_995c768d4213ce35",
       "source": "Ve a domains.google.com → tu dominio → \"DNS\""
+    },
+    {
+      "key": "s_9964dbc288358493",
+      "source": "Dirección de la oficina"
     },
     {
       "key": "s_9965fd915b37c6b3",
@@ -12159,6 +13667,10 @@
     {
       "key": "s_99889b0bc79f954b",
       "source": "Como nuevo"
+    },
+    {
+      "key": "s_99a6427a34ae9ee2",
+      "source": "Contactos — Tu inmobiliaria"
     },
     {
       "key": "s_99d336641d3879d7",
@@ -12197,6 +13709,10 @@
       "source": "2 · Texto del anuncio"
     },
     {
+      "key": "s_9aad1c0c69f0d83c",
+      "source": "El anuncio se publicó ({0}), pero no pudimos guardarlo aquí. No lo publiques de nuevo: avísanos."
+    },
+    {
       "key": "s_9ac993e04aa50d40",
       "source": "No se pudo validar el código. Intenta de nuevo."
     },
@@ -12211,6 +13727,10 @@
     {
       "key": "s_9b03eef1a8707fe6",
       "source": "Ubicación del anuncio"
+    },
+    {
+      "key": "s_9b2402ccf73eaa56",
+      "source": "Anuncios:"
     },
     {
       "key": "s_9b39d9abf3a90f3d",
@@ -12285,6 +13805,10 @@
       "source": "{0} actualizado{1} · {2} sin cambios."
     },
     {
+      "key": "s_9c117cbc70c2caa1",
+      "source": "Precio en dólares (opcional)"
+    },
+    {
       "key": "s_9c3e3e77e460cc6e",
       "source": "Personalización"
     },
@@ -12307,6 +13831,10 @@
     {
       "key": "s_9ca5931c67dfc491",
       "source": "(aparece en el PDF)"
+    },
+    {
+      "key": "s_9cb5f91fea6caf80",
+      "source": "Para quien lleva tus campañas: en el administrador de Meta se agrega como catálogo de viviendas, con lectura diaria."
     },
     {
       "key": "s_9cc465e1dfa574aa",
@@ -12383,6 +13911,10 @@
     {
       "key": "s_9e9ea5774a2dda55",
       "source": "Pedido"
+    },
+    {
+      "key": "s_9eb25a5af6b5fda9",
+      "source": "Artículo publicado."
     },
     {
       "key": "s_9eb6b9a4f26f6ecc",
@@ -12465,6 +13997,10 @@
       "source": "Publicar primer anuncio"
     },
     {
+      "key": "s_9ff0ea4663f76f19",
+      "source": "Mercado Libre no aceptó el cambio: {0}"
+    },
+    {
       "key": "s_a00c54098deed5f9",
       "source": "Agrega pagos"
     },
@@ -12501,12 +14037,20 @@
       "source": "Esta tienda todavía no acepta pagos en línea. Escríbele para comprar."
     },
     {
+      "key": "s_a115fd6b7881d9f1",
+      "source": "el título en español"
+    },
+    {
       "key": "s_a13fee0279d4aaaf",
       "source": "oferta"
     },
     {
       "key": "s_a14f59e38e59028b",
       "source": "Cuando alguien hace una oferta."
+    },
+    {
+      "key": "s_a17ec30f90df8f28",
+      "source": "Solo para ti"
     },
     {
       "key": "s_a18fe5cebb806350",
@@ -12549,6 +14093,10 @@
       "source": "El texto supera el límite de {0} caracteres. Usa la opción de archivo con tu propia IA."
     },
     {
+      "key": "s_a23e60a8d8d955bb",
+      "source": "Deja una línea vacía entre párrafos. Empieza una línea con ## para un subtítulo, o con un guion para una lista."
+    },
+    {
       "key": "s_a26436465a6a8252",
       "source": "Av. Insurgentes"
     },
@@ -12573,6 +14121,10 @@
       "source": "Aplicando cambios…"
     },
     {
+      "key": "s_a2f2fa91828da843",
+      "source": "Agregar otra zona"
+    },
+    {
       "key": "s_a2fb5209e47b05ff",
       "source": "Ver reporte de paridad antes de importar →"
     },
@@ -12581,8 +14133,16 @@
       "source": "{0} eliminado{1}{2}{3}."
     },
     {
+      "key": "s_a36576ec840fbf49",
+      "source": "Pega solo el código de verificación de Google."
+    },
+    {
       "key": "s_a39cb32f7d9ca43b",
       "source": "Trae tu catálogo como lo tengas"
+    },
+    {
+      "key": "s_a3aae39ca0703572",
+      "source": "Nuevo artículo"
     },
     {
       "key": "s_a3bd2ab772022dd5",
@@ -12649,6 +14209,10 @@
       "source": "Ocultar del marketplace Miyagi (sigue en tu tienda)"
     },
     {
+      "key": "s_a4b5d7fa9fbfa572",
+      "source": "Aire acondicionado"
+    },
+    {
       "key": "s_a4b81b6fb6c8be9d",
       "source": "Cantidad guardada."
     },
@@ -12709,6 +14273,10 @@
       "source": "El costo debe ser de $0 o más."
     },
     {
+      "key": "s_a5d47a4311d759db",
+      "source": "publish"
+    },
+    {
       "key": "s_a604d0dc113516f2",
       "source": "Seller navigation"
     },
@@ -12767,6 +14335,14 @@
     {
       "key": "s_a6e7d503c5cd40cc",
       "source": "Trae la configuración de tu tienda de otra plataforma en un solo archivo. Tu IA la convierte al formato de Miyagi y aquí la aplicas de un jalón — sin pasar por cada pantalla."
+    },
+    {
+      "key": "s_a6eea5064e30e666",
+      "source": "Visita"
+    },
+    {
+      "key": "s_a6fffccf2d95e20b",
+      "source": "sold"
     },
     {
       "key": "s_a70fc0fc1c102a45",
@@ -12853,6 +14429,14 @@
       "source": "El dinero queda en custodia temporal"
     },
     {
+      "key": "s_a83b9b7a3a2c705a",
+      "source": "Marcar como apartada"
+    },
+    {
+      "key": "s_a8483cb7548fb8c5",
+      "source": "Separados por comas, hasta 5. Si lo dejas vacío, llegan al correo de tu cuenta."
+    },
+    {
       "key": "s_a84859d63b70900a",
       "source": "Ejemplo de archivo"
     },
@@ -12873,6 +14457,10 @@
       "source": "Personaliza el enlace (opcional)"
     },
     {
+      "key": "s_a918783b684ab7ca",
+      "source": "Escribir artículo"
+    },
+    {
       "key": "s_a9254c5f812829af",
       "source": "Reintentar"
     },
@@ -12883,6 +14471,14 @@
     {
       "key": "s_a931bd9cfbba7590",
       "source": "Blanco de galería, tipografía elegante para producto."
+    },
+    {
+      "key": "s_a947ceeb6f60e91a",
+      "source": "En español"
+    },
+    {
+      "key": "s_a95e1151d1a57b8c",
+      "source": "Si lo dejas vacío, el artículo no aparece en el sitio en inglés."
     },
     {
       "key": "s_a960d638efd06caf",
@@ -12919,6 +14515,10 @@
     {
       "key": "s_a9c9a18ea8f78911",
       "source": "La moneda de esta tienda es {0}."
+    },
+    {
+      "key": "s_a9d09b2d2c049f2a",
+      "source": "Etapa"
     },
     {
       "key": "s_a9f8358cea23b41c",
@@ -12961,6 +14561,10 @@
       "source": "Tiempo de procesamiento, auto-aceptar, ventana de despacho, auto-confirmar."
     },
     {
+      "key": "s_aa91adc9a7988271",
+      "source": "Subir fotos"
+    },
+    {
       "key": "s_aa950361d7143f7f",
       "source": "● Emitiendo SSL…"
     },
@@ -12979,6 +14583,10 @@
     {
       "key": "s_aac2ad0062b972ac",
       "source": "Hasta 8 tarifas"
+    },
+    {
+      "key": "s_aad10ece23b16dac",
+      "source": "Quitada de Mercado Libre."
     },
     {
       "key": "s_aadae01b7dbc1aec",
@@ -13021,12 +14629,20 @@
       "source": "El título no puede superar los 200 caracteres."
     },
     {
+      "key": "s_ab1c17d74f3245a8",
+      "source": "el precio en pesos"
+    },
+    {
       "key": "s_ab1f131589e29033",
       "source": "hasta el final del mes que pagaste."
     },
     {
       "key": "s_ab2049e3b06a5aa7",
       "source": "Cancelaste el pago y no se te cobró nada. Puedes intentarlo cuando quieras."
+    },
+    {
+      "key": "s_ab402c55cea0234d",
+      "source": "Elevador"
     },
     {
       "key": "s_ab54917f451eb16f",
@@ -13039,6 +14655,10 @@
     {
       "key": "s_ab664d76cef2581e",
       "source": "Pausados"
+    },
+    {
+      "key": "s_ab6e18c98260437d",
+      "source": "Todavía tienes propiedades en {0}. Cámbialas de zona antes de quitarla."
     },
     {
       "key": "s_ab744fe26b887abd",
@@ -13071,6 +14691,10 @@
     {
       "key": "s_abf39e995c7202e7",
       "source": "Quien abra este link ya no podrá pagar. ¿Cancelarlo?"
+    },
+    {
+      "key": "s_abf63abeef1f4253",
+      "source": "Los portales dejarán de leer los enlaces de antes hasta que les des los nuevos."
     },
     {
       "key": "s_abfd1e8b8e88aca8",
@@ -13119,6 +14743,10 @@
     {
       "key": "s_ac7ccf6b3ab5edfd",
       "source": "Se crearán"
+    },
+    {
+      "key": "s_ac88372f5b47ea64",
+      "source": "los metros de terreno"
     },
     {
       "key": "s_ac9dea50efeb2029",
@@ -13213,6 +14841,14 @@
       "source": "Cotización para tu catálogo"
     },
     {
+      "key": "s_aea8536eaf56253b",
+      "source": "Mercado Libre pide que vuelvas a conectar tu cuenta."
+    },
+    {
+      "key": "s_aead050ab9d414e7",
+      "source": "Villas"
+    },
+    {
       "key": "s_aeccae342e4bd0a7",
       "source": "Cerrar"
     },
@@ -13227,6 +14863,14 @@
     {
       "key": "s_aedc4bcda19ddb23",
       "source": ": sin COGS ·"
+    },
+    {
+      "key": "s_aee18f97e909f6b8",
+      "source": "Luz en el terreno"
+    },
+    {
+      "key": "s_aef450dc78eac12f",
+      "source": "leads"
     },
     {
       "key": "s_aef5bda4f67e1171",
@@ -13257,6 +14901,18 @@
       "source": "Incluida"
     },
     {
+      "key": "s_afad4c579e50189c",
+      "source": "Villa"
+    },
+    {
+      "key": "s_afb6d82ce37ae7cc",
+      "source": "Cocina equipada"
+    },
+    {
+      "key": "s_afc72d2ddaab8908",
+      "source": "Tu dominio"
+    },
+    {
       "key": "s_afc763859fc4d1aa",
       "source": "El comprador"
     },
@@ -13283,6 +14939,10 @@
     {
       "key": "s_b02bfbd0b972ca5a",
       "source": "El token se usa una sola vez para crear el registro y no se almacena en nuestros servidores."
+    },
+    {
+      "key": "s_b04331deba6e484e",
+      "source": "Recuperar como borrador"
     },
     {
       "key": "s_b04e5ea201bb040c",
@@ -13345,6 +15005,14 @@
       "source": "Nueva venta"
     },
     {
+      "key": "s_b18317727ed65fb7",
+      "source": "← Propiedades"
+    },
+    {
+      "key": "s_b1973f21c250aa0a",
+      "source": "Notas e historial"
+    },
+    {
       "key": "s_b1a36d25d9633ed2",
       "source": "select"
     },
@@ -13359,6 +15027,10 @@
     {
       "key": "s_b1f7a79dd8f225e9",
       "source": "Confirmar entrega en mano"
+    },
+    {
+      "key": "s_b1fb9a5ff194c493",
+      "source": "← Contactos"
     },
     {
       "key": "s_b2014828b57ab459",
@@ -13405,8 +15077,16 @@
       "source": "Costos + envío"
     },
     {
+      "key": "s_b3077000a25e0026",
+      "source": "la forma de propiedad"
+    },
+    {
       "key": "s_b30b92850b292e90",
       "source": "Crea un producto nuevo (se crea como borrador para que lo revises)."
+    },
+    {
+      "key": "s_b30cacabcfdffb1d",
+      "source": "Semiamueblado"
     },
     {
       "key": "s_b31d5c6b4790a6da",
@@ -13445,6 +15125,10 @@
       "source": "El pago está retenido hasta que el comprador confirme la recepción. Si el comprador no responde en 3 días después de la entrega, el pago se libera automáticamente."
     },
     {
+      "key": "s_b38d9d168c3aedf1",
+      "source": "connection"
+    },
+    {
       "key": "s_b390acc4cc9421b2",
       "source": "Producto sin uso, en empaque original."
     },
@@ -13479,6 +15163,10 @@
     {
       "key": "s_b45fa26ae2733944",
       "source": "Tonos cálidos de papel, tipografía editorial."
+    },
+    {
+      "key": "s_b46601db3d9c48f9",
+      "source": "No se pudo crear el enlace. Intenta de nuevo."
     },
     {
       "key": "s_b470ba4010c32fa6",
@@ -13519,6 +15207,10 @@
     {
       "key": "s_b5039c325d7107d6",
       "source": "cm"
+    },
+    {
+      "key": "s_b5081ff3bf35e464",
+      "source": "El video debe ser un enlace de YouTube."
     },
     {
       "key": "s_b531ef8abfb3d6d0",
@@ -13563,6 +15255,10 @@
     {
       "key": "s_b6274c66f0c5882c",
       "source": "Importar configuración"
+    },
+    {
+      "key": "s_b6480b9848592d0d",
+      "source": "No se pudo abrir. Intenta de nuevo."
     },
     {
       "key": "s_b64d208e6cc2aab4",
@@ -13697,6 +15393,10 @@
       "source": "Archivo adjunto"
     },
     {
+      "key": "s_b8e2754bd742d23f",
+      "source": "Jardín"
+    },
+    {
       "key": "s_b8e5a32289f5ff9d",
       "source": "Stock actualizado."
     },
@@ -13737,6 +15437,10 @@
       "source": "Ajusta tus precios"
     },
     {
+      "key": "s_ba14450ab7cf54ec",
+      "source": "Datos que faltan:"
+    },
+    {
       "key": "s_ba195780debb2b4a",
       "source": "Tus productos aún no se pueden comprar en línea"
     },
@@ -13763,6 +15467,14 @@
     {
       "key": "s_bad57ef7837c8e6b",
       "source": "Instagram"
+    },
+    {
+      "key": "s_badcb1c0c822d288",
+      "source": "Estudios"
+    },
+    {
+      "key": "s_baf2c13e6ce7734c",
+      "source": "Contactos"
     },
     {
       "key": "s_bb507137e3631379",
@@ -13833,6 +15545,10 @@
       "source": "Miyagi (marketplace)"
     },
     {
+      "key": "s_bc491f36533529e7",
+      "source": "Las propiedades de ejemplo se ven en tu sitio solo mientras no publiques una tuya."
+    },
+    {
       "key": "s_bc5581f6f2ba7cdb",
       "source": "Agregar"
     },
@@ -13843,6 +15559,10 @@
     {
       "key": "s_bc8deb71945a93e1",
       "source": "Recibe una notificación automática cada vez que se complete una venta — directo a tu herramienta o sistema."
+    },
+    {
+      "key": "s_bcba5b7025d66359",
+      "source": "el año"
     },
     {
       "key": "s_bcbc209cc88a5a4b",
@@ -13949,8 +15669,20 @@
       "source": "Calculando…"
     },
     {
+      "key": "s_bf001556de7460df",
+      "source": "Escribe el nombre."
+    },
+    {
       "key": "s_bf2b55c5ef6aac97",
       "source": "Ajusta esa configuración (marca, envíos, reglas de negociación, etc.)."
+    },
+    {
+      "key": "s_bf734ff69ad0c801",
+      "source": "Mantenimiento al mes, en pesos"
+    },
+    {
+      "key": "s_bf98e168436c218e",
+      "source": "Conecta primero tu cuenta de Mercado Libre."
     },
     {
       "key": "s_bfa2356b9c2f67e6",
@@ -14021,6 +15753,10 @@
       "source": "Tú envías con la paquetería que prefieras"
     },
     {
+      "key": "s_c0a4e6c279107d99",
+      "source": "No pudimos revisar tu cuenta. Intenta de nuevo."
+    },
+    {
       "key": "s_c0b15baabb686394",
       "source": "Marcar como &ldquo;En preparación&rdquo;"
     },
@@ -14037,8 +15773,24 @@
       "source": "El link de tu tienda: tutienda.myshopify.com"
     },
     {
+      "key": "s_c0c5775a04094e39",
+      "source": "Ninguna en especial"
+    },
+    {
+      "key": "s_c0cbe4293326b932",
+      "source": "Lo que se lee en «Nosotros». Cuenta quién atiende y cómo trabajas."
+    },
+    {
+      "key": "s_c0d03c1239e01842",
+      "source": "reserved"
+    },
+    {
       "key": "s_c10f3429f785796d",
       "source": "Cuando el vendedor responde tu oferta."
+    },
+    {
+      "key": "s_c13d99d78b3c6a91",
+      "source": "Oficinas"
     },
     {
       "key": "s_c16b8414f0a298fa",
@@ -14051,6 +15803,10 @@
     {
       "key": "s_c1833af80c3d8987",
       "source": "Ej. Contáctame por WhatsApp para iniciar una devolución."
+    },
+    {
+      "key": "s_c18bfc483c7219e2",
+      "source": "El anuncio de Mercado Libre quedó actualizado."
     },
     {
       "key": "s_c18d84986443c98d",
@@ -14071,6 +15827,10 @@
     {
       "key": "s_c1b09c31fd32356e",
       "source": "Es gratis y tarda menos de 2 minutos."
+    },
+    {
+      "key": "s_c1d6a4d849232bb0",
+      "source": "Mi sitio — Tu inmobiliaria"
     },
     {
       "key": "s_c1f539ff0b7f7701",
@@ -14099,6 +15859,18 @@
     {
       "key": "s_c2391e4343939150",
       "source": "Error al guardar."
+    },
+    {
+      "key": "s_c249b6ae4b863757",
+      "source": "Con estos datos tu sitio queda en línea. Todo se puede cambiar después."
+    },
+    {
+      "key": "s_c24fe9c5fe3a7af5",
+      "source": "Artículo guardado como borrador."
+    },
+    {
+      "key": "s_c2507161a6713b55",
+      "source": "Datos del dueño, comisión acordada, dónde están las llaves."
     },
     {
       "key": "s_c251bdfa163bedbe",
@@ -14173,6 +15945,10 @@
       "source": "Activar anuncio"
     },
     {
+      "key": "s_c4363c2fbc28ef16",
+      "source": "Parecen publicidad ("
+    },
+    {
       "key": "s_c441aed84fab52c2",
       "source": "+ Agregar campo de personalización"
     },
@@ -14207,6 +15983,10 @@
     {
       "key": "s_c485d4af4e89575f",
       "source": "Ingresa tu número de WhatsApp primero"
+    },
+    {
+      "key": "s_c488d57a0003549c",
+      "source": "confirmar que tienes el permiso por escrito del dueño"
     },
     {
       "key": "s_c4a252a0eba274f7",
@@ -14249,6 +16029,10 @@
       "source": "Paso 2"
     },
     {
+      "key": "s_c4dc040a07c5c304",
+      "source": "Sin nombre"
+    },
+    {
       "key": "s_c50bc82b8d992d7b",
       "source": "Código de promotor no válido."
     },
@@ -14259,6 +16043,10 @@
     {
       "key": "s_c536d361410a1650",
       "source": "El vendedor envió una prueba para tu aprobación."
+    },
+    {
+      "key": "s_c559a8ff4aa52568",
+      "source": "Revisa los correos para los avisos."
     },
     {
       "key": "s_c5614ec888ae9566",
@@ -14295,6 +16083,10 @@
     {
       "key": "s_c64db0ce274dc2cb",
       "source": "Devolución rechazada"
+    },
+    {
+      "key": "s_c65a40334be3a9ad",
+      "source": "Ver mi sitio"
     },
     {
       "key": "s_c6667569b8a43bcd",
@@ -14335,6 +16127,10 @@
     {
       "key": "s_c720faca7aa90328",
       "source": "DNS correcto"
+    },
+    {
+      "key": "s_c730911f554b51a6",
+      "source": "Marcar como publicidad"
     },
     {
       "key": "s_c73acab8994a7e30",
@@ -14397,8 +16193,20 @@
       "source": "{0} disponibles"
     },
     {
+      "key": "s_c89c2cfd8f994737",
+      "source": "Tu sitio todavía no muestra teléfono ni WhatsApp."
+    },
+    {
       "key": "s_c8ac37efe70d02da",
       "source": "Eliminar foto"
+    },
+    {
+      "key": "s_c8ca8b1a719ba5a0",
+      "source": "Artículos — Tu inmobiliaria"
+    },
+    {
+      "key": "s_c8dd4b2dba8b6ee9",
+      "source": "Recorrido 360 de Matterport"
     },
     {
       "key": "s_c9046f7a37ad0ea7",
@@ -14423,6 +16231,10 @@
     {
       "key": "s_c92bb4da96214006",
       "source": "margen"
+    },
+    {
+      "key": "s_c932287b1d1698de",
+      "source": "Guardar contacto"
     },
     {
       "key": "s_c9405caaf9687ab7",
@@ -14553,6 +16365,10 @@
       "source": "Copiar prompt del dependiente"
     },
     {
+      "key": "s_cb0ee1b05b23255d",
+      "source": "Quién atiende"
+    },
+    {
       "key": "s_cb1a698794e45cbe",
       "source": "Trayendo tu catálogo…"
     },
@@ -14579,6 +16395,10 @@
     {
       "key": "s_cb786e3734d2a064",
       "source": "Tienda Centro"
+    },
+    {
+      "key": "s_cba80a6e0434cfbd",
+      "source": "Verificación de Google"
     },
     {
       "key": "s_cbba78ea997b7abb",
@@ -14651,6 +16471,10 @@
     {
       "key": "s_ccd2eb372e117ec7",
       "source": "No pudimos verificar tu token de Cloudflare. Asegúrate de que el token tenga el permiso Zone · DNS · Edit."
+    },
+    {
+      "key": "s_cceacb225cedd672",
+      "source": "Acceso controlado"
     },
     {
       "key": "s_ccf0df8b79eade4c",
@@ -14733,6 +16557,10 @@
       "source": "Reconectar"
     },
     {
+      "key": "s_ce46a5e41ee7b6e9",
+      "source": "Coworking"
+    },
+    {
       "key": "s_ce6a699e792c749f",
       "source": "Funciona con Cal.com, Calendly, Acuity, TidyCal, Google Calendar y cualquier enlace de reservas."
     },
@@ -14761,12 +16589,24 @@
       "source": "No pudimos confirmar el pago. Intenta otra vez."
     },
     {
+      "key": "s_cee4673d8c9193ee",
+      "source": "Publica primero la propiedad en tu sitio."
+    },
+    {
       "key": "s_cf253ebbae7b8a43",
       "source": "No se pudo rotar la URL."
     },
     {
+      "key": "s_cf2888c3b227869b",
+      "source": "Todavía no has puesto el punto."
+    },
+    {
       "key": "s_cf2a3cdb726be0ce",
       "source": "Token activo"
+    },
+    {
+      "key": "s_cf2daaf3663909d4",
+      "source": "Ese día te llega un correo en la mañana."
     },
     {
       "key": "s_cf6bdf7cddc767e8",
@@ -14821,6 +16661,14 @@
       "source": "Colonia"
     },
     {
+      "key": "s_d00cb586e697b61f",
+      "source": "Los datos de tu sitio quedaron guardados."
+    },
+    {
+      "key": "s_d020eb074eb02739",
+      "source": "Mercado Libre no respondió. Intenta de nuevo en un momento."
+    },
+    {
       "key": "s_d02c04a85252fb74",
       "source": "No se pudo rotar la URL. Intenta de nuevo."
     },
@@ -14837,6 +16685,14 @@
       "source": "make"
     },
     {
+      "key": "s_d05d3024f46c4007",
+      "source": "Seguridad 24 horas"
+    },
+    {
+      "key": "s_d069478ea3ece14f",
+      "source": "Anuncios de Facebook e Instagram"
+    },
+    {
       "key": "s_d0718d89f99e6555",
       "source": "Mi tienda en Miyagi Sánchez"
     },
@@ -14851,6 +16707,10 @@
     {
       "key": "s_d0a89658d068c4a0",
       "source": "VALOR"
+    },
+    {
+      "key": "s_d0c25d89017e329d",
+      "source": "Abre este enlace en el teléfono donde tienes las fotos. Funciona durante 24 horas."
     },
     {
       "key": "s_d0e42d857d3e2182",
@@ -14881,8 +16741,16 @@
       "source": "El archivo debe ser un objeto JSON con \"miyagi_setup_version\", \"config\" y/o \"catalog\"."
     },
     {
+      "key": "s_d171e8902761cf08",
+      "source": "Guadalajara y Chapala"
+    },
+    {
       "key": "s_d1a32004248a963c",
       "source": "%) debe ser menor al de aceptación ("
+    },
+    {
+      "key": "s_d1a52da285f9f478",
+      "source": "Cómo llamas a tu región"
     },
     {
       "key": "s_d1abd9f524f315c0",
@@ -14891,6 +16759,10 @@
     {
       "key": "s_d1c9714d3fec4a11",
       "source": "Aplicando…"
+    },
+    {
+      "key": "s_d1c979d8d608a3cf",
+      "source": "Baños completos"
     },
     {
       "key": "s_d1cca38caed2a56e",
@@ -14965,12 +16837,20 @@
       "source": "Payload inválido."
     },
     {
+      "key": "s_d2f84f03ae486f20",
+      "source": "Fotos para descargar"
+    },
+    {
       "key": "s_d32cf6d48c196a73",
       "source": "p. ej. 100"
     },
     {
       "key": "s_d36a0b86bc1bb569",
       "source": "Crear cuenta gratis ↗"
+    },
+    {
+      "key": "s_d37a02972c7ad2d8",
+      "source": "Contacto borrado."
     },
     {
       "key": "s_d38943a7e32b572e",
@@ -15015,6 +16895,10 @@
     {
       "key": "s_d49ae59a0eb21628",
       "source": "Abrir la tienda publicada"
+    },
+    {
+      "key": "s_d4b1d143e075317c",
+      "source": "Precio en pesos"
     },
     {
       "key": "s_d4bb5362ff0fb1ec",
@@ -15141,6 +17025,10 @@
       "source": "media debe ser una lista."
     },
     {
+      "key": "s_d69ad334be078456",
+      "source": "Necesitas una cuenta de Mercado Libre con un paquete de inmuebles contratado. Ellos lo cobran aparte."
+    },
+    {
       "key": "s_d6a36439e1788972",
       "source": "Un consultor de Miyagi te contactará directamente para revisar tu caso."
     },
@@ -15201,6 +17089,10 @@
       "source": "Conecta tu cuenta de Mercado Libre primero."
     },
     {
+      "key": "s_d80e400342465174",
+      "source": "No pudimos revisar tu cuenta de Mercado Libre. Intenta de nuevo en un momento."
+    },
+    {
       "key": "s_d846c335c3e6ab56",
       "source": "Clases de guitarra a domicilio"
     },
@@ -15215,6 +17107,10 @@
     {
       "key": "s_d8696a90e7bcdd6c",
       "source": "Fecha, hora, lugar y lugares disponibles son obligatorios."
+    },
+    {
+      "key": "s_d88f38008ef4873d",
+      "source": "Casa con jardín a dos calles del mar"
     },
     {
       "key": "s_d8be0ba8e9605457",
@@ -15261,6 +17157,10 @@
       "source": "Serás redirigido a Mercado Pago para autorizar la conexión."
     },
     {
+      "key": "s_d9865e34c2d64dd1",
+      "source": "Alejar"
+    },
+    {
       "key": "s_d98c6586d5eda939",
       "source": "Código QR para pagar con tarjeta"
     },
@@ -15271,6 +17171,10 @@
     {
       "key": "s_d9ab8c014a69233f",
       "source": "Procesando"
+    },
+    {
+      "key": "s_d9c68c720c66d5a6",
+      "source": "Textos listos para publicar."
     },
     {
       "key": "s_d9d2501728ba3ff0",
@@ -15293,6 +17197,10 @@
       "source": "prod_… — lo encuentras en la página de tu anuncio"
     },
     {
+      "key": "s_da34705158a79888",
+      "source": "Archivada"
+    },
+    {
       "key": "s_da3b1641c7aae405",
       "source": "Deja que tu agente la lleve"
     },
@@ -15303,6 +17211,10 @@
     {
       "key": "s_da64833a67227fbc",
       "source": "Mandar recibo"
+    },
+    {
+      "key": "s_da6f864d0ff13520",
+      "source": "Te buscó por WhatsApp."
     },
     {
       "key": "s_da73b84637f01fc6",
@@ -15385,8 +17297,16 @@
       "source": "Roma Norte"
     },
     {
+      "key": "s_dba5f1e7202f4429",
+      "source": "Propiedad — Tu inmobiliaria"
+    },
+    {
       "key": "s_dbd586892f01d8a8",
       "source": "Días disponibles para preparar el envío tras recibir el pedido"
+    },
+    {
+      "key": "s_dbf22bad870e01db",
+      "source": "Cenote"
     },
     {
       "key": "s_dc078c87b55ab799",
@@ -15461,6 +17381,10 @@
       "source": "Checkout seguro de Stripe — Visa, Mastercard, AMEX"
     },
     {
+      "key": "s_dd581af0aa46a501",
+      "source": "Copiar descripción"
+    },
+    {
       "key": "s_dd680772877e1917",
       "source": "Ocultar"
     },
@@ -15489,6 +17413,10 @@
       "source": "Recolección local"
     },
     {
+      "key": "s_dde1671262dff732",
+      "source": "la descripción en español (al menos una o dos frases)"
+    },
+    {
       "key": "s_dde4ebd573b75c0e",
       "source": "Sin equivalente"
     },
@@ -15507,6 +17435,10 @@
     {
       "key": "s_ddfd8abf0a15841a",
       "source": "Precio: menor a mayor"
+    },
+    {
+      "key": "s_de05bf6ddd272d50",
+      "source": "Portales"
     },
     {
       "key": "s_de320d719d2f736a",
@@ -15589,6 +17521,10 @@
       "source": "Algo por debajo"
     },
     {
+      "key": "s_dfe351396787ef88",
+      "source": "Metros de terreno"
+    },
+    {
       "key": "s_dff86acf0c4d9f5b",
       "source": "Pedido no encontrado."
     },
@@ -15649,6 +17585,10 @@
       "source": "¿Cómo funciona Mercado Pago Checkout Pro para vendedores en México? Verifica con la documentación oficial: https://www.mercadopago.com.mx/developers/es/docs — ¿Qué métodos de pago incluye? ¿Hay comisiones para el vendedor? ¿Cuándo recibe el dinero el vendedor? ¿Es confiable para un marketplace?"
     },
     {
+      "key": "s_e175fa71e6d01f7c",
+      "source": "G-XXXXXXXXXX"
+    },
+    {
       "key": "s_e17a94add6cb589f",
       "source": "Configuración aplicada:"
     },
@@ -15695,6 +17635,10 @@
     {
       "key": "s_e252efe6974743f6",
       "source": "Desactivado"
+    },
+    {
+      "key": "s_e25d47b2f989f99a",
+      "source": "Penthouse"
     },
     {
       "key": "s_e267ef9ce9e76efc",
@@ -15805,6 +17749,10 @@
       "source": "Cuéntanos sobre tu tienda…"
     },
     {
+      "key": "s_e48aef98325302e8",
+      "source": "Nombre de la inmobiliaria"
+    },
+    {
       "key": "s_e497f3f30b20801b",
       "source": "actualizados"
     },
@@ -15865,6 +17813,14 @@
       "source": "El link de tu tienda"
     },
     {
+      "key": "s_e5af2c04e21aa859",
+      "source": "Completa primero el tipo, la zona y el precio."
+    },
+    {
+      "key": "s_e5c71b53f1bb47e9",
+      "source": "Cuarto de servicio"
+    },
+    {
       "key": "s_e5ff868db76bce77",
       "source": "Ir a mi tienda"
     },
@@ -15891,6 +17847,10 @@
     {
       "key": "s_e656bdf81f06f156",
       "source": "Ocultar opción avanzada"
+    },
+    {
+      "key": "s_e68cc253f890e7f4",
+      "source": "No reconozco {0}. Opciones: {1}."
     },
     {
       "key": "s_e69857d4901de696",
@@ -16085,8 +18045,16 @@
       "source": "Lun-Vie 9am-6pm"
     },
     {
+      "key": "s_e9ba72e663bcf675",
+      "source": "Campo de golf"
+    },
+    {
       "key": "s_e9cfe53a5b01b6dc",
       "source": "Todas tus piezas a la venta pasan aquí. Los pedidos en curso no cambian."
+    },
+    {
+      "key": "s_e9e2171c3dbfcf35",
+      "source": "Propiedades — Tu inmobiliaria"
     },
     {
       "key": "s_ea05dc6fa2c3bc90",
@@ -16121,6 +18089,10 @@
       "source": "Muro"
     },
     {
+      "key": "s_ea95aee253d189a7",
+      "source": "Cada zona necesita nombre, ciudad y estado."
+    },
+    {
       "key": "s_eaecf0d52b3bc73d",
       "source": "— sigue siendo un paso manual. Configúralos en"
     },
@@ -16149,6 +18121,10 @@
       "source": "Publicando…"
     },
     {
+      "key": "s_eb9114e8916fb3e0",
+      "source": "Publicar en mi sitio"
+    },
+    {
       "key": "s_eb9dd95a839395ab",
       "source": "Los compradores por debajo del nivel elegido no podrán enviarte una oferta."
     },
@@ -16173,6 +18149,10 @@
       "source": "No se pudo leer el comprador o el producto de este pedido."
     },
     {
+      "key": "s_ebfa2d046fba5461",
+      "source": "Avisos"
+    },
+    {
       "key": "s_ec14343f15badbd3",
       "source": "Pega aquí un fragmento gratuito (por ejemplo, el primer capítulo). Los lectores podrán leerlo en la página del producto antes de comprar."
     },
@@ -16193,6 +18173,22 @@
       "source": "Contactar al comprador"
     },
     {
+      "key": "s_ec51f203f5ea3b5a",
+      "source": "Estos portales no dejan publicar desde fuera sin un contrato con ellos. En la ficha de cada propiedad tienes los textos y las fotos listos para pegar."
+    },
+    {
+      "key": "s_ec59b2950b797aea",
+      "source": "Un terreno ejidal no se puede publicar."
+    },
+    {
+      "key": "s_ec5ec852a3556cc4",
+      "source": "Selecciona el texto y cópialo"
+    },
+    {
+      "key": "s_ec6f4b13d55eac3e",
+      "source": "Ya tienes esa zona."
+    },
+    {
       "key": "s_eceef20f0530d78a",
       "source": "Selecciona qué tipo de evento usar:"
     },
@@ -16211,6 +18207,10 @@
     {
       "key": "s_ed46c6ed4e275836",
       "source": "— nosotros manejamos todo el comercio por atrás."
+    },
+    {
+      "key": "s_ed64f5dd9695e8f3",
+      "source": "Qué la hace especial, cómo es la casa y qué hay cerca."
     },
     {
       "key": "s_ed670002f6e54899",
@@ -16245,8 +18245,20 @@
       "source": "category"
     },
     {
+      "key": "s_edccfe5017416276",
+      "source": "El código de Google Analytics empieza con G-."
+    },
+    {
+      "key": "s_eddbf089c53edeb4",
+      "source": "Revisa el correo."
+    },
+    {
       "key": "s_ede557b1bc915324",
       "source": "Pégala directo en Claude — sin token, sin config. Trátala como una contraseña: cualquiera con este enlace puede leer y ajustar tu tienda."
+    },
+    {
+      "key": "s_edf086ca014c23c7",
+      "source": "Se perdió la conexión."
     },
     {
       "key": "s_ee00b96fff266fe2",
@@ -16261,12 +18273,20 @@
       "source": "Enlaces para agendar (etiqueta + URL). La conexión a Cal.com es aparte."
     },
     {
+      "key": "s_ee2ee55b0ce3538c",
+      "source": "No se pudo borrar. Recarga la página."
+    },
+    {
       "key": "s_ee4139ffb24f9110",
       "source": "Mis enlaces de reservas"
     },
     {
       "key": "s_ee5250e8b39cf9de",
       "source": "Sin etiquetas."
+    },
+    {
+      "key": "s_ee704ac5abfb7a71",
+      "source": "Vista al mar"
     },
     {
       "key": "s_ee73c041848e6b44",
@@ -16293,6 +18313,10 @@
       "source": "Pega tu API key de Cal.com primero."
     },
     {
+      "key": "s_ef14b903c5a92775",
+      "source": "Horario en inglés"
+    },
+    {
       "key": "s_ef4125cbbdd335a3",
       "source": "El pedido más antiguo lleva {0} min esperando una actualización."
     },
@@ -16301,8 +18325,16 @@
       "source": "Publica en tu muro y elige qué secciones ve la gente. El look de tu tienda se elige en Diseño y marca."
     },
     {
+      "key": "s_ef5656e708362213",
+      "source": "Roof garden"
+    },
+    {
       "key": "s_ef5819bcf9407b98",
       "source": "El comprador avisó que pagó"
+    },
+    {
+      "key": "s_ef8226bb56e8b878",
+      "source": "Es plano"
     },
     {
       "key": "s_ef89940b637e3ee4",
@@ -16315,6 +18347,10 @@
     {
       "key": "s_efe899c74558f20b",
       "source": "counter"
+    },
+    {
+      "key": "s_efe9bb0a54210571",
+      "source": "En negociación"
     },
     {
       "key": "s_eff343801ea99f03",
@@ -16335,6 +18371,10 @@
     {
       "key": "s_f023a3ac6343837a",
       "source": "Sí, aplicar"
+    },
+    {
+      "key": "s_f029b20f95d0f882",
+      "source": "Mi sitio"
     },
     {
       "key": "s_f039f4a8c9759318",
@@ -16389,6 +18429,10 @@
       "source": "Conecta tu API key para que agentes de IA agenden citas en tu nombre."
     },
     {
+      "key": "s_f18ea736748b7f99",
+      "source": "Quiere agendar una visita."
+    },
+    {
       "key": "s_f19e198de76e420d",
       "source": "Nombre del plan"
     },
@@ -16429,6 +18473,10 @@
       "source": "Subir PDF de inspección"
     },
     {
+      "key": "s_f237af4b83d037fe",
+      "source": "Todavía no hay artículos. Mientras tanto, tu sitio no muestra esta sección."
+    },
+    {
       "key": "s_f2516d1f2241f0a2",
       "source": "Celular"
     },
@@ -16457,12 +18505,20 @@
       "source": "Ubicaciones"
     },
     {
+      "key": "s_f3028588038f8e1c",
+      "source": "Abrir mi sitio"
+    },
+    {
       "key": "s_f32b5346b3cf1ecb",
       "source": "Cualquier persona puede hacer una oferta."
     },
     {
       "key": "s_f34505c01697ccdb",
       "source": "Pega el archivo de tu agente"
+    },
+    {
+      "key": "s_f35f9141f4427c34",
+      "source": "Archivar"
     },
     {
       "key": "s_f361655ee766b59b",
@@ -16497,6 +18553,10 @@
       "source": "Los suscriptores pagan mensual o anualmente y acceden a tu biblioteca de contenido exclusivo."
     },
     {
+      "key": "s_f3f09c93c5caaa0c",
+      "source": "Cambiar los enlaces"
+    },
+    {
       "key": "s_f3f402a5096bc6d1",
       "source": "Arma tu tienda"
     },
@@ -16519,6 +18579,10 @@
     {
       "key": "s_f48300ee6d7befc5",
       "source": "Diseña tu anuncio impreso"
+    },
+    {
+      "key": "s_f48dc659257e32ac",
+      "source": "Trovit, Mitula, Nestoria y Nuroa"
     },
     {
       "key": "s_f4c95f23eb5cd521",
@@ -16613,12 +18677,20 @@
       "source": "· {0} pagos"
     },
     {
+      "key": "s_f678ecf8431e3c48",
+      "source": "Abre tu inmobiliaria — Miyagi Sánchez"
+    },
+    {
       "key": "s_f6a042a899c4534f",
       "source": "Superficie fría en gris pizarra, tipografía técnica."
     },
     {
       "key": "s_f6a6e77c0a93250a",
       "source": "¿Desconectar Mercado Pago? Dejarás de aceptar pagos con Mercado Pago hasta que lo reconectes."
+    },
+    {
+      "key": "s_f6abad3d75e716bf",
+      "source": "Nombre de la zona"
     },
     {
       "key": "s_f6d9f7149cfc4aef",
@@ -16649,6 +18721,10 @@
       "source": "Tu catálogo está listo"
     },
     {
+      "key": "s_f746ac7cd5c5a1d4",
+      "source": "Casas en privada"
+    },
+    {
       "key": "s_f749d528326edc49",
       "source": "No pudimos cargar tus ubicaciones. Recarga la página en un momento."
     },
@@ -16659,6 +18735,14 @@
     {
       "key": "s_f7aa761caa6b3ddb",
       "source": "Enlace copiado"
+    },
+    {
+      "key": "s_f7adcdedfa5e2d9e",
+      "source": "Cuando alguien pida informes, aparece aquí y te avisamos por correo."
+    },
+    {
+      "key": "s_f829df4319efe9a7",
+      "source": "Propiedades listas para anunciar:"
     },
     {
       "key": "s_f834061e3863469f",
@@ -16689,12 +18773,24 @@
       "source": "Que lo escanee con su celular y pague ahí"
     },
     {
+      "key": "s_f8ad1f8cedb79185",
+      "source": "Paneles solares"
+    },
+    {
       "key": "s_f8dc0c82b6fd242d",
       "source": "Error de red al rotar la URL."
     },
     {
       "key": "s_f8f6241d9623751e",
       "source": "Agrega este registro {0} en el panel de DNS de tu dominio."
+    },
+    {
+      "key": "s_f8f89fa5913122d5",
+      "source": "Te toca hoy"
+    },
+    {
+      "key": "s_f904a7c05e5efc0e",
+      "source": "Para publicarla en Mercado Libre falta: {0}."
     },
     {
       "key": "s_f9191531404c4016",
@@ -16813,8 +18909,16 @@
       "source": "Plan"
     },
     {
+      "key": "s_fa963ed9a442a00d",
+      "source": "Tengo el permiso por escrito del dueño para anunciarla."
+    },
+    {
       "key": "s_faaf34550cee185e",
       "source": "Pago pendiente"
+    },
+    {
+      "key": "s_faf8a3d3060839b3",
+      "source": "Escribe el nombre de la inmobiliaria."
     },
     {
       "key": "s_fb00594aada99329",
@@ -16863,6 +18967,10 @@
     {
       "key": "s_fb99ed9892f5c337",
       "source": "{0} — Configuración"
+    },
+    {
+      "key": "s_fbac1d2936f8059d",
+      "source": "Abre tu inmobiliaria"
     },
     {
       "key": "s_fbc0ed181a926ee5",
@@ -16973,6 +19081,10 @@
       "source": "Costo unitario ("
     },
     {
+      "key": "s_fd8b1814147a5b4f",
+      "source": "Juegos infantiles"
+    },
+    {
       "key": "s_fdaeed3dd5e5cd80",
       "source": "{0} combinaciones"
     },
@@ -16983,6 +19095,10 @@
     {
       "key": "s_fddea42768564706",
       "source": "Los dos canales comparten el mismo inventario, checkout y panel de administración. Cada venta se etiqueta con su canal de origen para que puedas ver de dónde vienen tus clientes."
+    },
+    {
+      "key": "s_fdf9901dc35dcea7",
+      "source": "Departamentos"
     },
     {
       "key": "s_fe06351db8da7041",
@@ -17005,6 +19121,10 @@
       "source": "Mercado Pago"
     },
     {
+      "key": "s_fe6ec869beb771df",
+      "source": "Preparar textos para redes y portales"
+    },
+    {
       "key": "s_fe8d23cfed826cfe",
       "source": "Acerca de tu tienda"
     },
@@ -17013,12 +19133,20 @@
       "source": "Verificación REPUVE"
     },
     {
+      "key": "s_fe9012cce6fd279c",
+      "source": "Qué tiene"
+    },
+    {
       "key": "s_fe9877862e87e54a",
       "source": "&ldquo;Edit zone DNS&rdquo;"
     },
     {
       "key": "s_fec0f621a7f3d0a2",
       "source": "El reembolso se procesa al instante en la tarjeta del comprador (5–10 días hábiles según su banco)."
+    },
+    {
+      "key": "s_fed34f0449c27518",
+      "source": "Centro"
     },
     {
       "key": "s_fed4d760ec8d26a7",
@@ -17035,6 +19163,10 @@
     {
       "key": "s_fef12c38e9cee1a0",
       "source": "No se pudo iniciar el pago. Intenta de nuevo."
+    },
+    {
+      "key": "s_ff24469a0d80f9c5",
+      "source": "Casa en privada"
     },
     {
       "key": "s_ff2c7c6813893250",

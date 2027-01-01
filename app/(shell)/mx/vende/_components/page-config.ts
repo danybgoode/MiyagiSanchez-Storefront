@@ -582,7 +582,7 @@ export function buildBusinessTypePageConfig(
   const page = BUSINESS_TYPE_PAGES[slug]
   const common = BUSINESS_TYPE_COMMON
   const url = `https://miyagisanchez.com${businessTypePath(slug)}`
-  const ctaHref = businessTypeCtaHref(slug, query)
+  const ctaHref = page.open?.href ?? businessTypeCtaHref(slug, query), ctaLabel = page.open?.label
 
   return {
     pageId: slug,
@@ -594,7 +594,7 @@ export function buildBusinessTypePageConfig(
     trustPrompt: copy.shared.trustPrompt.replaceAll('{url}', url),
     copyLabel: copy.shared.copyPrompt,
     copiedLabel: copy.shared.copiedPrompt,
-    primaryCta: { label: common.primaryCta, href: ctaHref, testId: `${slug}-primary-cta` },
+    primaryCta: { label: ctaLabel ?? common.primaryCta, href: ctaHref, testId: `${slug}-primary-cta` },
     secondaryCta: { label: common.secondaryCta, href: '/mx/precios' },
     heroStats: page.heroStats,
     proofTitle: page.proofTitle,
@@ -602,8 +602,8 @@ export function buildBusinessTypePageConfig(
     proofPoints: page.proofPoints,
     demoShop: demoShopBlock(slug),
     realProof: { title: BUSINESS_PROOF_COPY.title, shops: businessProofFor(slug) },
-    stepsTitle: common.stepsTitle,
-    steps: [...common.steps],
+    stepsTitle: page.open?.stepsTitle ?? common.stepsTitle,
+    steps: [...(page.open?.steps ?? common.steps)],
     agentTitle: copy.shared.selfCheck.title,
     agentBody: copy.shared.selfCheck.body,
     socialTitle: '',
@@ -613,7 +613,7 @@ export function buildBusinessTypePageConfig(
     faqs: copy.shared.faqs,
     closingTitle: page.closingTitle,
     closingBody: page.closingBody,
-    closingCta: { label: common.closingCta, href: ctaHref, testId: `${slug}-closing-cta` },
+    closingCta: { label: ctaLabel ?? common.closingCta, href: ctaHref, testId: `${slug}-closing-cta` },
     support: buildSupportBlock(copy, 'promoter'),
   }
 }

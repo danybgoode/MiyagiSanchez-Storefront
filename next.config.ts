@@ -75,6 +75,8 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // The prepared photos of real estate sites. A changed photo gets a new name.
+      { source: '/estate/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }] },
       {
         // A payment link's pay page and its pay action are per-opener and live (state, price): never cached
         // by the CDN or the browser (in-person-sales S4.2, D15).

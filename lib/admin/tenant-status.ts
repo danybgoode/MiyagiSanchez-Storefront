@@ -208,6 +208,8 @@ export async function changeSellerStatus(input: {
       }
     }
 
+    // A real estate agency's site is a saved page: redraw it, or it stays as it was for an hour.
+    await import('next/cache').then((c) => c.revalidateTag('estate', { expire: 0 })).catch(() => {})
     return {
       ok: true,
       from,

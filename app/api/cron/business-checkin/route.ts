@@ -13,6 +13,7 @@ import { cronSecretMatches } from '@/lib/prompt-to-shop/nudges'
 import { purgeAnsweredEmails } from '@/lib/shop-chat/handoff-server'
 import { runTrialNotices } from '@/lib/negocio-trial-notices'
 import { trialNoticeDeps } from '@/lib/negocio-trial-notices-server'
+import { estateDaily } from '@/lib/estate/inbox'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -30,6 +31,8 @@ export async function GET(req: NextRequest) {
     // The same daily run sends the free months' notices (15 and 5 days, and the end; plan-tienda D8), each once per shop.
     const notices = await runTrialNotices(trialNoticeDeps())
     console.info('[negocio-trial] notices', JSON.stringify(notices))
+    // Real estate agencies: what Mercado Libre brought overnight and who they said they would call today.
+    await estateDaily().then((r) => console.info('[estate] daily', JSON.stringify(r)), (e) => console.error('[estate] daily failed:', e))
   }
   return NextResponse.json(result.body, { status: result.status })
 }

@@ -132,6 +132,16 @@ export const COMMUNICATION_CATALOG: readonly CommunicationEntry[] = [
     from: 'platform', to: 'seller', channels: ['email'], domain: 'cuentas',
     sender: 'sendShopCreatedWelcome', origin: 'lib/shop-created-welcome.ts',
   },
+  {
+    key: 'estate.lead', trigger: 'Alguien pide informes en el sitio de una inmobiliaria, o llega un interesado de Mercado Libre.',
+    from: 'buyer', to: 'seller', channels: ['email', 'push'], domain: 'mensajes',
+    sender: 'sendEstateLead', origin: 'lib/estate/inbox.ts', group: 'mensajes',
+  },
+  {
+    key: 'estate.follow_ups', trigger: 'Cada mañana, si la inmobiliaria tiene contactos a los que dijo que llamaría ese día.',
+    from: 'platform', to: 'seller', channels: ['email'], domain: 'mensajes',
+    sender: 'sendEstateFollowUps', origin: 'lib/estate/inbox.ts', group: 'mensajes',
+  },
   // ── Offers ──────────────────────────────────────────────────────────────────
   {
     key: 'offer.confirmed_to_buyer',

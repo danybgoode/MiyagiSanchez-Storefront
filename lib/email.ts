@@ -467,6 +467,35 @@ export async function sendPromoterReceipt(ctx: {
   ].join(''), undefined, undefined, 'es', ctx.idempotencyKey)
 }
 
+/** A person asked for information on a real estate agency's site, or on Mercado Libre (epic real-estate-agency). */
+export async function sendEstateLead(to: string, ctx: {
+  name: string; phone: string | null; email: string | null; message: string | null; english: boolean; property: string | null; source: string; url: string
+}): Promise<EmailSendResult> {
+  const digits = ctx.phone?.replace(/\D/g, '') ?? ''
+  const wa = digits.length === 10 ? `52${digits}` : digits
+  return sendWithResult(to, plainLine(`Nuevo contacto: ${ctx.name}${ctx.property ? `, ${ctx.property}` : ''}`), [
+    h1(plainLine(`${ctx.name} pidió informes en ${ctx.source}`)),
+    ...(ctx.property ? [p(`Propiedad: <strong>${esc(ctx.property)}</strong>`)] : []),
+    ...(ctx.phone ? [p(`Teléfono: <strong>${esc(ctx.phone)}</strong>${wa.length >= 11 ? ` · <a href="https://wa.me/${wa}">Escribir por WhatsApp</a>` : ''}`)] : []),
+    ...(ctx.email ? [p(`Correo: <a href="mailto:${esc(ctx.email)}">${esc(ctx.email)}</a>`)] : []),
+    ...(ctx.english ? [p('Escribió desde el sitio en inglés.')] : []),
+    ...(ctx.message ? [p(esc(ctx.message).replace(/\n/g, '<br>'))] : []),
+    cta('Abrir el contacto', ctx.url),
+  ].join(''))
+}
+
+/** The morning list: who the agency said it would call today. */
+export async function sendEstateFollowUps(to: string, ctx: {
+  day: string; url: string; leads: Array<{ name: string; phone: string | null; email: string | null; property: string | null; late: boolean; url: string }>
+}): Promise<EmailSendResult> {
+  const n = ctx.leads.length
+  return sendWithResult(to, n === 1 ? plainLine(`Hoy toca hablar con ${ctx.leads[0].name}`) : `Hoy toca hablar con ${n} personas`, [
+    h1('Tus pendientes de hoy'),
+    ...ctx.leads.map((l) => p(`<a href="${esc(l.url)}"><strong>${esc(l.name)}</strong></a>${l.late ? ' (atrasado)' : ''}<br>${[l.phone, l.email, l.property].filter((x): x is string => !!x).map(esc).join(' · ')}`)),
+    cta('Ver mis contactos', ctx.url),
+  ].join(''), undefined, undefined, 'es', `estate-follow-${ctx.day}-${to}`.slice(0, 250))
+}
+
 /** Notify the account that now owns the shop, once Medusa confirms a new transfer. */
 export async function sendShopClaimedWelcome(ctx: { to: string; shopName: string; shopSlug: string; market: 'mx' | 'us'; sellerId: string }): Promise<void> {
   const shopUrl = `${SITE}/${ctx.market}/s/${encodeURIComponent(ctx.shopSlug)}`

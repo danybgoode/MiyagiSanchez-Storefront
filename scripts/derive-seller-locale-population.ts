@@ -33,6 +33,10 @@ const SELLER_PORTAL_DIRS = [
 export const SELLER_SHARED_COPY = [
   'components/ConnectAgentPanel.tsx', 'components/SlugField.tsx', 'components/SuccessCard.tsx',
   'app/components/AgentHandoff.tsx',
+  // A real estate agency's panel: its refusals and what is missing to publish are written in these.
+  'app/components/estate/CityPicker.tsx', 'app/components/estate/usePhotoUpload.ts', 'lib/estate/areas.ts', 'lib/estate/article.ts', 'lib/estate/catalog.ts',
+  'app/(shell)/shop/manage/inmobiliaria/_components/labels.ts',
+  'lib/estate/inbox.ts', 'lib/estate/ml.ts', 'lib/estate/open.ts', 'lib/estate/operations.ts', 'lib/estate/property.ts', 'lib/estate/site.ts',
   'lib/business-shape.ts', 'lib/catalog-import.ts', 'lib/ensure-shop.ts', 'lib/event-seats.ts', 'lib/evento-preset.ts',
   'lib/listing-attributes.ts', 'lib/listing-readiness.ts', 'lib/manual-payment-state.ts', 'lib/notifications/preferences.ts',
   'lib/offers.ts', 'lib/opciones.ts', 'lib/order-urgency.ts', 'lib/personalization.ts', 'lib/pickup-appointment.ts',
@@ -43,7 +47,7 @@ export const SELLER_SHARED_COPY = [
 ] as const
 
 /** Routes whose error sentence the portal shows as it arrives. `route.ts` files only. The counter (`api/shop`) is Mexico's. */
-export const SELLER_API_DIRS = ['app/api/sell', 'app/api/orders', 'app/api/offers', 'app/api/stripe', 'app/api/conversations'] as const
+export const SELLER_API_DIRS = ['app/api/sell', 'app/api/orders', 'app/api/offers', 'app/api/stripe', 'app/api/conversations', 'app/api/estate'] as const
 
 const SPANISH_WORD = /(?:^|[\s«(¿¡])(?:a|al|aún|con|de|del|el|en|es|esta?|la|las|lo|los|más|no|para|por|que|se|si|sin|su|sus|te|tu|tus|un|una|y|ya)(?=[\s.,:;»)?!]|$)/giu
 
@@ -113,7 +117,7 @@ export function sellerCopyKey(source: string): string {
 // and must not get the layout template's second copy (2026-11-13). It is still the tab title the seller reads.
 const COPY_PROPERTY_NAMES = new Set([
   'absolute', 'action', 'body', 'bullets', 'caption', 'cta', 'description', 'desc', 'eyebrow',
-  'empty', 'error', 'features', 'helper', 'hint', 'items', 'label', 'lead',
+  'empty', 'error', 'es', 'features', 'helper', 'hint', 'items', 'label', 'lead',
   'errorMsg', 'message', 'name', 'note', 'placeholder', 'steps', 'sub', 'subtitle', 'success',
   'text', 'title', 'warning',
 ])
