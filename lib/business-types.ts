@@ -81,11 +81,11 @@ export const DEMO_SHOP_COPY = {
 export const DEMO_SHOPS: Record<BusinessTypeSlug, DemoShop> = {
   inmuebles: {
     name: 'Inmobiliaria Ejemplo',
-    tagline: 'Rentas y ventas en tu colonia',
+    tagline: 'Casas y departamentos en tu ciudad',
     items: [
-      { name: 'Departamento de 2 recámaras', note: 'Renta · fotos y ubicación' },
-      { name: 'Casa con jardín', note: 'Venta · recibe ofertas' },
-      { name: 'Local comercial en esquina', note: 'Renta · pregunta por mensaje' },
+      { name: 'Departamento de 2 recámaras', note: 'Venta · fotos y mapa' },
+      { name: 'Casa con jardín', note: 'Venta · pide una visita' },
+      { name: 'Local comercial en esquina', note: 'Venta · escribe por WhatsApp' },
       { name: 'Terreno para construir', note: 'Venta · datos del predio' },
     ],
   },
@@ -184,7 +184,7 @@ export const DEMO_SHOPS: Record<BusinessTypeSlug, DemoShop> = {
 // ── The index cards on `/` ───────────────────────────────────────────────────
 
 export const BUSINESS_TYPE_CARDS: Record<BusinessTypeSlug, { title: string; body: string; icon: string }> = {
-  inmuebles: { title: 'Inmuebles', body: 'Rentas y ventas con ficha, ofertas y una liga para WhatsApp.', icon: 'iconoir-home' },
+  inmuebles: { title: 'Inmuebles', body: 'El sitio de tu inmobiliaria, con contactos y portales.', icon: 'iconoir-home' },
   servicios: { title: 'Servicios con cita', body: 'Consultas, sesiones y paquetes que se reservan en línea.', icon: 'iconoir-calendar' },
   comida: { title: 'Comida', body: 'Tu menú con opciones y pedidos directos, sin comisión.', icon: 'iconoir-shop' },
   autos: { title: 'Autos', body: 'Lote, agencia o venta particular, con ficha técnica e inspección.', icon: 'iconoir-car' },
@@ -245,6 +245,8 @@ export type BusinessTypePage = {
   proofPoints: BusinessTypePoint[]
   closingTitle: string
   closingBody: string
+  /** A business that opens something other than a shop says so, and goes there. */
+  open?: { label: string; href: string; stepsTitle: string; steps: Array<{ title: string; body: string }>; demoTitle: string; demoDisclaimer: string; faqs: Array<{ title: string; body: string }> }
 }
 
 /** Copy every business-type page shares: the steps are the same flow whatever the business sells. */
@@ -263,32 +265,52 @@ export const BUSINESS_TYPE_COMMON = {
 } as const
 
 export const BUSINESS_TYPE_PAGES: Record<NewBusinessTypeSlug, BusinessTypePage> = {
+  // Since real-estate-agency (2027-01) this is the door to a real product: an agency's own site, inbox and portals.
   inmuebles: {
     slug: 'inmuebles',
-    eyebrow: 'Para inmobiliarias y dueños directos',
-    metaTitle: 'Tienda en línea para rentar y vender inmuebles, sin comisión — Miyagi Sánchez',
+    eyebrow: 'Para inmobiliarias y asesores',
+    metaTitle: 'Sitio web para inmobiliarias con portales y contactos — Miyagi Sánchez',
     metaDescription:
-      'Tus propiedades en una tienda propia: fichas con fotos y ubicación, ofertas de los interesados y una liga para mandar por WhatsApp. 0% de comisión.',
-    ogAlt: 'Miyagi Sánchez para inmuebles: tus propiedades en una tienda propia, con ofertas y 0% de comisión.',
-    ogTags: ['Fichas con fotos', 'Ofertas', '0% comisión'],
-    heroTitle: 'Tus propiedades en una tienda propia, no perdidas entre cientos de anuncios.',
+      'Tu sitio de propiedades en español e inglés, tus contactos en un solo lugar y tus anuncios en Mercado Libre y otros portales. 90 días gratis, sin comisión.',
+    ogAlt: 'Miyagi Sánchez para inmobiliarias: tu sitio, tus contactos y tus portales en un solo lugar.',
+    ogTags: ['Tu sitio', 'Tus contactos', 'Tus portales'],
+    heroTitle: 'Tu inmobiliaria con sitio propio, y cada contacto en un solo lugar.',
     heroLead:
-      'Rentas y ventas con fotos, ubicación y tus condiciones, en una dirección que es tuya. Los interesados te escriben o te mandan su oferta, y tú decides.',
+      'Sube cada propiedad una vez. Sale en tu sitio en español e inglés, la mandas a Mercado Libre y a otros portales, y quien pregunta llega a tu lista de contactos.',
     heroStats: [
-      { value: '0%', label: 'comisión por rentar o vender' },
-      { value: '1 liga', label: 'con todas tus propiedades, para WhatsApp' },
-      { value: 'Ofertas', label: 'los interesados proponen y tú respondes' },
+      { value: '0%', label: 'comisión por vender' },
+      { value: '2 idiomas', label: 'español e inglés en cada propiedad' },
+      { value: '1 lista', label: 'con todos tus contactos, vengan de donde vengan' },
     ],
     proofTitle: 'Lo que tu inmobiliaria se lleva',
-    proofLead: 'Una vitrina propia para cada propiedad, sin pagar por cada anuncio ni compartir tus contactos con nadie.',
+    proofLead: 'Hecho para quien trabaja solo o con un equipo chico.',
     proofPoints: [
-      { icon: 'iconoir-home', title: 'Cada propiedad, con su ficha', body: 'Fotos, precio o renta, ubicación y lo que incluye, en una ficha que se ve bien en el celular.' },
-      { icon: 'iconoir-share-android', title: 'Una liga con todo', body: 'Un link de catálogo para mandar por WhatsApp, o un PDF para imprimir y llevar a la visita.' },
-      { icon: 'iconoir-hand-cash', title: 'Ofertas sin vueltas', body: 'Quien quiere rentar o comprar te manda su oferta; aceptas, contraofertas o rechazas, o dejas reglas que respondan por ti.' },
-      { icon: 'iconoir-shop', title: 'Tu propia dirección', body: 'Tu tienda con tu nombre y, con el Plan Negocio, con tu propio dominio.' },
+      { icon: 'iconoir-home', title: 'Un sitio de propiedades, no una tienda', body: 'Fichas con fotos, medidas, mapa, video y recorrido 360. Con tu nombre, tu registro y tu propio dominio si lo tienes.' },
+      { icon: 'iconoir-user', title: 'Tus contactos y a quién llamar hoy', body: 'Te avisamos por correo cuando alguien pide informes. Anotas en qué va cada persona y cada mañana te recordamos tus pendientes.' },
+      { icon: 'iconoir-megaphone', title: 'Tus anuncios en los portales', body: 'Publicas en Mercado Libre con tu cuenta, le das un enlace a Trovit y Mitula, y tienes textos listos para Facebook, Instagram e Inmuebles24.' },
+      { icon: 'iconoir-sparks', title: 'Súbelas platicando con Claude', body: 'Cuéntale la propiedad y él escribe la ficha en los dos idiomas. Tú revisas y publicas.' },
     ],
-    closingTitle: 'Pon tus propiedades donde tú las mandas.',
-    closingBody: 'Cuéntanos qué rentas o vendes y mira tu tienda en segundos. Es tuya, con 0% de comisión.',
+    closingTitle: 'Abre tu sitio hoy, aunque todavía no tengas propiedades.',
+    closingBody: 'Nombre, teléfono y ciudad: con eso queda en línea. Los primeros 90 días son gratis.',
+    open: {
+      label: 'Abrir mi inmobiliaria',
+      href: '/sell/inmobiliaria',
+      stepsTitle: 'Así se abre tu inmobiliaria',
+      steps: [
+        { title: 'Di quién eres y dónde vendes', body: 'Nombre, teléfono y tus ciudades. Tu sitio queda en línea en ese momento.' },
+        { title: 'Sube tu primera propiedad', body: 'Desde el panel o platicando con Claude. Te decimos qué le falta antes de publicarla.' },
+        { title: 'Mándala a los portales', body: 'Con un botón va a Mercado Libre, y con un enlace a los demás.' },
+      ],
+      demoTitle: 'Así se ve una inmobiliaria como la tuya',
+      demoDisclaimer: 'Es una inmobiliaria de ejemplo, inventada para mostrarte cómo se vería. No es un negocio real.',
+      faqs: [
+        { title: '¿Me cobran comisión por vender?', body: 'No. Lo que acuerdes con quien compra y con el dueño es asunto tuyo: nosotros no cobramos por venta ni por contacto.' },
+        { title: '¿Entonces cuánto cuesta?', body: 'Los primeros 90 días son gratis. Después eliges un plan, por mes o por año. Mercado Libre cobra aparte su paquete de inmuebles, directo contigo.' },
+        { title: '¿Puedo usar mi propio dominio?', body: 'Sí. Empiezas con una dirección nuestra y conectas la tuya cuando quieras.' },
+        { title: '¿Publican en Inmuebles24?', body: 'No directamente: ese portal no lo permite sin un contrato con ellos. Te damos los textos y las fotos listos para pegar.' },
+        { title: '¿Necesito saber de tecnología?', body: 'No. Llenas un formulario desde el teléfono, o se lo platicas a Claude y él lo llena por ti.' },
+      ],
+    },
   },
   comida: {
     slug: 'comida',

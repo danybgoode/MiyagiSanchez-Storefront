@@ -30,6 +30,26 @@ import {
   subdomainPublicReadCandidate,
 } from '@/lib/public-read-routing'
 
+import { estateFor, estateOrigin, type EstateHost } from '@/lib/estate/hosts'
+import { estateHostRoute, estatePath, isEstateInternalPath } from '@/lib/estate/address'
+
+/**
+ * A real estate agency's own address (epic real-estate-agency, D3). Her pages are saved renders reached only through this
+ * rewrite; the back office and the sign-in live on the platform's address, and the rest of the platform's pages do not
+ * exist here. Null: the request is for one of the site's own APIs and continues as on any platform host.
+ */
+function estateResponse(req: NextRequest, site: EstateHost): NextResponse | null {
+  const { pathname } = req.nextUrl
+  const to = (path: string) => { const url = req.nextUrl.clone(); url.pathname = path; url.search = ''; return NextResponse.rewrite(url) }
+  switch (estateHostRoute(pathname)) {
+    case 'panel': return NextResponse.redirect(publicHostRedirectUrl(ROOT_DOMAIN, pathname === '/panel' ? '/shop/manage/inmobiliaria' : pathname), 307)
+    case 'sitemap': return to(`/api/estate/sitemap/${site.slug}`)
+    case 'robots': return to(`/api/estate/robots/${site.slug}`)
+    case 'api': return NextResponse.next()
+    case 'page': return to(estatePath(site.slug, pathname))
+  }
+}
+
 // Routes that require a signed-in user
 const isProtected = createRouteMatcher([
   '/shop/manage(.*)',
@@ -85,6 +105,9 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
       headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   }
+  if (isEstateInternalPath(req.nextUrl.pathname)) {
+    return new NextResponse('Not found.', { status: 404, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
+  }
 
   const hostname = req.headers.get('host') ?? ''
   const aliasRedirect = platformAliasRedirect(hostname, req.method, req.nextUrl.pathname, req.nextUrl.search)
@@ -107,6 +130,12 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
   // infra labels (clerk, accounts, api…) return null here and fall through to the
   // normal platform/custom-domain handling untouched.
   const subSlug = shopSlugFromHost(hostname)
+  const estateDb = () => getRequestDb() as unknown as ReturnType<Parameters<typeof estateFor>[1]>
+  if (subSlug || (!isPlatformHost(hostname) && !isShortLinkHost(hostname))) {
+    const site = await estateFor(subSlug ? { slug: subSlug } : { domain: hostname.split(':')[0].toLowerCase() }, estateDb)
+    const answer = site && estateResponse(req, site)
+    if (answer) return answer
+  }
   if (subSlug) {
     let slug: string | null = null
     let shopMetadata: unknown = null
@@ -478,6 +507,11 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
   // URL into the request-neutral renderer. Unknown/unclaimed/private/error cases
   // stay on the shipped dynamic route and therefore do not acquire public cache
   // headers. The only query admitted is the exact owner preview escape hatch.
+  // An agency has one address, its own: the marketplace's shop page would show an empty shop.
+  const agencySlug = /^\/s\/([^/]+)(?:\/|$)/.exec(platformPath)?.[1]
+  const agency = agencySlug ? await estateFor({ slug: agencySlug.toLowerCase() }, estateDb) : null
+  if (agency) return NextResponse.redirect(estateOrigin(agency), 307) // her main address changes the day she connects a domain
+
   const publicCandidate = marketplacePublicReadCandidate(req.nextUrl.pathname, req.nextUrl.search)
   if (publicCandidate?.kind === 'preview') {
     const url = req.nextUrl.clone()

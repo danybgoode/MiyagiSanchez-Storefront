@@ -88,5 +88,5 @@ export const LANDING_EXAMPLES: Readonly<Record<string, readonly LandingExample[]
   ],
 }
 
-/** Pages that recruit promoters or operators, not merchants: they carry no shop builder. */
-export const NO_BUILDER_PAGES: ReadonlySet<string> = new Set(['promotor', 'us-operators'])
+/** Pages that do not open a shop: they recruit promoters or operators, or open a real estate agency. */
+export const NO_BUILDER_PAGES: ReadonlySet<string> = new Set(['promotor', 'us-operators', 'inmuebles'])

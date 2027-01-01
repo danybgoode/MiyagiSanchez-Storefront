@@ -8,7 +8,10 @@
  * else on the seller surface is treated as a write (safe default: an
  * unclassified new tool denies viewers until someone adds it here).
  */
+import { ESTATE_READ_TOOLS } from './estate/mcp-tools'
+
 export const PARTNER_READ_TOOLS = new Set<string>([
+  ...ESTATE_READ_TOOLS, // real-estate-agency S3 — the agency's reads
   'get_store_configuration',
   'list_offers',
   'list_my_listings',

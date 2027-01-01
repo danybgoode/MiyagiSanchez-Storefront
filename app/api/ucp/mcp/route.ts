@@ -55,10 +55,14 @@ import type { AgentShop } from '@/lib/agent-auth'
 import {
   partnerRecruitingPreflight,
   rememberPartnerRecruitingPreflight,
+  partnerAudience,
   resolveToolShop,
   type RoutePartnerPreflight,
 } from '@/lib/partner-auth'
 import { MCP_SELLER_TOOLS } from '@/lib/ucp/capabilities'
+import { resolveAgentShop } from '@/lib/agent-auth'
+import { ESTATE_INSTRUCTIONS, ESTATE_TOOLS } from '@/lib/estate/mcp-tools'
+import { estateOfShop, isEstateTool, runEstateTool } from '@/lib/estate/mcp'
 import { isEnabled } from '@/lib/flags'
 import {
   agentListWall, agentCreateWallEntry, agentUpdateWallEntry, agentDeleteWallEntry,
@@ -1182,6 +1186,24 @@ for (const tool of TOOLS) {
 }
 
 // ── Tool handlers ──────────────────────────────────────────────────────────────
+
+/** Whose tools this credential sees. If that cannot be known, a shop's: no connection ever fails over this. */
+async function toolAudience(authHeader?: string | null): Promise<'shop' | 'estate' | 'both'> {
+  if (!authHeader) return 'shop'
+  try {
+    const shop = await resolveAgentShop(authHeader)
+    if (shop) return (await estateOfShop(shop.id)) ? 'estate' : 'shop'
+    return await partnerAudience(authHeader)
+  } catch (error) { console.error('[estate] tool list:', error); return 'shop' }
+}
+
+async function handleEstateTool(name: string, args: Record<string, unknown>, authHeader?: string | null) {
+  const agentAuth = await resolveToolShop(authHeader, args, name)
+  if (!agentAuth.ok) return { isError: true, content: [{ type: 'text', text: agentAuth.message ?? `Unauthorized. ${AGENT_AUTH_HINT}` }] }
+  const site = await estateOfShop(agentAuth.shop.id)
+  if (!site) return { isError: true, content: [{ type: 'text', text: 'Esta tienda no es una inmobiliaria.' }] }
+  return runEstateTool(site, name, args)
+}
 
 async function handleSearchListings(args: Record<string, unknown>, baseUrl: string) {
   const limit = Math.min(Math.max(1, Number(args.limit ?? 10)), 20)
@@ -4533,6 +4555,9 @@ async function handleMcpMethod(
 ) {
   // Standard MCP lifecycle
   if (method === 'initialize') {
+    if ((await toolAudience(authHeader)) === 'estate') {
+      return { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'miyagisanchez', version: '1.0.0' }, instructions: ESTATE_INSTRUCTIONS }
+    }
     return {
       protocolVersion: '2024-11-05',
       capabilities: { tools: {}, resources: {} },
@@ -4546,7 +4571,9 @@ async function handleMcpMethod(
   }
 
   if (method === 'tools/list') {
-    return { tools: TOOLS }
+    // A real estate agency's own credential gets its own short list (real-estate-agency S3); everybody else, the public one.
+    const audience = await toolAudience(authHeader)
+    return { tools: audience === 'estate' ? ESTATE_TOOLS : audience === 'both' ? [...TOOLS, ...ESTATE_TOOLS] : TOOLS }
   }
 
   // MCP resources — the about/why-sell story as a native resource.
@@ -4644,7 +4671,7 @@ async function handleMcpMethod(
       case 'start_subdomain_subscription': { const r = await handleStartSubdomainSubscription(args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'switch_subdomain_cadence':     { const r = await handleSwitchSubdomainCadence(args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
       case 'send_feedback':                { const r = await handleSendFeedback(args, authHeader); return { content: r.content, ...(r.isError ? { isError: true } : {}) } }
-      default:                     return null  // will become MethodNotFound error
+      default:                     return isEstateTool(name) ? handleEstateTool(name, args, authHeader) : null  // null becomes a MethodNotFound error
     }
   }
 
@@ -4680,7 +4707,7 @@ export async function GET(req: NextRequest) {
 function isPartnerSellerToolCall(request: JsonRpcRequest): boolean {
   if (request.method !== 'tools/call') return false
   const name = String((request.params?.name as string | undefined) ?? '')
-  return (MCP_SELLER_TOOLS as readonly string[]).includes(name)
+  return (MCP_SELLER_TOOLS as readonly string[]).includes(name) || isEstateTool(name)
 }
 
 // POST — JSON-RPC 2.0 dispatcher

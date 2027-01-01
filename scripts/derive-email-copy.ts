@@ -22,6 +22,8 @@ export const NOT_US_SENDERS: ReadonlySet<string> = new Set([
   'sendPromoterTransferRejected', 'sendFoundingOperatorApplicationReceivedToAdmin', 'sendReferralReward', 'sendMlOrderEventToSeller',
   'sendPrintAdReceivedToBuyer', 'sendPrintAdReceivedToMiyagi', 'sendPrintAdPaymentPending', 'sendPrintAdApproved', 'sendPrintAdRejected',
   'sendPrintPaymentReportedToMiyagi', 'sendPrintPaymentReportedToBuyer', 'sendPrintSocialReceived',
+  // Real estate agencies open in Mexico only (`lib/estate/open.ts` refuses a US shop).
+  'sendEstateLead', 'sendEstateFollowUps', 'sendEstateAlertInvite',
   
   
   // Written by a person at send time.

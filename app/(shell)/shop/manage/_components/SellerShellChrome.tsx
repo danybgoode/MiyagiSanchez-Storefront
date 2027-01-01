@@ -16,6 +16,8 @@ import { resolveSellerLocale } from '@/lib/seller-locale'
 import ShopSwitcher from './ShopSwitcher'
 import LanguageSwitch from '@/app/components/LanguageSwitch'
 import { ownShop } from '@/lib/active-shop'
+import EstateNav from '../inmobiliaria/_components/EstateNav'
+import { listLeads, originOf, siteByShop } from '@/lib/estate/store'
 
 /**
  * The seller-distinct shell chrome — dark brand top bar ("Volver a comprar") +
@@ -80,7 +82,11 @@ export default async function SellerShellChrome({ children }: { children: React.
     market,
   })
 
-  if (shop?.id) {
+  // A real estate agency sells no products: same shell, its own five places.
+  const estate = shop?.id ? await siteByShop(shop.id).catch((e) => { console.error('[SellerShellChrome] agency lookup failed:', e); return null }) : null
+  const waiting = estate ? (await listLeads(estate, { stage: 'new', limit: 100 }).catch(() => [])).filter((l) => !l.suspicious).length : 0
+
+  if (shop?.id && !estate) {
     const [pendingOrdersCount, { count: pendingOffersCount, error: offersError }] = await Promise.all([
       getPendingOrderCount(),
       db.from('marketplace_offers').select('id', { count: 'exact', head: true }).eq('shop_id', shop.id).eq('status', 'pending'),
@@ -196,7 +202,7 @@ export default async function SellerShellChrome({ children }: { children: React.
           paddingTop: 20,
         }}
       >
-        <SellerNav enabledFlags={enabledFlags} badges={badges} configIncomplete={configIncomplete} shopSlug={shopSlug} locale={locale} market={market} />
+        {estate ? <EstateNav waiting={waiting} siteUrl={originOf(estate)} /> : <SellerNav enabledFlags={enabledFlags} badges={badges} configIncomplete={configIncomplete} shopSlug={shopSlug} locale={locale} market={market} />}
         <main
           style={{
             flex: 1,

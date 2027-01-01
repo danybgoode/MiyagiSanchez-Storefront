@@ -14,6 +14,7 @@ import { guideProductCount, guideStepsFor } from '@/lib/setup-guide-source'
 import { fetchDeletedListingIds, fetchGuideShop } from '@/lib/setup-guide-server'
 import { getTenantIntake } from '@/lib/tenant-intake'
 import { activeShopHeader } from '@/lib/active-shop'
+import { myEstate } from '@/lib/estate/owner'
 
 export const metadata = {
   title: { absolute: 'Mi tienda — Miyagi Sánchez' },
@@ -56,6 +57,10 @@ export default async function ManagePage() {
   const user = await currentUser()
   // Middleware protects this route, but be defensive
   if (!user) redirect('/sign-in')
+
+  // An agency's first page is who wrote, not a product list.
+  // If that cannot be known, the shop opens as always.
+  if (await myEstate().catch((e) => { console.error('[estate] manage:', e); return null })) redirect('/shop/manage/inmobiliaria')
 
   const { getToken } = await auth()
   const clerkJwt = await getToken()

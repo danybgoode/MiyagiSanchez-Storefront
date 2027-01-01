@@ -187,6 +187,7 @@ export async function POST(req: NextRequest) {
   // Bust the platform-side reverse lookup so the new domain starts redirecting /
   // canonicalising the moment it's verified (and so a replace clears the old one).
   revalidateTag(SHOP_DOMAINS_TAG, 'default')
+  revalidateTag('estate', { expire: 0 }) // an agency's pages carry their own address
 
   // Replace flow: the new domain is now saved, so release the previous one from
   // Vercel to avoid orphaned domains on the project. Best-effort — never block.
@@ -242,6 +243,7 @@ export async function GET() {
       .update({ custom_domain_verified: true })
       .eq('id', shop.id)
     revalidateTag(SHOP_DOMAINS_TAG, 'default')
+    revalidateTag('estate', { expire: 0 }) // an agency's pages carry their own address
   } else if (!dns_ok && shop.custom_domain_verified) {
     // DNS was live but is no longer pointing to us (seller changed registrar etc.)
     await db
@@ -249,6 +251,7 @@ export async function GET() {
       .update({ custom_domain_verified: false })
       .eq('id', shop.id)
     revalidateTag(SHOP_DOMAINS_TAG, 'default')
+    revalidateTag('estate', { expire: 0 }) // an agency's pages carry their own address
   }
 
   return NextResponse.json({
@@ -293,6 +296,7 @@ export async function DELETE() {
   // Instant fail-safe: drop the reverse lookup so the platform stops redirecting
   // to the now-disconnected domain right away (no stale 308 to a dead host).
   revalidateTag(SHOP_DOMAINS_TAG, 'default')
+  revalidateTag('estate', { expire: 0 }) // an agency's pages carry their own address
 
   return NextResponse.json({ ok: true })
 }

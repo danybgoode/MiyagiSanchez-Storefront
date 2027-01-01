@@ -13,6 +13,7 @@ import { cronSecretMatches } from '@/lib/prompt-to-shop/nudges'
 import { purgeAnsweredEmails } from '@/lib/shop-chat/handoff-server'
 import { runTrialNotices } from '@/lib/negocio-trial-notices'
 import { trialNoticeDeps } from '@/lib/negocio-trial-notices-server'
+import { estateDaily } from '@/lib/estate/inbox'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -25,6 +26,8 @@ export async function GET(req: NextRequest) {
   if (result.body.ok) console.info('[business-checkin] run', JSON.stringify(result.body))
   // The same daily run keeps the shop-chat handoff's promise: a buyer's email is gone 90 days after the answer (S5).
   if (result.status !== 401) {
+    // Real estate agencies: what Mercado Libre brought overnight and who they said they would call today.
+    await estateDaily().then((r) => console.info('[estate] daily', JSON.stringify(r)), (e) => console.error('[estate] daily failed:', e))
     const purged = await purgeAnsweredEmails()
     console.info('[shop-chat] purge', JSON.stringify({ purged }))
     // The same daily run sends the free months' notices (15 and 5 days, and the end; plan-tienda D8), each once per shop.

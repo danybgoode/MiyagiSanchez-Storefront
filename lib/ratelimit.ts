@@ -123,6 +123,14 @@ const LIMITS = {
   // The renderer's own one-at-a-time queue (services/print-pdf, D14) is the hard bound.
   catalog_pdf_shop: [6, HOUR],
   catalog_pdf_ip: [10, HOUR],
+  // Real estate enquiries (epic real-estate-agency D5): a buyer may ask about several homes in one sitting. Per site, a
+  // ceiling no real day reaches, so a script with many addresses cannot fill her phone.
+  estate_lead: [8, HOUR],
+  estate_lead_site: [200, HOUR],
+  // Photos through a one-time link: 30 fit in a property, plus retries.
+  // Asking an address whether it wants an agency's alerts.
+  estate_invite: [10, HOUR],
+  estate_photo: [90, HOUR],
 } as const satisfies Record<string, readonly [number, number]>
 
 export type LimitKey = keyof typeof LIMITS
