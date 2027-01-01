@@ -99,11 +99,14 @@ function setFundadorasSubjectCookie(response: NextResponse, subjectId: string | 
 export default clerkMiddleware(async (auth, req: NextRequest) => {
   // Internal render paths carry middleware-decided channel identity. They are
   // never a public API and a direct request must not be able to forge one.
-  if (isInternalPublicPath(req.nextUrl.pathname) || isEstateInternalPath(req.nextUrl.pathname)) {
+  if (isInternalPublicPath(req.nextUrl.pathname)) {
     return new NextResponse('Not found.', {
       status: 404,
       headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
+  }
+  if (isEstateInternalPath(req.nextUrl.pathname)) {
+    return new NextResponse('Not found.', { status: 404, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   }
 
   const hostname = req.headers.get('host') ?? ''

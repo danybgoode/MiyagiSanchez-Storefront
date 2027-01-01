@@ -110,14 +110,23 @@ RETURNS integer LANGUAGE sql SECURITY INVOKER SET search_path = '' AS $$
 $$;
 
 -- Supabase grants anon and authenticated everything on a new public table by default. Service role only.
-DO $$
-DECLARE t text;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['estate_sites', 'estate_properties', 'estate_leads', 'estate_lead_events', 'estate_articles', 'estate_photo_links'] LOOP
-    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
-    EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC, anon, authenticated', t);
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO service_role', t);
-  END LOOP;
-END $$;
+ALTER TABLE public.estate_sites ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.estate_sites FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.estate_sites TO service_role;
+ALTER TABLE public.estate_properties ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.estate_properties FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.estate_properties TO service_role;
+ALTER TABLE public.estate_leads ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.estate_leads FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.estate_leads TO service_role;
+ALTER TABLE public.estate_lead_events ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.estate_lead_events FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.estate_lead_events TO service_role;
+ALTER TABLE public.estate_articles ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.estate_articles FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.estate_articles TO service_role;
+ALTER TABLE public.estate_photo_links ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.estate_photo_links FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.estate_photo_links TO service_role;
 REVOKE ALL ON FUNCTION public.estate_add_photo(uuid, jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.estate_add_photo(uuid, jsonb) TO service_role;

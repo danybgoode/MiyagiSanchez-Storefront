@@ -57,11 +57,10 @@ export function Coast({ lang, areas, counts, here, label }: { lang: Lang; areas:
   const west = ['costa-mujeres', 'cancun', 'puerto-aventuras']
   // The whole coast with its names, or (for one home) the stretch around it. The drawing runs past the box on every side,
   // so a tall, wide or square frame never shows where it ends.
-  const box = point ? `${point.x - 270} ${point.y - 165} 540 330` : '10 0 530 610'
+  const box = point ? `${point.x - 270} ${point.y - 165} 540 330` : '-6 0 556 610'
   const stops = COAST_AREAS.filter((z) => areas.some((a) => a.key === z.key))
   return (
-    <svg className={`es-coast${here ? ' es-coast--one' : ''}`} viewBox={box} role={here ? 'img' : 'group'} aria-label={label} preserveAspectRatio={point ? 'xMidYMid slice' : 'xMidYMid meet'}>
-      <path className="es-coast__beyond" d="M-3000 -3000H313V-59H-59V691H82V3000H-3000Z" />
+    <svg className={`es-coast${here ? ' es-coast--one' : ''}`} viewBox={box} role={here ? 'img' : 'group'} aria-label={label} preserveAspectRatio={point ? 'xMidYMid slice' : 'xMidYMax meet'}>
       <g className="es-coast__land"><path d={COAST.main} /><path d={COAST.cozumel} /><path d={COAST.isla} /></g>
       <path className="es-coast__lagoon" d={COAST.lagoon} />
       {stops.map((z) => {

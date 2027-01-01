@@ -67,6 +67,9 @@ export const guardExcludedPrefixes = [
   // the drawing and must not follow the platform's tokens or theme.
   'app/(shell)/_bonetera/',
   'lib/bonetera/',
+  // A real estate agency's own site (2027-01): its palette is the agency's, not the platform's. Its PANEL is not listed.
+  'app/(estate)/',
+  'app/components/estate/parts.tsx',
   'app/(shell)/admin/',
   'app/api/',
   'app/style-sandbox/',

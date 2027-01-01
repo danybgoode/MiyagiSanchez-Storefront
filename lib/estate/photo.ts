@@ -22,7 +22,7 @@ export async function receivePhoto(site: Pick<EstateSite, 'id'>, row: PropertyRo
     const image = sharp(raw, { limitInputPixels: 80_000_000 })
     const { format } = await image.metadata()
     if (!format || !['jpeg', 'png', 'webp', 'heif', 'avif'].includes(format)) return fail(415, 'Ese archivo no es una foto.')
-    clean = await image.rotate().resize(2400, 2400, { fit: 'inside', withoutEnlargement: true }).flatten({ background: '#ffffff' }).jpeg({ quality: 84, mozjpeg: true }).toBuffer().then((b) => new Uint8Array(b).buffer)
+    clean = await image.rotate().resize(2400, 2400, { fit: 'inside', withoutEnlargement: true }).flatten({ background: 'white' }).jpeg({ quality: 84, mozjpeg: true }).toBuffer().then((b) => new Uint8Array(b).buffer)
   } catch { return fail(415, 'No pudimos abrir esa foto. Prueba con una JPG.') }
   const kind = new URL(req.url).searchParams.get('kind') === 'plan' ? 'plan' : 'photo'
   try {
