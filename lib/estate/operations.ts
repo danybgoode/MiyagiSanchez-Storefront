@@ -10,7 +10,7 @@ import { missingToPublish, type PropertyRow } from './property'
 import { STAGES, SOURCES, STATUSES, has, type Status } from './catalog'
 import { withCentres } from './cities'
 import { parseLead } from './lead'
-import { UNKNOWN_AD, adNumber, adProblem, adState, mayExist } from './ml-state'
+import { UNKNOWN_AD, adNumber, adProblem, adState, hasEnded, mayExist } from './ml-state'
 import { inviteAlerts } from './alerts'
 import { waitingEmails } from './site'
 import { estateHref } from './address'
@@ -45,7 +45,7 @@ const mlError = (r: Refused) => { console.error('[estate] mercado libre', r.code
 async function endedThere(site: EstateSite, id: string, r: Refused): Promise<boolean> {
   if (r.code === 'UNREACHABLE' || r.code === 'ML_UNAVAILABLE' || r.code === 'ML_REAUTH_REQUIRED' || r.code === 'ML_NOT_CONNECTED') return false
   const now = await classifiedCall<{ status: string }>(site.slug, { action: 'read', item_id: id })
-  return now.ok ? now.data.status === 'closed' : now.code === 'NOT_HERS'
+  return hasEnded(now)
 }
 
 /** After a change here, the ad there. Never undoes what she did here; says plainly when the ad is behind. */
@@ -58,15 +58,15 @@ async function syncAd(site: EstateSite, row: PropertyRow, what: 'content' | 'sta
     : await classifiedCall<{ status: string; warning?: string | null }>(site.slug, { action: 'status', item_id: ad!.id, status: row.status === 'published' ? 'active' : row.status === 'reserved' ? 'paused' : 'closed' })
   if (call.ok) {
     const error = call.data.warning ? adProblem('description', call.data.warning) : null
-    await store.setChannel(site, row, 'mercado_libre', { status: call.data.status, error })
+    await store.setAd(site, row, ad!.id!, { status: call.data.status, error })
     return error ?? undefined
   }
   if (await endedThere(site, ad!.id!, call)) {
-    await store.setChannel(site, row, 'mercado_libre', { status: 'closed', error: null })
+    await store.setAd(site, row, ad!.id!, { status: 'closed', error: null })
     return row.status === 'published' ? 'El anuncio ya había terminado en Mercado Libre. Si quieres que siga ahí, publícala de nuevo.' : undefined
   }
   const error = mlError(call)
-  await store.setChannel(site, row, 'mercado_libre', { error })
+  await store.setAd(site, row, ad!.id!, { error })
   return `El cambio quedó en tu sitio, pero no en Mercado Libre. ${error}`
 }
 
@@ -121,7 +121,8 @@ export const OPERATIONS = {
     // It stays «publishing», which becomes «unknown»: nothing can publish it again until somebody gives this number.
     if (!kept.ok) return no(`El anuncio se publicó con el número ${call.data.id}, pero no pudimos guardarlo aquí. No lo publiques de nuevo: recarga en unos minutos y pega ese número en la propiedad.`)
     // Sold or edited while Mercado Libre was answering: the ad follows.
-    const late = kept.row.status === 'published' ? undefined : await syncAd(site, kept.row, 'status')
+    const edited = JSON.stringify([kept.row.data, kept.row.photos]) !== JSON.stringify([row.data, row.photos])
+    const late = kept.row.status !== 'published' ? await syncAd(site, kept.row, 'status') : edited ? await syncAd(site, kept.row, 'content') : undefined
     const warning = [problem, late].filter(Boolean).join(' ')
     return { ok: true, message: 'Publicada en Mercado Libre.', data: { url: call.data.permalink }, ...(warning ? { warning } : {}) }
   }),
@@ -138,7 +139,10 @@ export const OPERATIONS = {
     const call = await classifiedCall<{ id: string; permalink: string | null; status: string }>(site.slug, { action: 'read', item_id: id })
     if (!call.ok) return no(call.code === 'NOT_HERS' || mayExist(call.code) ? mlError(call) : 'No encontramos ese anuncio en Mercado Libre. Revisa el número.')
     const kept = await store.setChannel(site, row, 'mercado_libre', { id, permalink: call.data.permalink, status: call.data.status, error: null }, true)
-    return kept.ok ? { ok: true, message: 'Listo. Este es el anuncio de la propiedad.' } : kept
+    if (!kept.ok) return kept
+    // Changed or sold while nobody knew about the ad: now it follows.
+    const warning = await syncAd(site, kept.row, kept.row.status === 'published' ? 'content' : 'status')
+    return { ok: true, message: 'Listo. Este es el anuncio de la propiedad.', ...(warning ? { warning } : {}) }
   }),
   close_mercado_libre: (site, input) => withProperty(site, input, async (row) => {
     const ad = row.channels.mercado_libre, state = adState(ad)
@@ -146,7 +150,7 @@ export const OPERATIONS = {
     if (state !== 'live') return no('Esta propiedad no está en Mercado Libre.')
     const call = await classifiedCall(site.slug, { action: 'status', item_id: ad!.id, status: 'closed' })
     if (!call.ok && !(await endedThere(site, ad!.id!, call))) return no(mlError(call))
-    await store.setChannel(site, row, 'mercado_libre', { status: 'closed', error: null })
+    await store.setAd(site, row, ad!.id!, { status: 'closed', error: null })
     return { ok: true, message: 'Quitada de Mercado Libre.' }
   }),
   post_kit: (site, input) => withProperty(site, input, async (row) => {

@@ -173,9 +173,10 @@ export async function updateProperty(site: EstateSite, row: PropertyRow, input: 
 }
 
 /** `onlyIfUnchanged`: refuses when somebody wrote since `row` was read, for the changes that would undo theirs. */
-async function write(site: Pick<EstateSite, 'id'>, row: PropertyRow, patch: Partial<PropertyRow>, onlyIfUnchanged = false): Promise<Saved<PropertyRow>> {
+async function write(site: Pick<EstateSite, 'id'>, row: PropertyRow, patch: Partial<PropertyRow>, onlyIfUnchanged = false, whileAd?: string): Promise<Saved<PropertyRow>> {
   let q = db.from('estate_properties').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', row.id).eq('site_id', site.id)
   if (onlyIfUnchanged) q = q.eq('updated_at', row.updated_at)
+  if (whileAd) q = q.eq('channels->mercado_libre->>id', whileAd)
   const { data, error } = await q.select('*').maybeSingle()
   if (!error && !data && onlyIfUnchanged) return { ok: false, error: 'Alguien más cambió esta propiedad hace un momento. Intenta de nuevo.' }
   if (error || !data) return { ok: false, error: 'No se pudo guardar. Intenta de nuevo.' }
@@ -223,6 +224,11 @@ export async function setPhotos(site: EstateSite, row: PropertyRow, next: unknow
 
 export async function setChannel(site: Pick<EstateSite, 'id'>, row: PropertyRow, name: string, state: ChannelState, onlyIfUnchanged = false): Promise<Saved<PropertyRow>> {
   return write(site, row, { channels: { ...row.channels, [name]: { ...row.channels[name], ...state, at: new Date().toISOString() } } }, onlyIfUnchanged)
+}
+
+/** What an answer about ONE ad says, kept only while the property still has that ad: the answer may come late. */
+export async function setAd(site: Pick<EstateSite, 'id'>, row: PropertyRow, id: string, state: ChannelState): Promise<Saved<PropertyRow>> {
+  return write(site, row, { channels: { ...row.channels, mercado_libre: { ...row.channels.mercado_libre, ...state, at: new Date().toISOString() } } }, false, id)
 }
 
 // ── One-time photo links (D15) ────────────────────────────────────────────────

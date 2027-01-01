@@ -9,7 +9,7 @@ import { mercadoLibreAd, metaFeed, postKit, proppitFeed, withoutContact } from '
 import { pointFromText, project, unproject } from '../lib/estate/map'
 import { AMENITIES, KINDS, type Kind } from '../lib/estate/catalog'
 import { ESTATE_TOOLS } from '../lib/estate/mcp-tools'
-import { adNumber, adProblem, adState, mayExist } from '../lib/estate/ml-state'
+import { adNumber, adProblem, adState, hasEnded, mayExist, readReply } from '../lib/estate/ml-state'
 import { hostsFrom } from '../lib/estate/hosts'
 import { readFileSync } from 'node:fs'
 
@@ -92,6 +92,20 @@ test.describe('portals', () => {
     expect(adState({ status: 'unknown', at: ago(99999) }, now)).toBe('unknown')
     expect([adState(undefined), adState({ status: 'none' }), adState({ id: 'MLM1', status: 'closed' }), adState({ id: 'MLM1', status: 'paused' })]).toEqual(['none', 'none', 'none', 'live'])
     expect(['ML_OUTCOME_UNKNOWN', 'UNREACHABLE', 'ML_UNAVAILABLE', 'validation_error'].map(mayExist)).toEqual([true, true, false, false])
+  })
+  test('an answer that cannot be read, or an ad without a number, leaves the property «unknown»', () => {
+    for (const body of [null, {}, 'x', { status: 'active' }]) {
+      const r = readReply('publish', true, body)
+      expect(!r.ok && mayExist(r.code), JSON.stringify(body)).toBe(true)
+    }
+    expect(readReply('publish', true, { id: 'MLM1234567' })).toMatchObject({ ok: true })
+    expect(readReply('update', true, { status: 'active' })).toMatchObject({ ok: true })
+    expect(readReply('publish', false, { code: 'validation_error', message: 'm' })).toEqual({ ok: false, code: 'validation_error', message: 'm' })
+  })
+  test('an ad of another account is not an ended ad: it may still be running, and paid', () => {
+    expect(hasEnded({ ok: true, data: { status: 'closed' } })).toBe(true)
+    expect(hasEnded({ ok: true, data: { status: 'paused' } })).toBe(false)
+    expect(hasEnded({ ok: false, code: 'NOT_HERS', message: '' })).toBe(false)
   })
   test('she pastes a link or a number, and reads Spanish when Mercado Libre refuses', () => {
     expect(adNumber('https://departamento.mercadolibre.com.mx/MLM-1234567890-casa-_JM')).toBe('MLM1234567890')

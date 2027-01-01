@@ -319,7 +319,10 @@ export async function resolveToolShop(
     return { ok: false, message: `Tu rol en esta tienda es \`viewer\` (solo lectura) — \`${tool}\` requiere el rol \`manager\`.` }
   }
 
-  if (await isShopToolOnAgency(shop.slug, tool)) return { ok: false, message: NOT_A_SHOP }
+  if (await isShopToolOnAgency(shop.slug, tool)) {
+    await auditPartnerCall({ promoterId: partner.id, shopId: shop.id, shopSlug: requestedSlug, tool, role: grant.role, outcome: 'denied_role' })
+    return { ok: false, message: NOT_A_SHOP }
+  }
 
   await auditPartnerCall({ promoterId: partner.id, shopId: shop.id, shopSlug: requestedSlug, tool, role: grant.role, outcome: 'ok' })
   return { ok: true, shop, partner: { id: partner.id, code: partner.code, name: partner.name, role: grant.role } }

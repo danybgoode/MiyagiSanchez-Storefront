@@ -20,6 +20,17 @@ export function adState(ad: ChannelState | null | undefined, now = Date.now()): 
 export const mayExist = (code: string): boolean => code === 'ML_OUTCOME_UNKNOWN' || code === 'UNREACHABLE'
 export const UNKNOWN_AD = 'Mercado Libre no confirmó si el anuncio se publicó. Revisa tus publicaciones ahí antes de intentar de nuevo, para no pagar dos veces.'
 
+export type ClassifiedReply<T> = { ok: true; data: T } | { ok: false; code: string; message: string }
+/** A success we cannot read, or a published ad without its number, is not a success: nobody knows what happened. */
+export function readReply<T>(action: unknown, ok: boolean, body: unknown): ClassifiedReply<T> {
+  const b = body && typeof body === 'object' ? (body as { id?: unknown; code?: string; message?: string }) : null
+  if (!ok) return { ok: false, code: b?.code ?? 'UNREACHABLE', message: b?.message ?? '' }
+  if (!b || (action === 'publish' && !adNumber(b.id))) return { ok: false, code: 'UNREACHABLE', message: '' }
+  return { ok: true, data: b as T }
+}
+/** Only Mercado Libre saying «closed» ends an ad. One we cannot see from the connected account may still be running, and paid. */
+export const hasEnded = (read: ClassifiedReply<{ status: string }>): boolean => read.ok && read.data.status === 'closed'
+
 /** The number in an ad's link or as she reads it: «MLM-1234567890-casa…» → MLM1234567890. */
 export function adNumber(raw: unknown): string | null {
   const m = /MLM-?(\d{6,15})(?!\d)/i.exec(String(raw ?? ''))

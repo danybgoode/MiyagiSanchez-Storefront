@@ -329,7 +329,7 @@
         "app/api/ucp/mcp/p/[slug]/route.ts:48",
         "lib/partner-auth.ts:170",
         "lib/partner-auth.ts:242",
-        "lib/partner-auth.ts:331",
+        "lib/partner-auth.ts:334",
         "lib/partner-grant-server.ts:67",
         "lib/portfolio/partner-portfolio-auth.ts:109"
       ]
