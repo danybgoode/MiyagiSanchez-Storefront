@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { parseAreas, findArea, type Area } from '../lib/estate/areas'
 import { COAST_AREAS } from '../lib/estate/coast'
 import { estateHostRoute, estateHref, estatePath, isEstateInternalPath, placeFor, PAGES, type Page } from '../lib/estate/address'
-import { EMPTY_PROPERTY, advertisable, missingToPublish, parseProperty, publicProperty, visibleProperties, type PropertyRow } from '../lib/estate/property'
+import { EMPTY_PROPERTY, MAX_PHOTOS, advertisable, missingToPublish, parseProperty, publicProperty, visibleProperties, type PropertyRow } from '../lib/estate/property'
 import { EMPTY_SITE, alertEmails, parseSite, phoneDigits, waitingEmails } from '../lib/estate/site'
 import { parseLead, receiveLead, type LeadDeps, type NewLead } from '../lib/estate/lead'
 import { mercadoLibreAd, metaFeed, postKit, proppitFeed, withoutContact } from '../lib/estate/portals'
@@ -11,7 +11,8 @@ import { AMENITIES, KINDS, type Kind } from '../lib/estate/catalog'
 import { ESTATE_TOOLS } from '../lib/estate/mcp-tools'
 import { adNumber, adProblem, adState, hasEnded, mayExist, readReply } from '../lib/estate/ml-state'
 import { hostsFrom } from '../lib/estate/hosts'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { BUSINESS_TYPE_PAGES } from '../lib/business-types'
 
 /** Epic real-estate-agency: every rule of an agency's site that can be decided without a database. */
 const areas: Area[] = [
@@ -237,4 +238,12 @@ test('Claude’s tools: every one runs, and every amenity has both names', () =>
   const runner = readFileSync('lib/estate/mcp.ts', 'utf8')
   for (const t of ESTATE_TOOLS) expect(runner, t.name).toMatch(new RegExp(`\\b${t.name}:`))
   for (const [k, a] of Object.entries(AMENITIES)) expect(a.es && a.en, k).toBeTruthy()
+})
+test('photos through Claude: what it is told to do exists, and the page promises the real limit', () => {
+  const link = ESTATE_TOOLS.find((t) => t.name === 'create_photo_link')!
+  expect(link.description).toContain('Google Drive')
+  expect(link.description).toContain('upload_url')
+  expect(readFileSync('lib/estate/operations.ts', 'utf8')).toContain('upload_url: `${store.originOf(site)}/api/estate/upload/${token}`')
+  expect(existsSync('app/api/estate/upload/[token]/route.ts')).toBe(true)
+  expect(BUSINESS_TYPE_PAGES.inmuebles.open!.faqs.find((f) => f.title.includes('fotos'))!.body).toContain(`hasta ${MAX_PHOTOS} por propiedad`)
 })

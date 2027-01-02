@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import type { Metadata } from 'next'
 import { getOverriddenDictionary } from '@/lib/copy-overrides'
 import {
@@ -5,7 +6,7 @@ import {
   businessTypePath,
   type NewBusinessTypeSlug,
 } from '@/lib/business-types'
-import { SellerAcquisitionPage } from './SellerAcquisitionSections'
+import { SellerAcquisitionPage, type SellerAcquisitionPageConfig } from './SellerAcquisitionSections'
 import { buildBusinessTypePageConfig } from './page-config'
 import { createSellerAcquisitionOgImage } from './SellerAcquisitionOgImage'
 
@@ -40,6 +41,7 @@ export function businessTypeMetadata(slug: NewBusinessTypeSlug): Metadata {
 export async function renderBusinessTypePage(
   slug: NewBusinessTypeSlug,
   searchParams: Promise<Record<string, string | string[] | undefined>>,
+  Body: ComponentType<{ config: SellerAcquisitionPageConfig }> = SellerAcquisitionPage,
 ) {
   const query = await searchParams
   const ui = (await getOverriddenDictionary('es')).sellerAcquisition
@@ -60,7 +62,7 @@ export async function renderBusinessTypePage(
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <SellerAcquisitionPage config={config} />
+      <Body config={config} />
     </>
   )
 }

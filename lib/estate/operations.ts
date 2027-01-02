@@ -93,7 +93,7 @@ export const OPERATIONS = {
   }),
   photo_link: (site, input) => withProperty(site, input, async (row) => {
     const token = await store.createPhotoLink(row)
-    return token ? { ok: true, message: `Abre este enlace en el teléfono donde tienes las fotos. Funciona durante 24 horas.`, data: { url: `${store.originOf(site)}/subir/${token}`, property: row.ref } } : no('No se pudo crear el enlace. Intenta de nuevo.')
+    return token ? { ok: true, message: `Abre este enlace en el teléfono donde tienes las fotos. Funciona durante 24 horas.`, data: { url: `${store.originOf(site)}/subir/${token}`, upload_url: `${store.originOf(site)}/api/estate/upload/${token}`, property: row.ref } } : no('No se pudo crear el enlace. Intenta de nuevo.')
   }),
   publish_mercado_libre: (site, input) => withProperty(site, input, async (row) => {
     if (row.is_example) return no('Las propiedades de ejemplo no se publican en portales.')

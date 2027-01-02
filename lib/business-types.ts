@@ -274,9 +274,9 @@ export const BUSINESS_TYPE_PAGES: Record<NewBusinessTypeSlug, BusinessTypePage> 
       'Tu sitio de propiedades en español e inglés, tus contactos en un solo lugar y tus anuncios en Mercado Libre y otros portales. 90 días gratis, sin comisión.',
     ogAlt: 'Miyagi Sánchez para inmobiliarias: tu sitio, tus contactos y tus portales en un solo lugar.',
     ogTags: ['Tu sitio', 'Tus contactos', 'Tus portales'],
-    heroTitle: 'Tu inmobiliaria con sitio propio, y cada contacto en un solo lugar.',
+    heroTitle: 'Tus propiedades, tus portales y tus contactos en un solo lugar.',
     heroLead:
-      'Sube cada propiedad una vez. Sale en tu sitio en español e inglés, la mandas a Mercado Libre y a otros portales, y quien pregunta llega a tu lista de contactos.',
+      'Tu sitio en español e inglés, tus anuncios en Mercado Libre y otros portales, y una lista que te dice a quién llamar hoy. Subes cada propiedad una sola vez.',
     heroStats: [
       { value: '0%', label: 'comisión por vender' },
       { value: '2 idiomas', label: 'español e inglés en cada propiedad' },
@@ -308,6 +308,7 @@ export const BUSINESS_TYPE_PAGES: Record<NewBusinessTypeSlug, BusinessTypePage> 
         { title: '¿Entonces cuánto cuesta?', body: 'Los primeros 90 días son gratis. Después eliges un plan, por mes o por año. Mercado Libre cobra aparte su paquete de inmuebles, directo contigo.' },
         { title: '¿Puedo usar mi propio dominio?', body: 'Sí. Empiezas con una dirección nuestra y conectas la tuya cuando quieras.' },
         { title: '¿Publican en Inmuebles24?', body: 'No directamente: ese portal no lo permite sin un contrato con ellos. Te damos los textos y las fotos listos para pegar.' },
+        { title: '¿Cómo entrego mis fotos?', body: 'Desde tu teléfono o tu computadora, hasta 30 por propiedad. Si están en Google Drive, las descargas y las subes todas de una vez. Las originales son las mejores: WhatsApp les baja la calidad.' },
         { title: '¿Necesito saber de tecnología?', body: 'No. Llenas un formulario desde el teléfono, o se lo platicas a Claude y él lo llena por ti.' },
       ],
     },

@@ -70,6 +70,8 @@ export const guardExcludedPrefixes = [
   // A real estate agency's own site (2027-01): its palette is the agency's, not the platform's. Its PANEL is not listed.
   'app/(estate)/',
   'app/components/estate/parts.tsx',
+  // The agencies' landing draws that same example site, in the agency's colours. Its panel drawings use our tokens.
+  'app/(shell)/mx/vende/inmuebles/agency.module.css',
   'app/(shell)/admin/',
   'app/api/',
   'app/style-sandbox/',
