@@ -227,6 +227,20 @@ test.describe('S3.1 · one page per business type', () => {
     }
   })
 
+  test('/mx/vende/inmuebles shows its site, its contacts and how photos get in, and opens an agency', async ({ request }) => {
+    const res = await request.get('/mx/vende/inmuebles', { headers: { Accept: 'text/html' } })
+    expect(res.status()).toBe(200)
+    const html = await res.text()
+    expect(html).toContain('<link rel="canonical" href="https://miyagisanchez.com/mx/vende/inmuebles"')
+    for (const id of ['inmuebles-primary-cta', 'inmuebles-closing-cta']) {
+      const cta = html.match(new RegExp(`<a[^>]*data-testid="${id}"[^>]*>`))?.[0]
+      expect(cta, id).toContain('href="/sell/inmobiliaria"')
+    }
+    expect(html).toContain('href="https://cancun-riviera-maya.miyagisanchez.com"')
+    for (const scene of ['El panel de contactos', 'Una plática con Claude', 'La página para subir fotos']) expect(html).toContain(`role="img" aria-label="${scene}`)
+    expect(stripTags(html)).toContain('Las propiedades son de ejemplo. Las personas de esta página también.')
+  })
+
   test('the proof slot holds no real shop until one consents, and an empty slot renders NOTHING', () => {
     expect(Object.keys(BUSINESS_PROOF)).toEqual([])
     for (const slug of BUSINESS_TYPE_SLUGS) expect(businessProofFor(slug), slug).toEqual([])
@@ -244,7 +258,8 @@ test.describe('S3.1 · one page per business type', () => {
     expect(filled).not.toBeNull()
   })
 
-  for (const slug of BUSINESS_TYPE_SLUGS) {
+  // An agency is not a shop: its page is drawn, and has its own test below.
+  for (const slug of BUSINESS_TYPE_SLUGS.filter((s) => s !== 'inmuebles')) {
     const path = businessTypePath(slug)
 
     test(`${path} renders without JS with its canonical, OG card, labelled demo shop and support block`, async ({ request }) => {
